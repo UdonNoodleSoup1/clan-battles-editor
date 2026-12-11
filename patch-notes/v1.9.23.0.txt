@@ -1,0 +1,5 @@
+• Three-column desktop map editor with the map receiving the largest flexible space.
+• Map, strategy, rules and fleet selection in the middle column.
+• Selected ship editing and display/export in the right column.
+• Responsive two-column and stacked layouts for smaller screens.
+• Existing controls, strategies and private data retained.
