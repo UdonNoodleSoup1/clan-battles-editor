@@ -1,0 +1,5 @@
+**Player management**
+• Player profiles now open first when entering Player management.
+• Player profiles moved ahead of Roster overview.
+• Clan Battles remains the default analysis tab.
+• Roster overview, competencies and existing private data remain unchanged.
