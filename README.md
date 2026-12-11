@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.18.2
+# Clan Battles Tactical Editor v1.9.19
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -15,7 +15,7 @@ Upload a WoWS Numbers ASIA PDF to ChatGPT for a concise Tier X analysis. Import 
 Legacy summaries appear in Verdict until replaced. Existing statistics snapshots remain stored privately but are not displayed. Officer competency ratings remain separate. No individual statistics JSON is required.
 
 ## Backup compatibility
-Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.18.2 for the three-section display. Keep the private backup outside the repository.
+Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.19 for the three-section display. Keep the private backup outside the repository.
 
 All Battles and Clan Battles analyses are saved independently. Select the battle mode before importing text. Copy individual sections or all analysis; copy profile URLs.
 
@@ -24,3 +24,5 @@ Autosave: analysis edits and unposted comment drafts save locally, last project 
 Player profiles open on Clan Battles first; All Battles remains available as a separate tab.
 
 Player management opens Player profiles by default. Roster overview remains available.
+
+Tier X verdicts now have independent BB, Cruiser and DD boxes. The downloadable text template contains five sections (three class verdicts, fleet fit and best established ships). Older three-section files remain supported; combined verdicts are retained in an expandable section.
