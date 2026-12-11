@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.23.0
+# Clan Battles Tactical Editor v1.9.23.1
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -95,3 +95,6 @@ Map selector, Both/Red/Green view, strategy controls and season-rule status now 
 
 ### v1.9.23.0
 Map editor uses three desktop columns: flexible map canvas, map/strategy/rules and fleet selection, and selected ship/display/export. Responsive fallback to two columns below 1151px and stacked below 781px. Existing controls and private data preserved.
+
+### v1.9.23.1
+Fleet selection now appears above map/spawn, strategy and rule controls in the middle column. Three-column layout and all controls retained.

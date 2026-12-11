@@ -1,0 +1,2 @@
+• Moved Fleet / Select Ship above Map / Spawn View in the middle column.
+• Three-column workspace, strategy controls, rule validation and existing functionality unchanged.
