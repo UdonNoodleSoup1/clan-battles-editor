@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.22.2
+# Clan Battles Tactical Editor v1.9.22.3
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -71,3 +71,6 @@ Data versions is a dedicated header button opening a standalone in-app modal. Sa
 
 ### v1.9.22.2
 Both availability panels accept pasted Discord display names or the existing availability JSON. Paste one name per line; automatic preview strips clan tags and Markdown, matches saved names case-insensitively, and checks unique embedded long usernames. Review unmatched and ambiguous names before Apply matches. JSON files retain exact-name matching. Availability changes only, no automatic lineup changes.
+
+### v1.9.22.3
+Two configured caller slots are prioritized by the suggestion solver when available, before filling other slots and optimizing evidence scores. Manual locks and explicit ship bans still apply. Caller assignments without exact evidence are flagged for ownership/readiness review. If a required available caller cannot be assigned, the preview warns and blocks Apply until resolved. Caller priority uses configured names, case-insensitive; availability remains session-based.

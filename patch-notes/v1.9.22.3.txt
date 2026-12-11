@@ -1,0 +1,5 @@
+• Caller priority in suggested lineups for two configured caller roles.
+• Available callers take priority over ordinary evidence scores; manual locks and ship restrictions remain enforced.
+• Caller status visible in availability and assignment controls.
+• Warn and block Apply if an available caller cannot be allocated.
+• Existing player evidence and availability imports retained.
