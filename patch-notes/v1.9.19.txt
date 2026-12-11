@@ -1,0 +1,6 @@
+**Player profile — Tier X verdict**
+• Three equal-width verdict columns: BB, Cruiser and DD.
+• Compact desktop row with independently editable and copyable class assessments.
+• New text import/export template supports class-specific verdicts.
+• Older combined verdicts remain accessible; existing fleet fit and established ships preserved.
+• Separate Clan Battles and All Battles records and local autosave retained.
