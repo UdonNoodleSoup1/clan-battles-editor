@@ -1,0 +1,4 @@
+• Compact default manual lineup cards with ship icons, roles and class badges.
+• Manual player dropdowns retained; direct Clan and Random ship PR, no PR difference.
+• Existing suggestion logic and private project data preserved.
+• Discord automatic catch-up and delivery confirmation improved.
