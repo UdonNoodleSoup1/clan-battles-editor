@@ -1,0 +1,5 @@
+• Start with zero available players on each page load.
+• Import or paste availability-only JSON from a Discord screenshot analysis.
+• Preview matched, unmatched and ambiguous names before applying.
+• Existing assignments, player evidence and project data remain unchanged.
+• Documented private data backup/versioning guidance.

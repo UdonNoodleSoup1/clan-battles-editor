@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.21.8
+# Clan Battles Tactical Editor v1.9.21.9
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -59,3 +59,6 @@ Player availability is visible beside the default manual lineup before suggestin
 
 ### v1.9.21.8
 Restore original suggested-lineup evidence (battle counts, raw PR, win rates, officer ratings, class rank and full officer notes). Only the calculated PR difference remains removed. Default manual workspace and availability unchanged.
+
+### v1.9.21.9
+Availability starts empty on each page load, including new players. Import or paste a small JSON object with an availablePlayers array of saved names; preview exact case-insensitive matches and unmatched/ambiguous names before applying. Import replaces only the session availability pool, not assignments or private project data. Both lineup views support import. For private data version history, export full JSON to a separate private folder/repository; never publish it here.
