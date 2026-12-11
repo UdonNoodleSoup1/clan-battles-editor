@@ -3,8 +3,16 @@ name: Discord patch announcements
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/discord-patches.yml']
+    paths:
+      - 'index.html'
+      - 'patch-notes/**'
+      - '.github/workflows/discord-patches.yml'
   workflow_dispatch:
+    inputs:
+      connection_test:
+        description: 'Send a connection test instead of the latest patch notes'
+        type: boolean
+        default: false
   workflow_run:
     workflows: ['pages build and deployment']
     types: [completed]
@@ -12,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: discord-patch-announcements
@@ -21,7 +30,7 @@ jobs:
   announce:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 12
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       GH_TOKEN: ${{ github.token }}
@@ -30,14 +39,15 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, os, re, sys, urllib.request, urllib.error, urllib.parse
+          import json, os, re, sys, time, urllib.request, urllib.error, urllib.parse
 
           site = 'https://udonnoodlesoup1.github.io/clan-battles-editor/'
           repo = os.environ['GITHUB_REPOSITORY']
           api = 'https://api.github.com/repos/' + repo
           with open(os.environ['GITHUB_EVENT_PATH']) as f:
               event = json.load(f)
-          test = os.environ['GITHUB_EVENT_NAME'] != 'workflow_run'
+          event_name = os.environ['GITHUB_EVENT_NAME']
+          test = event_name == 'workflow_dispatch' and str(event.get('inputs', {}).get('connection_test', 'false')).lower() == 'true'
 
           def github(path, data=None, raw=False, missing_ok=False):
               request = urllib.request.Request(api + path,
@@ -60,7 +70,7 @@ jobs:
           if test:
               message = '⚓ **Clan Battles Tactical Editor — Discord connection test**\nGitHub Actions is connected to this channel. Future patch announcements will be sent after successful website deployment.\n' + site
           else:
-              sha = event['workflow_run']['head_sha']
+              sha = event['workflow_run']['head_sha'] if event_name == 'workflow_run' else os.environ['GITHUB_SHA']
               if not re.fullmatch(r'[0-9a-f]{40}', sha):
                   raise SystemExit('Invalid deployment commit.')
               html = github('/contents/index.html?ref=' + sha, raw=True)
@@ -76,6 +86,19 @@ jobs:
               if not notes:
                   print('No release notes for this version; skipping.')
                   sys.exit(0)
+              if event_name != 'workflow_run':
+                  # Direct push trigger: do not assume the managed Pages workflow emits workflow_run.
+                  # Manual catch-up also verifies a successful deployment of this exact version.
+                  deadline = time.monotonic() + 540
+                  while True:
+                      runs = json.loads(github('/actions/runs?head_sha=' + sha + '&per_page=100')).get('workflow_runs', [])
+                      pages = [r for r in runs if r.get('name') == 'pages build and deployment' and r.get('head_sha') == sha and r.get('head_branch') == 'main']
+                      if any(r.get('status') == 'completed' and r.get('conclusion') == 'success' for r in pages):
+                          print('Matching Pages deployment succeeded.')
+                          break
+                      if time.monotonic() >= deadline:
+                          raise SystemExit('No successful Pages deployment found for this commit. Run the announcement manually after deployment.')
+                      time.sleep(15)
               message = '⚓ **' + version + ' — Clan Battles Tactical Editor**\nDeployment successful.\n\n' + notes.strip() + '\n\n' + site
 
           if len(message.encode('utf-16-le')) // 2 > 2000:
