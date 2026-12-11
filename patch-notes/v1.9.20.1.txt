@@ -1,0 +1,5 @@
+**Player profiles — Compact ranked verdicts**
+• Merged overall class recommendation and Tier X verdict into one section.
+• Each class card now displays its rank, role and assessment together, ordered by preference.
+• Ranking and class editing, copying and autosave retained.
+• Existing six-section imports and private data remain compatible.
