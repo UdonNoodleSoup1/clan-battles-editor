@@ -1,0 +1,7 @@
+**v1.9.21.2 — Compact suggested lineup**
+• Two-column fleet cards with BB, cruiser and DD class accents.
+• Player dropdown, lock and remove controls on a compact row.
+• Clan and Random stats side by side; PR gaps, officer ratings, notes and trial warnings retained.
+• Compact availability checklist and Apply / Close above the cards.
+• Hide duplicate manual lineup while previewing. Single-column fallback on smaller screens.
+• No changes to recommendation logic, strategies or private data.
