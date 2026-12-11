@@ -1,0 +1,6 @@
+• Added Private Data Version Manager inside Save Manager.
+• Create named, numbered, timestamped full project snapshots including loaded artwork.
+• View version history and export each version as standard private JSON.
+• Restore previous versions with automatic pre-restore safety snapshot and local conflict checks.
+• History stays in local browser IndexedDB; no clan data uploaded to GitHub.
+• Existing autosave, availability import and lineup features unchanged.
