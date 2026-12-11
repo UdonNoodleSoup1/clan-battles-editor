@@ -1,0 +1,6 @@
+**Player profiles — Overall recommendation**
+• Added an overall class recommendation above the BB, Cruiser and DD verdicts.
+• Ranked preference: #1 primary, #2 secondary, #3 backup.
+• Independent editing, copying and autosaving for both battle modes.
+• Updated six-section text template; older analyses remain compatible.
+• No changes to existing ratings or private data.

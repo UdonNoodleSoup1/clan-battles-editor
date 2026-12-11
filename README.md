@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.19
+# Clan Battles Tactical Editor v1.9.20
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -6,16 +6,19 @@ Public application only. Deploy index.html to GitHub Pages. Never commit the pri
 The application starts at a blank privacy gate. Import your private project JSON explicitly or open a local project previously saved by this public edition. The public build contains generic ship slots, public rules and catalogue, and placeholder maps, not private clan deployments or personnel data. Export JSON before upgrading or clearing browser data. Local browser storage is not encrypted or authenticated and is accessible to scripts on the same origin. Public hosting is not a private shared database; each browser needs its own private import.
 
 ## Player analysis
-Upload a WoWS Numbers ASIA PDF to ChatGPT for a concise Tier X analysis. Import the resulting UTF-8 .txt or .md file into the correct selected player's profile, or paste the assessment into the three editable boxes. Verify the selected player before importing. Use these headings on separate lines:
+Upload a WoWS Numbers ASIA PDF to ChatGPT for a concise Tier X analysis. Import the resulting UTF-8 .txt or .md file into the correct selected player's profile, or paste the assessment into the editable analysis boxes. Verify the selected player before importing. Use these headings on separate lines:
 
-[VERDICT]
+[OVERALL RECOMMENDATION]
+[BB VERDICT]
+[CRUISER VERDICT]
+[DD VERDICT]
 [CB36 FLEET FIT]
 [BEST ESTABLISHED TIER X SHIPS]
 
-Legacy summaries appear in Verdict until replaced. Existing statistics snapshots remain stored privately but are not displayed. Officer competency ratings remain separate. No individual statistics JSON is required.
+Legacy summaries remain in Previous combined verdict until replaced. Existing statistics snapshots remain stored privately but are not displayed. Officer competency ratings remain separate. No individual statistics JSON is required.
 
 ## Backup compatibility
-Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.19 for the three-section display. Keep the private backup outside the repository.
+Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.20 for the six-section display. Keep the private backup outside the repository.
 
 All Battles and Clan Battles analyses are saved independently. Select the battle mode before importing text. Copy individual sections or all analysis; copy profile URLs.
 
@@ -25,4 +28,6 @@ Player profiles open on Clan Battles first; All Battles remains available as a s
 
 Player management opens Player profiles by default. Roster overview remains available.
 
-Tier X verdicts now have independent BB, Cruiser and DD boxes. The downloadable text template contains five sections (three class verdicts, fleet fit and best established ships). Older three-section files remain supported; combined verdicts are retained in an expandable section.
+Tier X verdicts now have independent BB, Cruiser and DD boxes. The downloadable text template contains six sections (overall recommendation, three class verdicts, fleet fit and best established ships). Older three-section files remain supported; combined verdicts are retained in an expandable section.
+
+Overall recommendation: write three lines such as `1. Cruiser`, `2. DD`, `3. BB` (each class once). Existing five-section imports remain supported and show an unranked recommendation until explicitly edited or imported. No rankings are inferred from old assessments.
