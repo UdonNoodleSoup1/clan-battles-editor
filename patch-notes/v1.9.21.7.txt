@@ -1,0 +1,4 @@
+• Player availability selector now appears on the default lineup screen before suggesting.
+• Select all, clear all, use current lineup and search retained.
+• Availability carries into suggested lineup and back to manual view.
+• Existing manual assignments and PR display unchanged.

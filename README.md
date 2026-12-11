@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.21.6
+# Clan Battles Tactical Editor v1.9.21.7
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -53,3 +53,6 @@ Suggested and manual lineup displays now follow the map editor class order: BB, 
 
 ### v1.9.21.6
 Compact manual lineup cards show imported Clan and Random ship PR directly; manual dropdowns and unique assignments remain. Suggestions retain their existing assignment algorithm, but no PR difference is displayed. Discord workflow adds scheduled catch-up for the current deployed version and fallback release notes.
+
+### v1.9.21.7
+Player availability is visible beside the default manual lineup before suggesting. Both views share the same session availability pool; closing preview refreshes the manual selector. Existing assignments and manual dropdowns remain independent of availability.
