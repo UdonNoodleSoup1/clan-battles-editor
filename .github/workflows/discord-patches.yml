@@ -1,0 +1,104 @@
+name: Discord patch announcements
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/discord-patches.yml']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['pages build and deployment']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-patch-announcements
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Send test or published release announcement
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.request, urllib.error, urllib.parse
+
+          site = 'https://udonnoodlesoup1.github.io/clan-battles-editor/'
+          repo = os.environ['GITHUB_REPOSITORY']
+          api = 'https://api.github.com/repos/' + repo
+          with open(os.environ['GITHUB_EVENT_PATH']) as f:
+              event = json.load(f)
+          test = os.environ['GITHUB_EVENT_NAME'] != 'workflow_run'
+
+          def github(path, data=None, raw=False, missing_ok=False):
+              request = urllib.request.Request(api + path,
+                  data=None if data is None else json.dumps(data).encode(),
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github.raw+json' if raw else 'application/vnd.github+json',
+                           'Content-Type': 'application/json',
+                           'X-GitHub-Api-Version': '2022-11-28',
+                           'User-Agent': 'Clan-Battles-Announcements'})
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      return response.read().decode()
+              except urllib.error.HTTPError as error:
+                  if missing_ok and error.code == 404:
+                      return None
+                  raise SystemExit('GitHub API request failed (HTTP %d).' % error.code)
+              except Exception:
+                  raise SystemExit('GitHub API request failed.')
+
+          if test:
+              message = '⚓ **Clan Battles Tactical Editor — Discord connection test**\nGitHub Actions is connected to this channel. Future patch announcements will be sent after successful website deployment.\n' + site
+          else:
+              sha = event['workflow_run']['head_sha']
+              if not re.fullmatch(r'[0-9a-f]{40}', sha):
+                  raise SystemExit('Invalid deployment commit.')
+              html = github('/contents/index.html?ref=' + sha, raw=True)
+              match = re.search(r'<title>[^<]*\b(v\d+(?:\.\d+){2,3})</title>', html)
+              if not match:
+                  raise SystemExit('Application version not found.')
+              version = match.group(1)
+              marker = 'tags/discord-announced/' + version
+              if github('/git/ref/' + marker, missing_ok=True) is not None:
+                  print('Version already announced; skipping.')
+                  sys.exit(0)
+              notes = github('/contents/patch-notes/' + version + '.txt?ref=' + sha, raw=True, missing_ok=True)
+              if not notes:
+                  print('No release notes for this version; skipping.')
+                  sys.exit(0)
+              message = '⚓ **' + version + ' — Clan Battles Tactical Editor**\nDeployment successful.\n\n' + notes.strip() + '\n\n' + site
+
+          if len(message.encode('utf-16-le')) // 2 > 2000:
+              raise SystemExit('Announcement exceeds Discord message limit.')
+          webhook = os.environ.get('DISCORD_WEBHOOK_URL', '').strip()
+          parsed = urllib.parse.urlsplit(webhook)
+          if parsed.scheme != 'https' or parsed.netloc not in ('discord.com', 'discordapp.com') or not re.fullmatch(r'/api/webhooks/\d+/[A-Za-z0-9._-]+', parsed.path) or parsed.query or parsed.fragment:
+              raise SystemExit('DISCORD_WEBHOOK_URL is missing or invalid. Check repository secret.')
+          payload = json.dumps({'content': message, 'allowed_mentions': {'parse': []}}).encode()
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          try:
+              request = urllib.request.Request(webhook, data=payload, headers={'Content-Type': 'application/json', 'User-Agent': 'Clan-Battles-Announcements'}, method='POST')
+              with urllib.request.build_opener(NoRedirect()).open(request, timeout=20) as response:
+                  if not 200 <= response.status < 300:
+                      raise SystemExit('Discord rejected the announcement.')
+                  print('Discord accepted the announcement (HTTP %d).' % response.status)
+          except urllib.error.HTTPError as error:
+              raise SystemExit('Discord request failed (HTTP %d).' % error.code)
+          except Exception:
+              raise SystemExit('Discord request failed. Verify webhook configuration.')
+          if not test:
+              github('/git/refs', {'ref': 'refs/' + marker, 'sha': sha})
+              print('Release recorded as announced.')
+          PY
