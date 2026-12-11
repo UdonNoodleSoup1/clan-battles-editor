@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.22.7
+# Clan Battles Tactical Editor v1.9.22.8
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -86,3 +86,6 @@ Player roster defaults to A–Z, with Z–A and original-order options. Pin/unpi
 
 ### v1.9.22.7
 One Data Manager header button opens a unified dialog with Version history and Saves & recovery sections. Save status is a non-interactive indicator. Close is in the top-right. Existing snapshot database, recovery copies, automatic file backup and project JSON controls remain intact.
+
+### v1.9.22.8
+Default availability panel replaces Use current lineup with Suggest lineup, enabled when at least one player is selected. Removed redundant full-width Suggest lineup button. Suggested preview retains its existing controls and evidence.

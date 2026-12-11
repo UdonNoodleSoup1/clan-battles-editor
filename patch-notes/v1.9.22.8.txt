@@ -1,0 +1,4 @@
+• Moved Suggest lineup into the default availability panel, replacing Use current lineup.
+• Removed the duplicate full-width Suggest lineup button.
+• Suggest lineup becomes enabled once players are selected or Discord matches applied.
+• Existing suggestion preview, caller priorities and player evidence unchanged.
