@@ -1,0 +1,5 @@
+**v1.9.21.5 — Fleet display priority**
+• Suggested and manual lineups now display battleships first, cruisers second and destroyers last, matching the map editor.
+• Existing order within each class is preserved.
+• Player swaps, locks and assignments remain linked to their original ship slots.
+• No changes to recommendation weights, strategies or private data.

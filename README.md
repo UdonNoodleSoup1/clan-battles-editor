@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.21.4
+# Clan Battles Tactical Editor v1.9.21.5
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -18,7 +18,7 @@ Upload a WoWS Numbers ASIA PDF to ChatGPT for a concise Tier X analysis. Import 
 Legacy summaries remain in Previous combined verdict until replaced. Existing statistics snapshots remain stored privately but are not displayed. Officer competency ratings remain separate. No individual statistics JSON is required.
 
 ## Backup compatibility
-Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.21.4 for the six-section display. Keep the private backup outside the repository.
+Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.21.5 for the six-section display. Keep the private backup outside the repository.
 
 All Battles and Clan Battles analyses are saved independently. Select the battle mode before importing text. Copy individual sections or all analysis; copy profile URLs.
 
@@ -48,3 +48,5 @@ Suggested fleet assignments appear in a single compact list on the left; availab
 
 ### Match-night GUI refinement
 Each ship card keeps the ship icon, role, player picker and lock/remove controls together, with Clan Battles, Random Battles, officer rating, PR difference and notes in a single vertically aligned evidence list. The separate availability sidebar includes a name filter and assigned-ship labels. Filtering does not alter player availability. Apply remains the primary action; other controls have reduced emphasis and visible keyboard focus. No scoring or private-data changes.
+
+Suggested and manual lineup displays now follow the map editor class order: BB, CA, DD. Original fleet slot order and assignments are preserved internally; same-class ships retain their existing relative order.
