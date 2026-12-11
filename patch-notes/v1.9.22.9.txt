@@ -1,0 +1,4 @@
+• Moved map selection and Both/Red/Green visibility controls above Fleet / Select Ship.
+• Moved strategy selection, create/rename/delete and season-rule status into the same sidebar.
+• Retained map edit actions and drawing tools above the canvas.
+• Increased available canvas height on desktop; existing strategies and private data unchanged.
