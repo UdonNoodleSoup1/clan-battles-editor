@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.22.5
+# Clan Battles Tactical Editor v1.9.22.6
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -80,3 +80,6 @@ Lineup workspace now shows an always-visible Discord text box at the top of the 
 
 ### v1.9.22.5
 Caller priorities are now two tiers: primary callers first, secondary caller next, then remaining slots and evidence. Both tiers are visible in the lineup UI. Missing available primary callers block Apply; a missing available secondary caller warns and requires explicit confirmation. Existing ship bans, manual locks and availability checks remain enforced.
+
+### v1.9.22.6
+Player roster defaults to A–Z, with Z–A and original-order options. Pin/unpin any player using a separate button; pinned players remain first in the chosen order, with a pinned-only filter. Pins are saved on private player records and included in normal JSON exports and version snapshots; the sort preference is browser-local. No lineup priority changes.

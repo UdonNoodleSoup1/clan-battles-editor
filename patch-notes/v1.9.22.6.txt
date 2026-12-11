@@ -1,0 +1,5 @@
+• Player roster defaults to alphabetical A–Z sorting; Z–A and original order also available.
+• Pin and unpin monitored players; pinned players remain at the top.
+• Added pinned-only roster filter.
+• Pins save with private player records, JSON exports and version snapshots.
+• No changes to lineup selection or caller priorities.
