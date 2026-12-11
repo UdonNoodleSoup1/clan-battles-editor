@@ -1,0 +1,5 @@
+• Unified data versions and local saves into one Data Manager button.
+• Added Version history and Saves & recovery tabs in a single dialog.
+• Moved Close to the top-right corner.
+• Save status is now a separate non-clickable symbol and status text.
+• Existing private data history, recovery and backup functions retained.
