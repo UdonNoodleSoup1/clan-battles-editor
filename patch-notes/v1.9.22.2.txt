@@ -1,0 +1,4 @@
+• Paste raw Discord display names directly into availability input.
+• Automatic preview strips clan tags and Markdown and recognizes unique names inside display names.
+• Review matches and ambiguous/unmatched names before applying.
+• Existing JSON import, assignments and player evidence preserved.
