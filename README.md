@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.21.2
+# Clan Battles Tactical Editor v1.9.21.3
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -18,7 +18,7 @@ Upload a WoWS Numbers ASIA PDF to ChatGPT for a concise Tier X analysis. Import 
 Legacy summaries remain in Previous combined verdict until replaced. Existing statistics snapshots remain stored privately but are not displayed. Officer competency ratings remain separate. No individual statistics JSON is required.
 
 ## Backup compatibility
-Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.21.2 for the six-section display. Keep the private backup outside the repository.
+Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.21.3 for the six-section display. Keep the private backup outside the repository.
 
 All Battles and Clan Battles analyses are saved independently. Select the battle mode before importing text. Copy individual sections or all analysis; copy profile URLs.
 
@@ -42,3 +42,6 @@ The suggestion preview opens with an expanded availability checklist, select/cle
 
 ### Compact suggestion workspace
 Two-column ship cards on desktop, single column on narrow screens, with class accents, inline player controls, side-by-side Clan and Random evidence, full officer notes and PR differences. Availability stays at the top and Apply / Close sit above the cards. Duplicate manual assignment rows are hidden while previewing; closing or applying restores them. Long notes or small screens can still require vertical scrolling. No selection weights or private data changed.
+
+### Side-by-side match-night workspace
+Suggested fleet assignments appear in a single compact list on the left; availability controls and re-suggest/unlock actions occupy a separate right sidebar. Ship-class icons reuse the map editor SVG shapes with class colours. Smaller screens stack the selector above the fleet. Evidence and selection logic remain unchanged.

@@ -1,0 +1,7 @@
+**v1.9.21.3 — Side-by-side lineup workspace**
+• Suggested fleet on the left; available player selector on the right.
+• All ship slots in one compact list, with original tactical ship-class icons.
+• Availability, re-suggest and unlock controls grouped in the sidebar.
+• Full Clan/Random stats, PR gaps, officer notes, swap and lock controls retained.
+• Responsive stacked layout on narrow screens.
+• No changes to recommendations, strategies or private data.
