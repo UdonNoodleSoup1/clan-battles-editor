@@ -1,0 +1,7 @@
+**v1.9.21 — Suggested Lineup**
+• Generate unique player assignments for the active legal Tier X fleet.
+• Clan Battles evidence takes priority; Random Battles and officer ratings support selection.
+• Choose available players and preview evidence, sample sizes, PR gaps and trial warnings.
+• Explicit officer ban notes respected; ambiguous Large DD Ban treated conservatively.
+• Apply only after review. No changes to ship choices, map positions or private data.
+• No private information included in the public update.
