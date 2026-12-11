@@ -504,11 +504,12 @@ function resolveLockedSuggestion(data,slots,excluded,requested){
 }
 function renderSuggestion(){
  const root=$('suggestionPanel');root.replaceChildren();root.hidden=false;
+ const closeUnavailable=()=>root.append(dbButton('Close preview',()=>{root.hidden=true;root.replaceChildren();}));
  const check=checkFleet(roster),tiers=eligibleSeasonTiers();
  if(!seasonRules||tiers.length!==1||tiers[0]!==10||roster.length>12||!roster.length||check.errors.length||roster.some(([ship,cls])=>ship.includes('/')||!ruleCatalogue(ruleKey(ship))?.some(x=>x.tier===10&&x.cls===cls))){
- root.append(dbEl('p','help','Suggestion unavailable: select a legal, fixed Tier X fleet (up to 12 slots), resolve alternatives and verify season restrictions first. Your lineup is unchanged.'));return;
+ root.append(dbEl('p','help','Suggestion unavailable: select a legal, fixed Tier X fleet (up to 12 slots), resolve alternatives and verify season restrictions first. Your lineup is unchanged.'));closeUnavailable();return;
  }
- if(activeTier!=='Main Sheet'){root.append(dbEl('p','help','Switch competency sheet to Main Sheet for Tier X suggestions.'));return;}
+ if(activeTier!=='Main Sheet'){root.append(dbEl('p','help','Switch competency sheet to Main Sheet for Tier X suggestions.'));closeUnavailable();return;}
  root.append(dbEl('h3','','Suggested lineup'),dbEl('p','help','Choose who is available tonight, then select or lock players in individual slots. Re-suggest optimises the remaining slots. Clan 65% · Random 20% · Officer ship rating 12% · Clan class rank 3%. Review notes, ownership and readiness before applying.'));
  const data=players.map(suggestionData).sort((a,b)=>a.p.name.localeCompare(b.p.name));
  let locks=new Map();
