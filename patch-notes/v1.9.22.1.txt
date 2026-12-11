@@ -1,0 +1,4 @@
+• Added a dedicated Data versions button to the editor header.
+• Private Data Version Manager opens in a spacious standalone in-app dialog.
+• Save Manager retains a direct shortcut to version history.
+• Existing snapshot storage, export and safe restoration preserved.

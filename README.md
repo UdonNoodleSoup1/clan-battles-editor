@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.22.0
+# Clan Battles Tactical Editor v1.9.22.1
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -65,3 +65,6 @@ Availability starts empty on each page load, including new players. Import or pa
 
 ### v1.9.22.0 — Private Data Version Manager
 Open the save status / Save Manager to create named numbered snapshots, inspect history, export standard project JSON and restore prior versions. Snapshots are separate IndexedDB records in the current browser and contain full project data and loaded artwork. Restore first creates a safety snapshot; missing artwork in a historical snapshot does not remove current artwork. History is not included in a normal project export; export each important version to an external private folder. No automatic daily versioning or public GitHub data upload. Browser storage may be cleared or limited; external backups remain essential.
+
+### v1.9.22.1
+Data versions is a dedicated header button opening a standalone in-app modal. Save Manager also links to it. Existing version database, snapshots, export and restore logic are preserved.
