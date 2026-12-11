@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.21.7
+# Clan Battles Tactical Editor v1.9.21.8
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -56,3 +56,6 @@ Compact manual lineup cards show imported Clan and Random ship PR directly; manu
 
 ### v1.9.21.7
 Player availability is visible beside the default manual lineup before suggesting. Both views share the same session availability pool; closing preview refreshes the manual selector. Existing assignments and manual dropdowns remain independent of availability.
+
+### v1.9.21.8
+Restore original suggested-lineup evidence (battle counts, raw PR, win rates, officer ratings, class rank and full officer notes). Only the calculated PR difference remains removed. Default manual workspace and availability unchanged.

@@ -1,0 +1,4 @@
+• Restored Clan and Random battle counts, raw PR and win rates in suggested lineup.
+• Restored officer ratings, class rank and full officer notes.
+• Only calculated PR difference remains removed.
+• Default lineup, player availability and suggestion logic unchanged.
