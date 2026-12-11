@@ -1,0 +1,7 @@
+**v1.9.21.4 — Lineup GUI refinement**
+• Clan/Random evidence, officer rating, PR difference and notes now read vertically in one clean column.
+• Ship icons, player picker and lock/remove controls grouped together.
+• Clearer type hierarchy, compact spacing, aligned labels and less visual clutter.
+• Search players without changing availability; assigned ships shown beside selected players.
+• Improved action hierarchy, keyboard focus and responsive layout.
+• No changes to recommendation weights, strategies or private data.
