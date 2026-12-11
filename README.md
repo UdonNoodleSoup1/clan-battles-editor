@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.22.4
+# Clan Battles Tactical Editor v1.9.22.5
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -77,3 +77,6 @@ Two configured caller slots are prioritized by the suggestion solver when availa
 
 ### v1.9.22.4
 Lineup workspace now shows an always-visible Discord text box at the top of the left availability column, with manual and suggested fleet assignments on the right. Availability-only JSON upload/paste removed after Discord matching regression tests; full private project JSON import/export and version history unchanged. Paste previews names automatically, and Apply matches confirms the availability selection.
+
+### v1.9.22.5
+Caller priorities are now two tiers: primary callers first, secondary caller next, then remaining slots and evidence. Both tiers are visible in the lineup UI. Missing available primary callers block Apply; a missing available secondary caller warns and requires explicit confirmation. Existing ship bans, manual locks and availability checks remain enforced.

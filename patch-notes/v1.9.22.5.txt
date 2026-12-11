@@ -1,0 +1,5 @@
+• Added a secondary caller priority tier below the two primary callers.
+• Available primary callers are allocated first, followed by the secondary caller, before ordinary player optimisation.
+• Caller priority labels shown in availability and lineup controls.
+• Missing primary callers block Apply; missing secondary caller prompts review and confirmation.
+• Existing manual locks, ship bans, Discord matching and private data features retained.
