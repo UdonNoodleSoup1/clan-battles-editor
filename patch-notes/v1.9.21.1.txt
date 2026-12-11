@@ -1,0 +1,7 @@
+**v1.9.21.1 — Match-night lineup controls**
+• Availability checklist now open by default; Select all, Clear all and Use current lineup.
+• Swap players with per-ship dropdowns, lock your choices and re-suggest remaining slots.
+• Remove from tonight instantly excludes a player and recalculates the team.
+• Unlock individual slots or all slots. No duplicate assignments; existing restrictions enforced.
+• Manual selections without exact evidence display a trial warning.
+• Preview changes only until Apply; map positions and strategies untouched.

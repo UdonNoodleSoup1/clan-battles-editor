@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.21
+# Clan Battles Tactical Editor v1.9.21.1
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -18,7 +18,7 @@ Upload a WoWS Numbers ASIA PDF to ChatGPT for a concise Tier X analysis. Import 
 Legacy summaries remain in Previous combined verdict until replaced. Existing statistics snapshots remain stored privately but are not displayed. Officer competency ratings remain separate. No individual statistics JSON is required.
 
 ## Backup compatibility
-Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.21 for the six-section display. Keep the private backup outside the repository.
+Named strategy variants and player analyses are included in full private project JSON version 7. Use v1.9.21.1 for the six-section display. Keep the private backup outside the repository.
 
 All Battles and Clan Battles analyses are saved independently. Select the battle mode before importing text. Copy individual sections or all analysis; copy profile URLs.
 
@@ -37,3 +37,5 @@ Overall recommendation and Tier X verdicts share one panel. Classes appear in re
 
 ### Suggested lineup
 For a fixed legal Tier X fleet, choose available players and preview unique assignments based on imported Clan/Random evidence, officer ship ratings and class recommendations. Low-sample or weak competitive evidence is marked for trials. Apply explicitly to change assignments only; ship choices, positions and private records remain unchanged. Legacy All Battles text is not used as Random evidence. Standalone BB / Russian CA / DD ban notes are enforced; an ambiguous Large DD Ban excludes DD assignments until manually reviewed. No automatic ship replacement or AI service is used.
+
+The suggestion preview opens with an expanded availability checklist, select/clear all, use current lineup, explicit re-suggest, per-slot player dropdowns, lock/unlock, and remove-from-tonight controls. Manual choices lock automatically; remaining slots are optimised without duplicate players. Removing a player releases their lock. Unknown evidence may be manually selected with a warning but is never auto-assigned; existing recognised bans still apply. Availability remains in the current browser session; locks are preview-only. Apply saves the assignments using the existing autosave.
