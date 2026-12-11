@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.22.3
+# Clan Battles Tactical Editor v1.9.22.4
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -74,3 +74,6 @@ Both availability panels accept pasted Discord display names or the existing ava
 
 ### v1.9.22.3
 Two configured caller slots are prioritized by the suggestion solver when available, before filling other slots and optimizing evidence scores. Manual locks and explicit ship bans still apply. Caller assignments without exact evidence are flagged for ownership/readiness review. If a required available caller cannot be assigned, the preview warns and blocks Apply until resolved. Caller priority uses configured names, case-insensitive; availability remains session-based.
+
+### v1.9.22.4
+Lineup workspace now shows an always-visible Discord text box at the top of the left availability column, with manual and suggested fleet assignments on the right. Availability-only JSON upload/paste removed after Discord matching regression tests; full private project JSON import/export and version history unchanged. Paste previews names automatically, and Apply matches confirms the availability selection.

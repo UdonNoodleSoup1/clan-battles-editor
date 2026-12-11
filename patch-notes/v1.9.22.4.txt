@@ -1,0 +1,4 @@
+• Moved Discord text matching to the top of the left availability column.
+• Moved manual and suggested ship lineups to the right.
+• Removed availability-only JSON import/paste controls; full project JSON backups and version history retained.
+• Automatic match preview with explicit Apply matches; caller priority and evidence unchanged.
