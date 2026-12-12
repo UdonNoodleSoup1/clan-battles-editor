@@ -1,0 +1,3 @@
+• Combined the workspace navigation and main header into one desktop row.
+• Kept workspace tabs visually separate from season and data controls.
+• Responsive wrapping on narrower screens; existing navigation and private data retained.

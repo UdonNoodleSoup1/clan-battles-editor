@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.5
+# Clan Battles Tactical Editor v1.9.24.6
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -140,3 +140,6 @@ Lineup Builder uses four distinct aligned boxes: Discord input, lineup summary w
 
 ### v1.9.24.5
 Corrected four-box lineup grid placement: Discord input top left, lineup summary top right, with mobile stacking retained.
+
+### v1.9.24.6
+Moved workspace navigation into the main header row, retaining separate branding, workspace tabs and season/data control groups. Responsive wrapping retained. No functionality or project data changed.
