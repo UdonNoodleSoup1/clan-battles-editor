@@ -1,0 +1,3 @@
+• Increased compact map toolbar text from 11px to 13px for readability.
+• Slightly increased minimum control height while retaining responsive compact layout.
+• No changes to editing functionality or saved data.

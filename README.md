@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.13
+# Clan Battles Tactical Editor v1.9.24.14
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -164,3 +164,6 @@ Ultra-compact Player Manager header combines personnel navigation and Player Dat
 
 ### v1.9.24.13
 Added decorative gold roster crowns for Ducky, Wolfcain and Higwaly1896, and a larger jewelled royal crown for Udon. No changes to caller priorities, pinning or selection logic.
+
+### v1.9.24.14
+Increased compact map toolbar text from 11px to 13px and minimum control height from 32px to 34px. Existing layout, icons and functionality retained.
