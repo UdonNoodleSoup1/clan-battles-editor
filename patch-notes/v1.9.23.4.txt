@@ -1,0 +1,4 @@
+• Moved Player Management under Lineup Builder with a return control.
+• Map Library is now the fourth tactical workspace tab.
+• Removed duplicate roster comparison from Lineup Builder; full overview remains in Player Management.
+• Existing profiles, ratings, strategies and private project data preserved.

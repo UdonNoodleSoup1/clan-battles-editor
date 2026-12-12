@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.23.3
+# Clan Battles Tactical Editor v1.9.23.4
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -104,3 +104,6 @@ Combined Undo, Headings 180° and Reset map with the drawing toolbar. Compact co
 
 ### v1.9.23.3
 Map and spawn controls move to the right end of the editing toolbar; strategy and season rules sit above fleet selection. Existing controls and data retained.
+
+### v1.9.23.4
+Player management is accessible from Lineup Builder, with a return control. Map Library is the fourth tactical workspace tab. Removed the duplicate roster comparison beneath the lineup; the full roster overview remains available in Player Management. Existing profiles, ratings and project data retained.
