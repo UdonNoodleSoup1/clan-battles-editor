@@ -729,11 +729,11 @@ function cbRatingColour(pixels){let red=0,green=0;for(let i=0;i<pixels.length;i+
 function cbDistance(a,b){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}return row[b.length];}
 function cbMatchName(raw){
  const k=cbOCRKey(raw);if(!k)return null;
- const candidates=players.flatMap(p=>recognitionKeys(p,'battle').map(key=>({name:p.name,key})));
+ const candidates=players.flatMap(p=>{const keys=recognitionKeys(p,'battle');if(cbOCRKey(p.name)==='ozdude182'||keys.includes('ozdude182'))keys.push('0zdude182','ozdude182');return [...new Set(keys)].map(key=>({name:p.name,key}));});
  candidates.push({name:'Rockstar2006',key:'rockstar2006'});
  const unique=hits=>[...new Set(hits.map(x=>x.name))];
  const exact=unique(candidates.filter(x=>x.key===k));if(exact.length)return exact.length===1?{name:exact[0],uncertain:false}:null;
- const fold=v=>v.replace(/[o0]/g,'0').replace(/[il1]/g,'1');
+ const fold=v=>v.replace(/[o0]/g,'0').replace(/[il1]/g,'1').replace(/[z2]/g,'2').replace(/[s5]/g,'5').replace(/[b8]/g,'8');
  const confusable=unique(candidates.filter(x=>x.key.length>=7&&fold(x.key)===fold(k)));
  if(confusable.length)return confusable.length===1?{name:confusable[0],uncertain:false}:null;
  const ranked=[...new Set(candidates.map(x=>x.name))].map(name=>({name,d:Math.min(...candidates.filter(x=>x.name===name).map(x=>cbDistance(k,x.key)))})).sort((a,b)=>a.d-b.d);
