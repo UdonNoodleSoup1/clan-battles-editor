@@ -1,0 +1,4 @@
+• Strategy and season rules span both right-hand columns at the top.
+• Fleet selection and selected ship controls remain side by side.
+• Display and export span both columns at the bottom.
+• Existing map width, pairing mode and private project data retained.

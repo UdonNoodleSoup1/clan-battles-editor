@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.1
+# Clan Battles Tactical Editor v1.9.24.2
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -128,3 +128,6 @@ Red and Green spawn controls are colour-coded, with stronger selected states. Fl
 
 ### v1.9.24.1
 Compact lineup heading, statistics and actions into one row on desktop; removed duplicate assignment explanation. Ship Selection and Fleet Pairings switch the right-hand map panels while the tactical map stays visible. All existing formation controls retained.
+
+### v1.9.24.2
+Ship selection workspace uses a full-width strategy and rule panel above the two ship columns, with full-width display and export below. Fleet Pairings toggles the complete ship-selection workspace. Narrow layouts stack controls.
