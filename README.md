@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.14
+# Clan Battles Tactical Editor v1.9.24.15
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -167,3 +167,6 @@ Added decorative gold roster crowns for Ducky, Wolfcain and Higwaly1896, and a l
 
 ### v1.9.24.14
 Increased compact map toolbar text from 11px to 13px and minimum control height from 32px to 34px. Existing layout, icons and functionality retained.
+
+### v1.9.24.15
+Suggested lineup now includes an 80/20 detailed/quick summary split. The compact summary shows ship icons, ship names and assigned players, refreshing with every preview change. Narrow layouts stack the summary above details. Selection logic unchanged.

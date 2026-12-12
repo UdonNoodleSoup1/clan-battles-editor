@@ -1,0 +1,4 @@
+• Added an 80/20 split to suggested lineup results with a compact quick lineup on the right.
+• Summary shows ship icon, ship name and assigned player only.
+• Summary refreshes with every suggestion change, including locks, overrides and availability.
+• Existing detailed evidence, caller priorities and apply workflow retained.
