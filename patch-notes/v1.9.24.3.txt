@@ -1,0 +1,4 @@
+• Integrated Discord paste and Apply matches into the lineup header row.
+• Aligned available players and fleet assignments directly beneath season validation.
+• Applied layout to manual and suggested lineups, retaining evidence, caller priorities and matching logic.
+• Header wraps on narrower screens.

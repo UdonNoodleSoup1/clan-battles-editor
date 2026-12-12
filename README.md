@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.2
+# Clan Battles Tactical Editor v1.9.24.3
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -131,3 +131,6 @@ Compact lineup heading, statistics and actions into one row on desktop; removed 
 
 ### v1.9.24.2
 Ship selection workspace uses a full-width strategy and rule panel above the two ship columns, with full-width display and export below. Fleet Pairings toggles the complete ship-selection workspace. Narrow layouts stack controls.
+
+### v1.9.24.3
+Discord availability input is integrated into the lineup header, with compact paste and Apply matches controls. Available players and fleet assignments start side by side immediately below season validation in manual and suggested views. Header wraps when space is limited. Existing matching and assignment logic retained.
