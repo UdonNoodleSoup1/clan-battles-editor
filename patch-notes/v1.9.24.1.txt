@@ -1,0 +1,4 @@
+• Compact lineup header, statistics and actions into one row on desktop.
+• Removed duplicate lineup description.
+• Ship Selection and Fleet Pairings switch right-hand map controls without leaving the map.
+• Existing private data and formation functionality retained.
