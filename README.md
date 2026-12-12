@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.7
+# Clan Battles Tactical Editor v1.9.24.8
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -146,3 +146,6 @@ Moved workspace navigation into the main header row, retaining separate branding
 
 ### v1.9.24.7
 Added optional nation filter to Add Ship to Fleet. Nation choices reflect class and configured season tiers; All nations retains the previous ship list. Changing filters resets exact ship selection. Existing fleet validation unchanged.
+
+### v1.9.24.8
+Ultra-compact map toolbar with labelled icon controls, expandable formations, contextual arrow and eraser options, persistent map/spawn and workspace selectors. Existing actions and private data retained.

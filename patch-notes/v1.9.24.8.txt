@@ -1,0 +1,4 @@
+• Replaced two map toolbars with one ultra-compact icon-based toolbar.
+• Formation controls expand on demand; arrow and eraser controls appear in their respective modes.
+• Map/spawn and workspace selectors remain visible.
+• Existing map actions, data and formation behaviour retained.
