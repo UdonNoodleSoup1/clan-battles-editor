@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.6
+# Clan Battles Tactical Editor v1.9.24.7
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -143,3 +143,6 @@ Corrected four-box lineup grid placement: Discord input top left, lineup summary
 
 ### v1.9.24.6
 Moved workspace navigation into the main header row, retaining separate branding, workspace tabs and season/data control groups. Responsive wrapping retained. No functionality or project data changed.
+
+### v1.9.24.7
+Added optional nation filter to Add Ship to Fleet. Nation choices reflect class and configured season tiers; All nations retains the previous ship list. Changing filters resets exact ship selection. Existing fleet validation unchanged.

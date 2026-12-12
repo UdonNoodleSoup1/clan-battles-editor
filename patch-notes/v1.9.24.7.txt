@@ -1,0 +1,3 @@
+• Added optional nation dropdown between ship class and exact ship in Add Ship to Fleet.
+• Ship choices filter by class, nation and configured season tiers.
+• All nations is the default; existing season validation and saved data unchanged.
