@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.12
+# Clan Battles Tactical Editor v1.9.24.13
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -161,3 +161,6 @@ Profile details now sit immediately below comments in the right-hand 30% column.
 
 ### v1.9.24.12
 Ultra-compact Player Manager header combines personnel navigation and Player Database title with inline statistics. Season validation remains in Lineup Builder and map editor only. Duplicate database header and project actions hidden; global data controls and existing handlers retained.
+
+### v1.9.24.13
+Added decorative gold roster crowns for Ducky, Wolfcain and Higwaly1896, and a larger jewelled royal crown for Udon. No changes to caller priorities, pinning or selection logic.

@@ -1,0 +1,3 @@
+• Added gold roster crowns for Ducky, Wolfcain and Higwaly1896.
+• Added a distinct jewelled royal crown for Udon.
+• Cosmetic only; existing caller priorities, player selection and pinning unchanged.
