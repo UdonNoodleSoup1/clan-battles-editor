@@ -701,7 +701,7 @@ function cbEnemyStats(records){
  return classes.map(cls=>{const x={cls,alive:0,dead:0,unknown:0,wAlive:0,wKnown:0,lAlive:0,lKnown:0};for(const b of records)for(const p of b.enemy||[]){if(p.cls!==cls)continue;if(p.survived===null){x.unknown++;continue;}if(p.survived)x.alive++;else x.dead++;if(b.result==='win'){x.wKnown++;if(p.survived)x.wAlive++;}if(b.result==='loss'){x.lKnown++;if(p.survived)x.lAlive++;}}return x;}).filter(x=>x.alive+x.dead+x.unknown);
 }
 function cbReadHeader(text){
- const t=String(text||''),d=t.match(/\b(\d{2})[./](\d{2})[./](\d{4}|\d{2})\s+(\d{2}):(\d{2})\b/),rating=t.match(/(?:^|\s)([+\-−]\s*\d{1,3})(?=\s|$)/),map=maps.find(m=>t.toLowerCase().includes(m.name.toLowerCase())),opp=t.match(/\[([A-Z0-9_ -]{2,12})\]/i);
+ const t=String(text||''),d=t.match(/\b(\d{2})[./](\d{2})[./](\d{4}|\d{2})\s+(\d{2}):(\d{2})\b/),rating=t.match(/(?:^|\s)([+\-−]\s*\d{1,3})(?=\s|$)/),map=[...maps].sort((a,b)=>b.name.length-a.name.length).find(m=>cbOCRKey(t).includes(cbOCRKey(m.name))),opp=t.match(/\[([A-Z0-9_ -]{2,12})\]/i);
  const n=rating?Number(rating[1].replace('−','-').replace(/\s/g,'')):null;
  return {date:d?(d[3].length===2?'20':'')+d[3]+'-'+d[2]+'-'+d[1]+'T'+d[4]+':'+d[5]:'',rating:n,map:map?.name||'',opponent:opp?'['+opp[1]+']':'',result:n===null?'unknown':n>0?'win':n<0?'loss':'unknown'};
 }
@@ -718,38 +718,52 @@ function cbCanonicalName(raw){
 }
 function cbRosterRows(b){const seen=new Map();for(const p of b.fleet){const name=cbCanonicalName(p.name);if(!name)continue;const k=name.toLowerCase();if(seen.has(k)){const prev=seen.get(k);if(prev.survived!==p.survived)prev.survived=null;}else seen.set(k,{...p,name});}return [...seen.values()];}
 function cbIconOutcome(data){let bright=0,mid=0;const n=data.length/4;for(let i=0;i<data.length;i+=4){const lo=Math.min(data[i],data[i+1],data[i+2]),hi=Math.max(data[i],data[i+1],data[i+2]);if(lo>125&&hi-lo<85)bright++;if(lo>65&&hi-lo<65)mid++;}return bright/n>.025?true:bright/n<.002&&mid/n<.025?false:null;}
+function cbRatingColour(pixels){let red=0,green=0;for(let i=0;i<pixels.length;i+=4){const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];if(r>85&&r>g*1.45&&r>b*1.25)red++;if(g>85&&g>r*1.45&&g>b*1.15)green++;}return red>=8&&red>green*3?-1:green>=8&&green>red*3?1:0;}
+function cbDistance(a,b){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}return row[b.length];}
+function cbMatchName(raw){const k=cbOCRKey(raw),exact=cbCanonicalName(raw);if(exact)return {name:exact,uncertain:false};if(k==='rockstar2006')return {name:'Rockstar2006',uncertain:false};const aliases={udon:'udonnoodlesoup',retchy:'retchy82',ducky:'ducky'};const ranked=players.map(p=>({name:p.name,d:Math.min(cbDistance(k,cbOCRKey(p.name)),cbDistance(k,aliases[cbOCRKey(p.name)]||cbOCRKey(p.name)))})).sort((a,b)=>a.d-b.d);return k.length>=7&&ranked[0]?.d===1&&ranked[1]?.d>1?{name:ranked[0].name,uncertain:true}:null;}
 async function cbOCRScan(file,progress){
  const ocr=await loadDiscordOCR();let worker,bitmap;
- try{bitmap=await createImageBitmap(file);const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
- worker=await ocr.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')progress('Reading battle screenshot… '+Math.round(m.progress*100)+'%');}});
- const result=await worker.recognize(c,{}, {text:true,blocks:true});const data=result.data;
- const lines=data.lines||data.blocks?.flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]))||[];
- const words=data.words||lines.flatMap(l=>l.words||[]);
- const header=cbReadHeader(data.text);const raw=data.text||'';
- // Group recognised words by their vertical position, then split the mirrored teams at the image midpoint.
- const groups=[];for(const w of [...words].sort((a,b)=>((a.bbox.y0+a.bbox.y1)-(b.bbox.y0+b.bbox.y1)))){const y=(w.bbox.y0+w.bbox.y1)/2,h=w.bbox.y1-w.bbox.y0;let g=groups.find(g=>Math.abs(g.y-y)<Math.max(5,h*.65));if(!g){g={y,words:[]};groups.push(g);}g.words.push(w);}
- const ours=[],enemy=[];
- const join=ws=>ws.map(w=>w.text).join(' ');
- const shipFrom=ws=>{for(let n=Math.min(5,ws.length);n>=1;n--)for(let j=0;j+n<=ws.length;j++){const a=ws.slice(j,j+n);const ship=cbOCRShip(join(a));if(ship)return {ship,words:a};}return null;};
- // Only suggest survival when the ship silhouette itself has strong contrast.
- // Dark or unreadable silhouettes remain unknown rather than being declared dead.
- const tierWords=words.filter(w=>/^(X|IX|VIII|XI)$/i.test(w.text));
- const median=a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)];};
- const lt=median(tierWords.filter(w=>w.bbox.x0<c.width*.5).map(w=>w.bbox.x0)),rt=median(tierWords.filter(w=>w.bbox.x0>=c.width*.5).map(w=>w.bbox.x1)),span=rt-lt;
- const sample=(side,y,h)=>{if(!Number.isFinite(span)||span<c.width*.25)return null;const a=side==='left'?lt-span*.31:rt+span*.055,b=side==='left'?lt-span*.055:rt+span*.31;const x0=Math.max(0,Math.floor(a)),x1=Math.min(c.width,Math.ceil(b)),y0=Math.floor(y-h*.85),y1=Math.ceil(y+h*.85);if(x1-x0<25||y0<0||y1>c.height||y1<=y0)return null;return cbIconOutcome(ctx.getImageData(x0,y0,x1-x0,y1-y0).data);};
- for(const g of groups){const ws=g.words.sort((a,b)=>a.bbox.x0-b.bbox.x0),left=ws.filter(w=>(w.bbox.x0+w.bbox.x1)/2<c.width*.5),right=ws.filter(w=>(w.bbox.x0+w.bbox.x1)/2>=c.width*.5);
- const ls=shipFrom(left.filter(w=>!Number.isFinite(lt)||w.bbox.x0>lt)),rs=shipFrom(right.filter(w=>!Number.isFinite(rt)||w.bbox.x1<rt));
- const nw=left.filter(w=>w.bbox.x1<(Number.isFinite(span)?lt-span*.32:c.width*.15)),name=cbCanonicalName(join(nw));
- if(name&&!ours.some(p=>p.name===name)){const h=ls?.words[0]||nw[0];ours.push({name,ship:ls?.ship.name||'Unknown',survived:ls&&tierWords.some(w=>Math.abs((w.bbox.y0+w.bbox.y1)/2-g.y)<h.bbox.y1-h.bbox.y0&&w.bbox.x0<c.width*.5)?sample('left',g.y,h.bbox.y1-h.bbox.y0):null});}
- if(rs){const h=rs.words[0].bbox.y1-rs.words[0].bbox.y0;enemy.push({cls:rs.ship.cls==='CL'?'CA':rs.ship.cls,survived:tierWords.some(w=>Math.abs((w.bbox.y0+w.bbox.y1)/2-g.y)<h&&w.bbox.x0>=c.width*.5)?sample('right',g.y,h):null});}
+ try{
+ bitmap=await createImageBitmap(file);const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+ worker=await ocr.createWorker('eng',1);
+ const issues=[],raw=[],ours=[],enemy=[];
+ const crop=(x0,y0,x1,y1,enhance=false)=>{x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(c.width,Math.ceil(x1));y1=Math.min(c.height,Math.ceil(y1));if(x1<=x0||y1<=y0)throw Error('Screenshot column outside image');const q=document.createElement('canvas');q.width=x1-x0;q.height=y1-y0;const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(c,x0,y0,q.width,q.height,0,0,q.width,q.height);if(enhance){const im=g.getImageData(0,0,q.width,q.height);for(let i=0;i<im.data.length;i+=4){const v=Math.max(im.data[i],im.data[i+1],im.data[i+2]);const z=Math.max(0,Math.min(255,(v-40)*2.2));im.data[i]=im.data[i+1]=im.data[i+2]=z;}g.putImageData(im,0,0);}return q;};
+ const read=async(q,psm='7')=>{await worker.setParameters({tessedit_pageseg_mode:psm});const d=(await worker.recognize(q,{}, {text:true,blocks:true})).data;raw.push(d.text.trim());return d;};
+ // Locate repeated tier X marks from a layout pass; use them only as geometry anchors.
+ progress('Locating battle columns…');const layout=await read(c,'11');const words=layout.words||layout.blocks?.flatMap(b=>(b.paragraphs||[]).flatMap(p=>(p.lines||[]).flatMap(l=>l.words||[])))||[];
+ const marks=words.filter(w=>/^X$/i.test(w.text.trim())),mid=w=>(w.bbox.x0+w.bbox.x1)/2,ym=w=>(w.bbox.y0+w.bbox.y1)/2;
+ const cluster=side=>{const a=marks.filter(w=>side?mid(w)>c.width*.5:mid(w)<c.width*.5);return a.map(w=>a.filter(v=>Math.abs(mid(v)-mid(w))<c.width*.012)).sort((a,b)=>b.length-a.length)[0]||[];};
+ const L=cluster(false),R=cluster(true),median=a=>[...a].sort((a,b)=>a-b)[Math.floor(a.length/2)];
+ if(L.length<4||R.length<4)throw Error('Could not locate both tier columns. Use a full battle screenshot.');
+ const lt=median(L.map(mid)),rt=median(R.map(mid)),span=rt-lt;
+ if(span<c.width*.25)throw Error('Invalid battle column geometry');
+ const ys=[...L,...R].map(ym).sort((a,b)=>a-b),groups=[];for(const y of ys){const g=groups[groups.length-1];if(g&&Math.abs(y-median(g))<span*.016)g.push(y);else groups.push([y]);}
+ const centers=groups.map(median),count=roster.length||7;
+ if(centers.length!==count)throw Error('Expected '+count+' battle rows; located '+centers.length+'. Check screenshot crop.');
+ const step=median(centers.slice(1).map((y,i)=>y-centers[i]));if(!step||centers.slice(1).some((y,i)=>Math.abs(y-centers[i]-step)>step*.22))throw Error('Inconsistent battle row spacing');
+ const top=centers[0]-step*.6;
+ const headerImage=crop(lt-span*.76,Math.max(0,top-step*2.6),rt+span*.7,top,true);
+ const hd=await read(headerImage,'11');const header=cbReadHeader(hd.text);
+ // Recognise rating digits independently and determine sign from original coloured pixels.
+ const ratingBox=crop(lt-span*.22,Math.max(0,top-step*2.6),lt-span*.045,top);
+ const rd=await read(ratingBox,'7'),digits=rd.text.match(/\d{1,3}/g),colour=cbRatingColour(ratingBox.getContext('2d').getImageData(0,0,ratingBox.width,ratingBox.height).data);
+ header.rating=null;header.result='unknown';if(digits?.length===1&&colour&&Number(digits[0])>0){header.rating=colour*Number(digits[0]);header.result=colour>0?'win':'loss';if(rd.confidence<65)issues.push('Low rating OCR confidence');}else issues.push('Rating digits or colour ambiguous');
+ const outcome=(side,y)=>{const q=side?crop(rt+span*.065,y-step*.43,rt+span*.34,y+step*.43):crop(lt-span*.34,y-step*.43,lt-span*.065,y+step*.43);return cbIconOutcome(q.getContext('2d').getImageData(0,0,q.width,q.height).data);};
+ for(let n=0;n<count;n++){
+ const y=centers[n],a=y-step*.44,b=y+step*.44;progress('Reading battle row '+(n+1)+' / '+count+'…');
+ const nd=await read(crop(lt-span*.72,a,lt-span*.36,b,true)),sd=await read(crop(lt+span*.035,a,lt+span*.48,b,true)),ed=await read(crop(rt-span*.48,a,rt-span*.035,b,true));
+ const name=cbMatchName(nd.text.trim()),ship=cbOCRShip(sd.text.trim()),es=cbOCRShip(ed.text.trim());
+ if(!name||name.uncertain||nd.confidence<65)issues.push('Review player in row '+(n+1)+': '+nd.text.trim());
+ if(!ship||sd.confidence<60)issues.push('Review friendly ship in row '+(n+1));
+ if(!es||ed.confidence<60)issues.push('Review enemy ship in row '+(n+1));
+ if(name)ours.push({name:name.name,ship:ship?.name||'Unknown',survived:outcome(false,y)});
+ enemy.push({cls:es?(es.cls==='CL'?'CA':es.cls):'Unknown',survived:outcome(true,y)});
  }
- // Unsigned positive rating appears in green in the battle history; suggest from the header only.
- if(header.rating===null){const m=raw.match(/\b\d{2}[./]\d{2}[./]\d{2,4}\s+\d{2}:\d{2}\s+([0-9]{1,3})\b/);if(m){header.rating=Number(m[1]);header.result=header.rating>0?'win':'unknown';}}
- return {header,ours,enemy,raw};
+ return {header,ours,enemy,raw:raw.join('\n'),issues};
  }finally{if(bitmap)bitmap.close();if(worker)await worker.terminate();}
 }
 function cbAutoIssues(p,count){
- const issues=[],h=p.header;
+ const issues=[...(p.issues||[])],h=p.header;
  if(!h.date||!Number.isFinite(Date.parse(h.date)))issues.push('Check battle date/time');
  if(!h.map||!h.opponent)issues.push('Check map and opponent');
  if(!Number.isFinite(h.rating)||!h.rating||h.result!==(h.rating>0?'win':'loss'))issues.push('Check rating and result');
@@ -789,7 +803,7 @@ function cbReviewImage(file,done,existing=null,initialOCR=null,initialIssues=[],
  const count=Math.min(12,seasonRules?.size||7);for(let i=0;i<Math.max(count,existing?.fleet.length||0);i++)addOur(existing?.fleet[i]);for(let i=0;i<Math.max(count,existing?.enemy?.length||0);i++)addEnemy(existing?.enemy?.[i]);
  const left=dbEl('div'),right=dbEl('div');left.append(dbEl('h4','','Our team'),ours,dbButton('+ Player',()=>addOur()));right.append(dbEl('h4','','Enemy classes only'),theirs,dbButton('+ Enemy ship',()=>addEnemy()));grid.append(left,right);dialog.append(grid);
  const actions=dbEl('div','row');let saved=false;const val=x=>x.value==='alive'?true:x.value==='dead'?false:null;
- actions.append(dbButton('Save battle',()=>{try{if(!storageReady||saveBlocked)throw Error('Local saving unavailable. Resolve save warning first.');const fleet=rows.filter(x=>x.name.value.trim()).map(x=>({name:cbCanonicalName(x.name.value)||x.name.value.trim(),ship:x.ship.value.trim()||'Unknown',survived:val(x.out)})),enemy=enemies.filter(x=>x.cls.value||x.out.value!=='unknown').map(x=>({cls:x.cls.value||'Unknown',survived:val(x.out)}));if(fleet.some(p=>!cbCanonicalName(p.name)))throw Error('Unmatched player name: '+fleet.filter(p=>!cbCanonicalName(p.name)).map(p=>p.name).join(', ')+'. Select a roster player before saving.');const b=validateCB([{season,date:date.value,map:map.value,opponent:opp.value||'Unknown',rating:rating.value===''?null:Number(rating.value),result:result.value,fleet,enemy}])[0];const duplicate=(cbRecords||[]).find(x=>x!==existing&&x.season===b.season&&x.date===b.date&&x.map.toLowerCase()===b.map.toLowerCase());if(duplicate)throw Error('Possible duplicate battle. Use Review / edit on the existing record.');const before=cbRecords;cbRecords=existing?cbRecords.map(x=>x===existing?b:x):[...(cbRecords||[]),b];if(!autosave()){cbRecords=before;throw Error('Save failed; battle not added. Resolve storage warning and retry.');}saved=true;dialog.close();renderCB();}catch(e){info.textContent=e.message;}},'primary'),dbButton('Skip / close',()=>dialog.close()));
+ actions.append(dbButton('Save battle',()=>{try{if(!storageReady||saveBlocked)throw Error('Local saving unavailable. Resolve save warning first.');const fleet=rows.filter(x=>x.name.value.trim()).map(x=>({name:cbCanonicalName(x.name.value)||x.name.value.trim(),ship:x.ship.value.trim()||'Unknown',survived:val(x.out)})),enemy=enemies.filter(x=>x.cls.value||x.out.value!=='unknown').map(x=>({cls:x.cls.value||'Unknown',survived:val(x.out)}));if(fleet.some(p=>!cbCanonicalName(p.name)&&cbOCRKey(p.name)!=='rockstar2006'))throw Error('Unmatched player name: '+fleet.filter(p=>!cbCanonicalName(p.name)).map(p=>p.name).join(', ')+'. Select a roster player before saving.');const b=validateCB([{season,date:date.value,map:map.value,opponent:opp.value||'Unknown',rating:rating.value===''?null:Number(rating.value),result:result.value,fleet,enemy}])[0];const duplicate=(cbRecords||[]).find(x=>x!==existing&&x.season===b.season&&x.date===b.date&&x.map.toLowerCase()===b.map.toLowerCase());if(duplicate)throw Error('Possible duplicate battle. Use Review / edit on the existing record.');const before=cbRecords;cbRecords=existing?cbRecords.map(x=>x===existing?b:x):[...(cbRecords||[]),b];if(!autosave()){cbRecords=before;throw Error('Save failed; battle not added. Resolve storage warning and retry.');}saved=true;dialog.close();renderCB();}catch(e){info.textContent=e.message;}},'primary'),dbButton('Skip / close',()=>dialog.close()));
  let scanButton,scanning=false;
  const scan=async(preloaded=null)=>{if(scanning||!file)return;scanning=true;scanButton.disabled=true;info.textContent='Loading local OCR engine…';try{const p=preloaded||await cbOCRScan(file,msg=>{if(dialog.open)info.textContent=msg;});if(!dialog.open)return;const h=p.header;if(h.date&&!date.value)date.value=h.date;if(h.map&&!map.value)map.value=h.map;if(h.opponent&&!opp.value)opp.value=h.opponent;if(h.rating!==null&&!rating.value){rating.value=h.rating;if(result.value==='unknown')result.value=h.result;}for(const x of p.ours){if(rows.some(r=>cbOCRKey(r.name.value)===cbOCRKey(x.name)))continue;let row=rows.find(r=>!r.name.value&&!r.ship.value&&r.out.value==='unknown');if(!row){addOur();row=rows.find(r=>!r.name.value&&!r.ship.value&&r.out.value==='unknown');}if(row){row.name.value=x.name;row.ship.value=x.ship;if(x.survived!==null)row.out.value=x.survived?'alive':'dead';}}if(enemies.every(r=>!r.cls.value&&r.out.value==='unknown'))p.enemy.forEach((x,i)=>{if(!enemies[i])addEnemy();if(enemies[i]&&[...enemies[i].cls.options].some(o=>o.value===x.cls)){enemies[i].cls.value=x.cls;if(x.survived!==null)enemies[i].out.value=x.survived?'alive':'dead';}});info.textContent='OCR suggested '+p.ours.length+' VKNGS players and '+p.enemy.length+' enemy classes. Verify all fields, especially missing players and suggested survival outcomes. Only recognised roster names are auto-filled.';let rawBox=dialog.querySelector('.cb-ocr-raw');if(!rawBox){rawBox=dbEl('details','cb-ocr-raw');rawBox.append(dbEl('summary','','View extracted OCR text'));dialog.append(rawBox);}let pre=rawBox.querySelector('pre');if(!pre){pre=dbEl('pre');rawBox.append(pre);}pre.textContent=p.raw;}catch(e){if(dialog.open)info.textContent='OCR failed: '+e.message+'. Manual review remains available.';}finally{scanning=false;scanButton.disabled=false;}};
  if(file){scanButton=dbButton('Read screenshot (OCR)',()=>scan(),'primary');actions.prepend(scanButton);}
