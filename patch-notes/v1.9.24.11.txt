@@ -1,0 +1,3 @@
+• Moved profile details below comments in the right-hand 30% column.
+• Compacted profile editing fields for the sidebar.
+• Preserved all profile and review functionality, with responsive stacking on smaller screens.
