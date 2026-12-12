@@ -720,7 +720,19 @@ function cbRosterRows(b){const seen=new Map();for(const p of b.fleet){const name
 function cbIconOutcome(data){let bright=0,mid=0;const n=data.length/4;for(let i=0;i<data.length;i+=4){const lo=Math.min(data[i],data[i+1],data[i+2]),hi=Math.max(data[i],data[i+1],data[i+2]);if(lo>125&&hi-lo<85)bright++;if(lo>65&&hi-lo<65)mid++;}return bright/n>.025?true:bright/n<.002&&mid/n<.025?false:null;}
 function cbRatingColour(pixels){let red=0,green=0;for(let i=0;i<pixels.length;i+=4){const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];if(r>85&&r>g*1.45&&r>b*1.25)red++;if(g>85&&g>r*1.45&&g>b*1.15)green++;}return red>=8&&red>green*3?-1:green>=8&&green>red*3?1:0;}
 function cbDistance(a,b){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}return row[b.length];}
-function cbMatchName(raw){const k=cbOCRKey(raw),exact=cbCanonicalName(raw);if(exact){const aliases={udon:['udonnoodlesoup'],ducky:['ducky001','skycancerducky'],retchy:['retchy82']};const canonical=cbOCRKey(exact);return {name:exact,uncertain:!(k===canonical||(aliases[canonical]||[]).includes(k))};}if(k==='rockstar2006')return {name:'Rockstar2006',uncertain:false};const aliases={udon:'udonnoodlesoup',retchy:'retchy82',ducky:'ducky'};const ranked=players.map(p=>({name:p.name,d:Math.min(cbDistance(k,cbOCRKey(p.name)),cbDistance(k,aliases[cbOCRKey(p.name)]||cbOCRKey(p.name)))})).sort((a,b)=>a.d-b.d);return k.length>=7&&ranked[0]?.d===1&&ranked[1]?.d>1?{name:ranked[0].name,uncertain:true}:null;}
+function cbMatchName(raw){
+ const k=cbOCRKey(raw);if(!k)return null;
+ const aliases={udon:['udonnoodlesoup'],ducky:['ducky001','skycancerducky'],retchy:['retchy82'],ozdude182:['0zdude182'],jordysiu915:['jordysiug15']};
+ const candidates=players.flatMap(p=>{const key=cbOCRKey(p.name);return [key,...(aliases[key]||[])].map(v=>({name:p.name,key:v}));});
+ candidates.push({name:'Rockstar2006',key:'rockstar2006'});
+ const unique=hits=>[...new Set(hits.map(x=>x.name))];
+ const exact=unique(candidates.filter(x=>x.key===k));if(exact.length)return exact.length===1?{name:exact[0],uncertain:false}:null;
+ const fold=v=>v.replace(/[o0]/g,'0').replace(/[il1]/g,'1');
+ const confusable=unique(candidates.filter(x=>x.key.length>=7&&fold(x.key)===fold(k)));
+ if(confusable.length)return confusable.length===1?{name:confusable[0],uncertain:false}:null;
+ const ranked=[...new Set(candidates.map(x=>x.name))].map(name=>({name,d:Math.min(...candidates.filter(x=>x.name===name).map(x=>cbDistance(k,x.key)))})).sort((a,b)=>a.d-b.d);
+ return k.length>=7&&ranked[0]?.d===1&&(!ranked[1]||ranked[1].d>1)?{name:ranked[0].name,uncertain:true}:null;
+}
 async function cbOCRScan(file,progress){
  const ocr=await loadDiscordOCR();let worker,bitmap;
  try{
