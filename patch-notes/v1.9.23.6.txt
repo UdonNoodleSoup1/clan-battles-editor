@@ -1,0 +1,3 @@
+• Discord automation automatically discovers the newest valid uploaded project JSON.
+• No file renaming required; original filename and backup revision included.
+• Invalid and empty backups skipped; existing private repository checks and attachment confirmation retained.

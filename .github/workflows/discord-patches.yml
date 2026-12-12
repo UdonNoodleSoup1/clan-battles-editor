@@ -94,17 +94,36 @@ jobs:
               repo_info = json.loads(read(''))
               if repo_info.get('private') is not True:
                   raise ValueError('Backup repository is not private.')
-              path = 'PRIVATE_Clan_Latest.json'
-              commit = json.loads(read('/commits?sha=main&per_page=1&path=' + path))[0]
-              ref = commit['sha']
-              stamp = commit['commit']['committer']['date']
-              if not re.fullmatch(r'[0-9a-f]{40}', ref) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', stamp):
-                  raise ValueError('Invalid backup metadata.')
-              data = read('/contents/' + path + '?ref=' + ref, raw=True)
-              obj = json.loads(data)
-              if not isinstance(obj, dict) or obj.get('version') != 7 or not isinstance(obj.get('players'), list) or not isinstance(obj.get('seasons'), dict) or not obj['seasons']:
-                  raise ValueError('Backup is not a full project JSON.')
-              return data, stamp, ref
+              head = json.loads(read('/branches/main'))['commit']['sha']
+              if not re.fullmatch(r'[0-9a-f]{40}', head):
+                  raise ValueError('Invalid backup branch.')
+              entries = json.loads(read('/contents?ref=' + head))
+              candidates = []
+              for entry in entries:
+                  name = entry.get('name', '')
+                  if entry.get('type') != 'file' or not re.fullmatch(r'[A-Za-z0-9_ .()-]+\.json', name, re.I):
+                      continue
+                  if not 2 < entry.get('size', 0) <= 10485760:
+                      continue
+                  path = urllib.parse.quote(name, safe='')
+                  history = json.loads(read('/commits?sha=' + head + '&per_page=1&path=' + path))
+                  if not history:
+                      continue
+                  commit = history[0]
+                  ref = commit['sha']
+                  stamp = commit['commit']['committer']['date']
+                  if re.fullmatch(r'[0-9a-f]{40}', ref) and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', stamp):
+                      candidates.append((stamp, name, ref, path))
+              for stamp, name, ref, path in sorted(candidates, reverse=True):
+                  data = read('/contents/' + path + '?ref=' + head, raw=True)
+                  try:
+                      obj = json.loads(data)
+                  except (ValueError, UnicodeError):
+                      continue
+                  if not isinstance(obj, dict) or obj.get('version') != 7 or not isinstance(obj.get('players'), list) or not isinstance(obj.get('seasons'), dict) or not obj['seasons']:
+                      continue
+                  return data, stamp, ref, name
+              raise ValueError('No valid full project backup found.')
 
           attachment = None
           already = False
@@ -147,8 +166,8 @@ jobs:
 
               if backup_enabled:
                   try:
-                      attachment, stamp, backup_sha = private_backup()
-                      suffix = '\n\nPrivate clan data — latest uploaded backup (UTC): ' + stamp + '\nBackup revision: ' + backup_sha[:12]
+                      attachment, stamp, backup_sha, backup_name = private_backup()
+                      suffix = '\n\nPrivate clan data — latest uploaded backup (UTC): ' + stamp + '\nOriginal file: ' + backup_name + '\nBackup revision: ' + backup_sha[:12]
                       if already:
                           message = '⚓ **' + version + ' — Private clan backup catch-up**' + suffix + '\n' + site
                       else:
@@ -168,9 +187,9 @@ jobs:
           content_type = 'application/json'
           if attachment is not None:
               boundary = uuid.uuid4().hex
-              body['attachments'] = [{'id': 0, 'filename': 'PRIVATE_Clan_Latest.json'}]
+              body['attachments'] = [{'id': 0, 'filename': backup_name}]
               payload = (('--' + boundary + '\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n').encode() + json.dumps(body).encode() +
-                  ('\r\n--' + boundary + '\r\nContent-Disposition: form-data; name="files[0]"; filename="PRIVATE_Clan_Latest.json"\r\nContent-Type: application/json\r\n\r\n').encode() + attachment + ('\r\n--' + boundary + '--\r\n').encode())
+                  ('\r\n--' + boundary + '\r\nContent-Disposition: form-data; name="files[0]"; filename="' + backup_name + '"\r\nContent-Type: application/json\r\n\r\n').encode() + attachment + ('\r\n--' + boundary + '--\r\n').encode())
               content_type = 'multipart/form-data; boundary=' + boundary
           else:
               payload = json.dumps(body).encode()

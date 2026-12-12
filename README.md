@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.23.5
+# Clan Battles Tactical Editor v1.9.23.6
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -110,3 +110,6 @@ Player management is accessible from Lineup Builder, with a return control. Map 
 
 ### v1.9.23.5
 Discord release automation optionally attaches the latest validated private project backup from the configured private repository. The read-only token is stored in Actions secrets. No private JSON is committed to the public repository or printed in logs. Missing/invalid backups are retried for the current release. Backup freshness reflects the uploaded revision, not unsynced browser edits. Maximum attachment size 10 MiB.
+
+### v1.9.23.6
+Discord automation discovers valid project JSON files in the root of the private repository, orders by latest file commit timestamp, skips invalid files, and attaches the original filename. No manual renaming required. Same timestamp ties use filename order. Only uploaded backups are available; browser sync remains separate.
