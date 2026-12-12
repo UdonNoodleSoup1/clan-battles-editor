@@ -1,0 +1,3 @@
+• Unified Player Management navigation, heading, controls, statistics and lineup into one workspace.
+• Expanded lineup to available width and removed duplicate surrounding panel styling.
+• Existing player records, availability, caller priorities and suggestion logic unchanged.

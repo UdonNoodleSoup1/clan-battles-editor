@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.23.8
+# Clan Battles Tactical Editor v1.9.23.9
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -119,3 +119,6 @@ Data Manager shows the current project inventory above both tabs and retains det
 
 ### v1.9.23.8
 Renamed the main Lineup Builder tab to Player Management. Added persistent Lineup Builder and Player Manager subtabs with active state in both views. Existing player profiles, roster overview, catalogue and archive controls remain within Player Manager.
+
+### v1.9.23.9
+Integrated Player Management subtabs, title, controls, KPIs and lineup assignment area into one full-width workspace panel. Existing player manager views, availability controls and manual/suggested assignments retained.
