@@ -1,0 +1,4 @@
+• Replaced oversized player profile statistics cards with inline metadata.
+• Consolidated battle-mode tabs, statistics links, analysis import/export controls and updated date into a compact toolbar.
+• Moved analysis scope explanation into an expandable section and reduced verdict-card padding.
+• Preserved full player analysis, competencies, review history and existing private data.
