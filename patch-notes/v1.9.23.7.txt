@@ -1,0 +1,4 @@
+• Moved detailed JSON project inventory and export/import feedback into Data Manager.
+• Current project summary visible above both Data Manager tabs.
+• Brief success notifications dismiss automatically; warnings remain visible.
+• Existing backups, imports, exports and Discord automation retained.
