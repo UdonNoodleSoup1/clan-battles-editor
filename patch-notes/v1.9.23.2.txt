@@ -1,0 +1,3 @@
+• Combined map actions and drawing tools into a single compact toolbar.
+• Removed separate Undo / Headings / Reset row.
+• Toolbar wraps on narrower screens; all map editing functions and data preserved.
