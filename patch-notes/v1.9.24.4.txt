@@ -1,0 +1,4 @@
+• Four-box lineup workspace with Discord input above available players on the left.
+• Lineup summary and season rules above fleet assignments on the right.
+• Matching column widths in manual and suggested views.
+• Existing matching, assignment and caller logic retained.
