@@ -1,0 +1,5 @@
+• Consolidated Fleet Personnel and Player Database into one compact header.
+• Replaced oversized personnel counters with inline statistics.
+• Hid season-rule validation in Player Manager only.
+• Removed duplicate visible database actions; global project controls remain available.
+• Existing lineup validation, profiles and private data unchanged.
