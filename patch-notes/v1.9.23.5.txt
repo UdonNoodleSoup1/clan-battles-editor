@@ -1,0 +1,4 @@
+• Added automatic private JSON attachment to patch announcements, subject to backup validation.
+• Backup upload timestamp and revision included.
+• Invalid or missing backups are not distributed; scheduled catch-up retries the current release.
+• Existing editor and private browser data unchanged.

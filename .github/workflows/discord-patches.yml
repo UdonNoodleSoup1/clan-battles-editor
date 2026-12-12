@@ -36,12 +36,13 @@ jobs:
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       GH_TOKEN: ${{ github.token }}
+      PRIVATE_DATA_TOKEN: ${{ secrets.PRIVATE_DATA_TOKEN }}
     steps:
       - name: Send test or published release announcement
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, os, re, sys, time, urllib.request, urllib.error, urllib.parse
+          import json, os, re, sys, time, uuid, urllib.request, urllib.error, urllib.parse
 
           site = 'https://udonnoodlesoup1.github.io/clan-battles-editor/'
           repo = os.environ['GITHUB_REPOSITORY']
@@ -69,6 +70,45 @@ jobs:
               except Exception:
                   raise SystemExit('GitHub API request failed.')
 
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          def private_backup():
+              token = os.environ.get('PRIVATE_DATA_TOKEN', '').strip()
+              if not token:
+                  raise ValueError('Private backup token missing.')
+              base = 'https://api.github.com/repos/UdonNoodleSoup1/clan-battles-private-data'
+              opener = urllib.request.build_opener(NoRedirect())
+              def read(path, raw=False, limit=10485760):
+                  req = urllib.request.Request(base + path, headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': 'application/vnd.github.raw+json' if raw else 'application/vnd.github+json',
+                      'X-GitHub-Api-Version': '2022-11-28',
+                      'User-Agent': 'Clan-Battles-Announcements'})
+                  with opener.open(req, timeout=30) as response:
+                      data = response.read(limit + 1)
+                  if len(data) > limit:
+                      raise ValueError('Backup exceeds attachment size limit.')
+                  return data
+              repo_info = json.loads(read(''))
+              if repo_info.get('private') is not True:
+                  raise ValueError('Backup repository is not private.')
+              path = 'PRIVATE_Clan_Latest.json'
+              commit = json.loads(read('/commits?sha=main&per_page=1&path=' + path))[0]
+              ref = commit['sha']
+              stamp = commit['commit']['committer']['date']
+              if not re.fullmatch(r'[0-9a-f]{40}', ref) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', stamp):
+                  raise ValueError('Invalid backup metadata.')
+              data = read('/contents/' + path + '?ref=' + ref, raw=True)
+              obj = json.loads(data)
+              if not isinstance(obj, dict) or obj.get('version') != 7 or not isinstance(obj.get('players'), list) or not isinstance(obj.get('seasons'), dict) or not obj['seasons']:
+                  raise ValueError('Backup is not a full project JSON.')
+              return data, stamp, ref
+
+          attachment = None
+          already = False
+          backup_marker = None
           if test:
               message = '⚓ **Clan Battles Tactical Editor — Discord connection test**\nGitHub Actions is connected to this channel. Future patch announcements will be sent after successful website deployment.\n' + site
           else:
@@ -81,7 +121,10 @@ jobs:
                   raise SystemExit('Application version not found.')
               version = match.group(1)
               marker = 'tags/discord-announced/' + version
-              if github('/git/ref/' + marker, missing_ok=True) is not None:
+              already = github('/git/ref/' + marker, missing_ok=True) is not None
+              backup_marker = 'tags/discord-backup/' + version
+              backup_enabled = tuple(map(int, version[1:].split('.'))) >= (1,9,23,5)
+              if already and (not backup_enabled or github('/git/ref/' + backup_marker, missing_ok=True) is not None):
                   print('Version already announced; skipping.')
                   sys.exit(0)
               notes = github('/contents/patch-notes/' + version + '.txt?ref=' + sha, raw=True, missing_ok=True)
@@ -102,27 +145,52 @@ jobs:
                       time.sleep(15)
               message = '⚓ **' + version + ' — Clan Battles Tactical Editor**\nDeployment successful.\n\n' + notes.strip() + '\n\n' + site
 
+              if backup_enabled:
+                  try:
+                      attachment, stamp, backup_sha = private_backup()
+                      suffix = '\n\nPrivate clan data — latest uploaded backup (UTC): ' + stamp + '\nBackup revision: ' + backup_sha[:12]
+                      if already:
+                          message = '⚓ **' + version + ' — Private clan backup catch-up**' + suffix + '\n' + site
+                      else:
+                          message += suffix
+                  except Exception:
+                      print('Private backup unavailable or invalid; no private content logged.')
+                      if already:
+                          sys.exit(1)
+                      message += '\n\nPrivate JSON unavailable or invalid; backup attachment will be retried automatically.'
           if len(message.encode('utf-16-le')) // 2 > 2000:
               raise SystemExit('Announcement exceeds Discord message limit.')
           webhook = os.environ.get('DISCORD_WEBHOOK_URL', '').strip()
           parsed = urllib.parse.urlsplit(webhook)
           if parsed.scheme != 'https' or parsed.netloc not in ('discord.com', 'discordapp.com') or not re.fullmatch(r'/api/webhooks/\d+/[A-Za-z0-9._-]+', parsed.path) or parsed.query or parsed.fragment:
               raise SystemExit('DISCORD_WEBHOOK_URL is missing or invalid. Check repository secret.')
-          payload = json.dumps({'content': message, 'allowed_mentions': {'parse': []}}).encode()
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, *args, **kwargs):
-                  return None
+          body = {'content': message, 'allowed_mentions': {'parse': []}}
+          content_type = 'application/json'
+          if attachment is not None:
+              boundary = uuid.uuid4().hex
+              body['attachments'] = [{'id': 0, 'filename': 'PRIVATE_Clan_Latest.json'}]
+              payload = (('--' + boundary + '\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n').encode() + json.dumps(body).encode() +
+                  ('\r\n--' + boundary + '\r\nContent-Disposition: form-data; name="files[0]"; filename="PRIVATE_Clan_Latest.json"\r\nContent-Type: application/json\r\n\r\n').encode() + attachment + ('\r\n--' + boundary + '--\r\n').encode())
+              content_type = 'multipart/form-data; boundary=' + boundary
+          else:
+              payload = json.dumps(body).encode()
           try:
-              request = urllib.request.Request(webhook + '?wait=true', data=payload, headers={'Content-Type': 'application/json', 'User-Agent': 'Clan-Battles-Announcements'}, method='POST')
+              request = urllib.request.Request(webhook + '?wait=true', data=payload, headers={'Content-Type': content_type, 'User-Agent': 'Clan-Battles-Announcements'}, method='POST')
               with urllib.request.build_opener(NoRedirect()).open(request, timeout=20) as response:
                   if not 200 <= response.status < 300:
                       raise SystemExit('Discord rejected the announcement.')
+                  if attachment is not None and not json.loads(response.read()).get('attachments'):
+                      raise SystemExit('Discord did not confirm the attachment.')
                   print('Discord accepted the announcement (HTTP %d).' % response.status)
           except urllib.error.HTTPError as error:
               raise SystemExit('Discord request failed (HTTP %d).' % error.code)
           except Exception:
               raise SystemExit('Discord request failed. Verify webhook configuration.')
           if not test:
-              github('/git/refs', {'ref': 'refs/' + marker, 'sha': sha})
-              print('Release recorded as announced.')
+              if not already:
+                  github('/git/refs', {'ref': 'refs/' + marker, 'sha': sha})
+                  print('Release recorded as announced.')
+              if attachment is not None:
+                  github('/git/refs', {'ref': 'refs/' + backup_marker, 'sha': sha})
+                  print('Private backup attachment confirmed and recorded.')
           PY
