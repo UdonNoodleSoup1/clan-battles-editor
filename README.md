@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.23.9
+# Clan Battles Tactical Editor v1.9.24.0
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -122,3 +122,6 @@ Renamed the main Lineup Builder tab to Player Management. Added persistent Lineu
 
 ### v1.9.23.9
 Integrated Player Management subtabs, title, controls, KPIs and lineup assignment area into one full-width workspace panel. Existing player manager views, availability controls and manual/suggested assignments retained.
+
+### v1.9.24.0
+Red and Green spawn controls are colour-coded, with stronger selected states. Fleet Pairings is accessed through the existing map formation toolbar button, no longer a standalone main tab. The existing formation editor and return-to-map action remain unchanged.

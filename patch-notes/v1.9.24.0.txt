@@ -1,0 +1,3 @@
+• Colour-coded Red and Green spawn view buttons with distinct selected states.
+• Moved Fleet Pairings navigation into the Map Editor formation toolbar.
+• Removed standalone Fleet Pairings tab; existing formation editing and saved data preserved.
