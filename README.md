@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.24.9
+# Clan Battles Tactical Editor v1.9.24.10
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -152,3 +152,6 @@ Ultra-compact map toolbar with labelled icon controls, expandable formations, co
 
 ### v1.9.24.9
 Condensed player profile header, inline rated-ship/review/assignment metadata, compact analysis toolbar and collapsible source explanation. Full class verdicts, evidence, review history and editing/import/export controls retained.
+
+### v1.9.24.10
+Player profile analysis and comments now appear side by side in a 70/30 desktop split, with compact comment fields and full-width profile details below. Narrow screens stack sections. No assessment or review data changes.

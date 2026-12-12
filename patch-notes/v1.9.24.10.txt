@@ -1,0 +1,3 @@
+• Player analysis and comments now sit side by side in a 70/30 desktop layout.
+• Compact comment form and review history on the right; profile details remain below.
+• Responsive stacking on smaller screens. Existing review, draft and assessment functionality retained.
