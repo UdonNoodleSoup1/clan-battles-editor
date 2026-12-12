@@ -1,0 +1,3 @@
+• Moved map selection and Both/Red/Green controls to the right end of the map editing toolbar.
+• Moved strategy selection and season rule validation above Fleet / Select Ship.
+• Existing three-column layout and private data retained.

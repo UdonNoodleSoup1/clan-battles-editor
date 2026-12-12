@@ -1,4 +1,4 @@
-# Clan Battles Tactical Editor v1.9.23.2
+# Clan Battles Tactical Editor v1.9.23.3
 
 Public application only. Deploy index.html to GitHub Pages. Never commit the private project JSON, player analyses, player PDFs, original clan map artwork, or older private HTML builds. Review repository history before publishing.
 
@@ -101,3 +101,6 @@ Fleet selection now appears above map/spawn, strategy and rule controls in the m
 
 ### v1.9.23.2
 Combined Undo, Headings 180° and Reset map with the drawing toolbar. Compact controls share a row when space permits and wrap on narrower map columns. Formation controls and all existing functions retained.
+
+### v1.9.23.3
+Map and spawn controls move to the right end of the editing toolbar; strategy and season rules sit above fleet selection. Existing controls and data retained.
