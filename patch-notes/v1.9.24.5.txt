@@ -1,0 +1,3 @@
+• Fixed reversed top-row lineup panels by explicitly assigning grid columns.
+• Discord input now aligns above available players; lineup summary above fleet assignments.
+• Existing functionality unchanged.
