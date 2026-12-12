@@ -1,0 +1,3 @@
+• Renamed the main Lineup Builder tab to Player Management.
+• Added persistent Lineup Builder and Player Manager subtabs.
+• Existing player profiles, roster overview, catalogue, source archive and lineup functionality preserved.
