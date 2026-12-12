@@ -730,17 +730,36 @@ async function cbOCRScan(file,progress){
  const crop=(x0,y0,x1,y1,enhance=false)=>{x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(c.width,Math.ceil(x1));y1=Math.min(c.height,Math.ceil(y1));if(x1<=x0||y1<=y0)throw Error('Screenshot column outside image');const q=document.createElement('canvas');q.width=x1-x0;q.height=y1-y0;const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(c,x0,y0,q.width,q.height,0,0,q.width,q.height);if(enhance){const im=g.getImageData(0,0,q.width,q.height);for(let i=0;i<im.data.length;i+=4){const v=Math.max(im.data[i],im.data[i+1],im.data[i+2]);const z=Math.max(0,Math.min(255,(v-40)*2.2));im.data[i]=im.data[i+1]=im.data[i+2]=z;}g.putImageData(im,0,0);}return q;};
  const read=async(q,psm='7')=>{await worker.setParameters({tessedit_pageseg_mode:psm});const d=(await worker.recognize(q,{}, {text:true,blocks:true})).data;raw.push(d.text.trim());return d;};
  // Locate repeated tier X marks from a layout pass; use them only as geometry anchors.
- progress('Locating battle columns…');const layout=await read(c,'11');const words=layout.words||layout.blocks?.flatMap(b=>(b.paragraphs||[]).flatMap(p=>(p.lines||[]).flatMap(l=>l.words||[])))||[];
+ progress('Locating battle columns…');const layout=await read(crop(0,0,c.width,c.height,true),'11');const words=layout.words||layout.blocks?.flatMap(b=>(b.paragraphs||[]).flatMap(p=>(p.lines||[]).flatMap(l=>l.words||[])))||[];
  const marks=words.filter(w=>/^X$/i.test(w.text.trim())),mid=w=>(w.bbox.x0+w.bbox.x1)/2,ym=w=>(w.bbox.y0+w.bbox.y1)/2;
  const cluster=side=>{const a=marks.filter(w=>side?mid(w)>c.width*.5:mid(w)<c.width*.5);return a.map(w=>a.filter(v=>Math.abs(mid(v)-mid(w))<c.width*.012)).sort((a,b)=>b.length-a.length)[0]||[];};
  const L=cluster(false),R=cluster(true),median=a=>[...a].sort((a,b)=>a-b)[Math.floor(a.length/2)];
- if(L.length<4||R.length<4)throw Error('Could not locate both tier columns. Use a full battle screenshot.');
- const lt=median(L.map(mid)),rt=median(R.map(mid)),span=rt-lt;
- if(span<c.width*.25)throw Error('Invalid battle column geometry');
- const ys=[...L,...R].map(ym).sort((a,b)=>a-b),groups=[];for(const y of ys){const g=groups[groups.length-1];if(g&&Math.abs(y-median(g))<span*.016)g.push(y);else groups.push([y]);}
- const centers=groups.map(median),count=roster.length||7;
- if(centers.length!==count)throw Error('Expected '+count+' battle rows; located '+centers.length+'. Check screenshot crop.');
- const step=median(centers.slice(1).map((y,i)=>y-centers[i]));if(!step||centers.slice(1).some((y,i)=>Math.abs(y-centers[i]-step)>step*.22))throw Error('Inconsistent battle row spacing');
+ const count=roster.length||7;
+ let lt=median(L.map(mid)),rt=median(R.map(mid)),span=rt-lt,centers=[],step;
+ const groupY=arr=>{const groups=[];for(const y of arr.sort((a,b)=>a-b)){const g=groups[groups.length-1];if(g&&Math.abs(y-median(g))<Math.max(5,c.height*.018))g.push(y);else groups.push([y]);}return groups.map(median);};
+ const regular=ys=>{if(ys.length!==count)return false;const d=median(ys.slice(1).map((y,i)=>y-ys[i]));return d>8&&ys.slice(1).every((y,i)=>Math.abs(y-ys[i]-d)<d*.22);};
+ centers=groupY([...L,...R].map(ym));
+ if(L.length<4||R.length<4||span<c.width*.25||!regular(centers)){
+  progress('Retrying layout using player and ship text…');
+  // Ship-name and player-name columns independently anchor the row positions.
+  // The text layout can still be recognised when every tier X on one team is dim.
+  const lines=layout.lines||layout.blocks?.flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]))||[];
+  const matches=[];
+  for(const line of lines){const ws=line.words||[];for(let k=0;k<ws.length;k++)for(let n=1;n<=Math.min(4,ws.length-k);n++){const seg=ws.slice(k,k+n),name=seg.map(w=>w.text).join(' '),ship=cbOCRShip(name);if(!ship)continue;const x0=seg[0].bbox.x0,x1=seg[n-1].bbox.x1,y=median(seg.map(ym));if(x0>c.width*.22&&x1<c.width*.78)matches.push({x0,x1,y});}}
+  const left=matches.filter(m=>(m.x0+m.x1)/2<c.width*.5),right=matches.filter(m=>(m.x0+m.x1)/2>=c.width*.5);
+  const rowY=groupY([...matches.map(m=>m.y),...L.map(ym),...R.map(ym)]);
+  if(regular(rowY))centers=rowY;
+  else {const candidates=[groupY(left.map(m=>m.y)),groupY(right.map(m=>m.y)),groupY(L.map(ym)),groupY(R.map(ym))];centers=candidates.find(regular)||[];}
+  // The game aligns friendly ship names at their left edge and enemy names at their right edge.
+  // Infer tier positions from those edges if the tier glyphs were not recognised.
+  const lx=median(left.map(m=>m.x0)),rx=median(right.map(m=>m.x1));
+  if(!Number.isFinite(lt)&&Number.isFinite(rt)&&Number.isFinite(lx))lt=lx-(rt-lx)*.065;
+  if(!Number.isFinite(rt)&&Number.isFinite(lt)&&Number.isFinite(rx))rt=rx+(rx-lt)*.065;
+  if((L.length<2||R.length<2)&&Number.isFinite(lx)&&Number.isFinite(rx)&&rx>lx){const gap=(rx-lx)*.06;if(L.length<2)lt=lx-gap;if(R.length<2)rt=rx+gap;}
+  span=rt-lt;
+  if(!regular(centers)||!Number.isFinite(span)||span<c.width*.25)throw Error('Could not reliably locate seven battle rows or text columns after retry. Check the screenshot crop.');
+ }
+ step=median(centers.slice(1).map((y,i)=>y-centers[i]));
  const top=centers[0]-step*.6;
  const headerImage=crop(lt-span*.76,Math.max(0,top-step*2.6),rt+span*.7,top,true);
  const hd=await read(headerImage,'11');const header=cbReadHeader(hd.text);
