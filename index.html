@@ -1052,7 +1052,7 @@ function cbVcrCell(cell,rating,baseline){
  if(!rating){cell.textContent='—';cell.title='No decisive battles recorded';return;}
  const x=rating;cell.textContent=String(x.score)+(x.provisional?'*':'');cell.classList.add('cb-vcr-value');
  const band=x.score>=120?'Exceptional':x.score>=110?'Very good':x.score>=105?'Above average':x.score>=95?'Average':x.score>=90?'Below average':'Needs review';
- if(!x.provisional)cell.style.color=x.score>=120?'#bb92ed':x.score>=110?'#83c9f5':x.score>=105?'#86d5a7':x.score>=95?'#dfcf9b':x.score>=90?'#e4b08d':'#f09a9e';
+ cell.style.color=x.score>=120?'#bb92ed':x.score>=110?'#83c9f5':x.score>=105?'#86d5a7':x.score>=95?'#dfcf9b':x.score>=90?'#e4b08d':'#f09a9e';
  const signed=n=>(n>=0?'+':'')+n.toFixed(1);
  cell.title='VCR '+x.score+(x.provisional?' · Provisional':(' · '+band))+'\nClan benchmark: 100 · clan WR '+Math.round(baseline*100)+'%\nPlayer WR: '+x.w+'/'+x.n+' · '+signed(x.winPoints)+' points\nWin survival: '+x.observed+'/'+x.covered+' · expected '+x.expected.toFixed(1)+' · '+signed(x.survivalPoints)+' points\nSurvival coverage: '+x.covered+'/'+x.w+' wins. No survival penalty in losses. Small samples shrunk toward 100.';
 }
