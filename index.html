@@ -1547,8 +1547,21 @@ function cbProfileVcr(p){
  for(const x of cbStats(context.records,true).filter(x=>x.name.toLowerCase()===key).sort((a,b)=>b.n-a.n||a.ship.localeCompare(b.ship))){const tr=body.insertRow(),name=tr.insertCell();if(x.cls&&Object.hasOwn(classShapes,x.cls)){const icon=dbEl('span','cb-enemy-class-icon');icon.innerHTML=iconSvg(x.cls,'#53dc9b');name.append(icon);}name.append(document.createTextNode(x.ship));tr.append(dbEl('td','',String(x.n)));const cell=tr.insertCell();cbVcrCell(cell,context.ships.players.get(x.shipKey),context.overall.baseline);tr.append(dbEl('td','',pct(x.wins,x.wins+x.losses)),dbEl('td','',pct(x.alive,x.alive+x.dead)));}
  details.append(table);box.append(details,dbEl('p','help','Current-season battle records · 100 = clan benchmark · * provisional. Updates automatically; VCR is a team-outcome indicator, not an isolated skill measure.'));return box;
 }
+// Structured Random Battles records take precedence over curated summaries.
+function mergeRandomSnapshots(p,records){
+ const seen=new Set();
+ for(const snapshot of [...(p.statSnapshots||[])].filter(x=>validStats(x)&&x.mode==='Random Battles').sort((a,b)=>b.date.localeCompare(a.date))){
+  for(const ship of snapshot.ships){
+   const key=ruleKey(ship.name);
+   if(!key||seen.has(key)||!ship.battles||!ruleCatalogue(key)?.some(x=>x.cls===ship.cls&&x.tier===ship.tier))continue;
+   seen.add(key);
+   records.set(key,{n:ship.battles,pr:ship.pr,wr:ship.wr,source:'Structured Random Battles',date:snapshot.date});
+  }
+ }
+ return records;
+}
 function suggestionData(p,recent=null){
- const clan=p.clanBattleAnalysis?.text||'',random=p.playerAnalysis?.text||'',c=suggestionRecords(clan,'clan'),r=suggestionRecords(random,'random');
+ const clan=p.clanBattleAnalysis?.text||'',random=p.playerAnalysis?.text||'',c=suggestionRecords(clan,'clan'),r=mergeRandomSnapshots(p,suggestionRecords(random,'random'));
  const ranks=/Source\s*:\s*WoWS Numbers ASIA,\s*Clan Battles\b/i.test(clan)?parseRecommendation(splitAnalysis(clan).sections.recommendation):null;
  const t=p.tiers[activeTier],notes=[t.comments,...(t.notes||[]).map(x=>x.text)].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
  return {p,c,r,ranks,notes,recent};
@@ -1601,7 +1614,7 @@ function resolveLockedSuggestion(data,slots,excluded,requested){
  const available=data.filter(d=>!excluded.has(d.p.id)),byId=new Map(available.map(d=>[d.p.id,d])),used=new Set(),locks=new Map(),fixed=new Map();
  for(const [j,id] of requested){const d=byId.get(id);if(!Number.isInteger(j)||j<0||j>=slots.length||!d||used.has(id))continue;const c=suggestionCandidate(d,slots[j],true);if(!c)continue;locks.set(j,id);fixed.set(j,c);used.add(id);}
  const open=available.filter(d=>!used.has(d.p.id));
- const choices=solveSuggestion(open.map(d=>slots.map((slot,j)=>locks.has(j)?null:suggestionCandidate(d,slot,isCaller(d.p)))),slots.length,[...fixed.values()]);
+ const choices=solveSuggestion(open.map(d=>slots.map((slot,j)=>locks.has(j)?null:suggestionCandidate(d,slot,false))),slots.length,[...fixed.values()]);
  for(const [j,c] of fixed)choices[j]=c;
  const assigned=new Set(choices.filter(Boolean).map(c=>c.id));const missingCallers=available.filter(d=>callerPriority(d.p)===2&&!assigned.has(d.p.id)).map(d=>d.p.name);const missingSecondary=available.filter(d=>callerPriority(d.p)===1&&!assigned.has(d.p.id)).map(d=>d.p.name);return {choices,locks,available,missingCallers,missingSecondary};
 }
@@ -1637,7 +1650,7 @@ function renderSuggestion(restore=false){
  const actions=dbEl('div','row suggest-main-actions');actions.append(dbButton('Re-suggest lineup',()=>paint(),'suggest-regenerate'),dbButton('Unlock all slots',()=>{locks.clear();paint();}));const weightNote=dbEl('p','help suggest-weight-note','Primary callers first, secondary caller next. Scoring: historical Clan 52% · Random 16% · Officer 9.6% · Class rank 2.4% · current-season VCR 20%. Ship VCR gains weight with more battles; missing VCR is neutral.');weightNote.append(cbVcrInfo());right.append(actions,weightNote);
  const result=dbEl('div','suggest-results');left.append(result);
  for(const d of data){const l=dbEl('label'),input=dbEl('input');input.type='checkbox';input.checked=suggestionAvailable.has(d.p.id);input.onchange=()=>{if(input.checked)suggestionAvailable.add(d.p.id);else suggestionAvailable.delete(d.p.id);paint();};checks.set(d.p.id,input);l.dataset.name=d.p.name.toLowerCase();const assignment=dbEl('small','suggest-player-assignment');l.append(input,dbEl('span','suggest-player-name',d.p.name+(isCaller(d.p)?' · '+callerLabel(d.p):'')),assignment);playerRows.set(d.p.id,l);list.append(l);}
- function fmt(x){return x?x.n+' battles · '+x.pr.toLocaleString()+' PR · '+x.wr+'% WR':'No exact record';}
+ function fmt(x){return x?x.n+' battles · '+x.pr.toLocaleString()+' PR · '+x.wr+'% WR'+(x.source?' · '+x.source+' ('+x.date+')':''):'No exact record';}
  function paint(restoring=false){recent=cbCurrentVcr();for(const d of data)d.recent=recent;const focused=document.activeElement?.dataset?.suggestFocus;result.replaceChildren();const resolved=resolveLockedSuggestion(data,slots,new Set(data.filter(d=>!suggestionAvailable.has(d.p.id)).map(d=>d.p.id)),locks);locks=resolved.locks;let choices=resolved.choices;const eligible=resolved.available;
  if(restoring&&saved){const byId=new Map(eligible.map(d=>[d.p.id,d])),used=new Set();choices=saved.ids.map((id,j)=>{const d=byId.get(id);if(!d||used.has(id))return null;const c=suggestionCandidate(d,slots[j],true);if(c)used.add(id);return c;});for(const [j,id] of locks)if(choices[j]?.id!==id)locks.delete(j);}
  else applied=false;
@@ -1933,7 +1946,7 @@ function renderCatalog(){let k=$('catalogKpis');k.replaceChildren();for(let [val
 
 function defaultSeasonRules(name){return /^CB\s*36(?:\s+import\s+\d+)?$/i.test(name)?{size:7,tier:10,maxBB:1,classes:['DD','CA','BB'],banned:['Louisiana','Amiral Lartigue','Hildebrand','Komissar','Aki','Aki G','C. Colombo'],limits:[{max:2,ships:['Napoli','Napoli B','Petropavlovsk','PTRPVLSK','Hawaii','Hawaii G','Moskva']},{max:1,ships:['Hawaii','Hawaii G','Napoli','Napoli B']},{max:1,ships:['Kléber','Kléber CLR','Libertad','Sibir','Marceau']}]}:null;}
 function validRules(r){const num=(x,min,max)=>x===null||Number.isInteger(x)&&x>=min&&x<=max, names=a=>Array.isArray(a)&&a.length<=150&&a.every(n=>typeof n==='string'&&n.trim()&&n.length<=100);return r===null||!!r&&num(r.size,1,12)&&num(r.tier,1,11)&&num(r.maxBB,0,12)&&(r.maxCA===undefined||num(r.maxCA,0,12))&&(r.maxDD===undefined||num(r.maxDD,0,12))&&Array.isArray(r.classes)&&r.classes.length>0&&r.classes.every(c=>['DD','CA','BB'].includes(c))&&names(r.banned)&&Array.isArray(r.limits)&&r.limits.length<=50&&r.limits.every(g=>g&&Number.isInteger(g.max)&&g.max>=0&&g.max<=12&&names(g.ships)&&g.ships.length>0);}
-function ruleKey(n){let k=normShip(n.trim().replace(/^(?:tier\s*)?(?:VIII|IX|XI|X)\s+/i,''));return ({ccolombo:'cristoforocolombo',colombo:'cristoforocolombo',colomboc:'cristoforocolombo',akig:'akigolden',hawaiig:'hawaiigolden',hawaiigold:'hawaiigolden',akigold:'akigolden',ptrplvsk:'ptrpvlsk',kommissar:'komissar',kleberclr:'kleberclr'})[k]||k;}
+function ruleKey(n){let k=normShip(n.trim().replace(/^(?:tier\s*)?(?:VIII|IX|XI|X)\s+/i,''));return ({ccolombo:'cristoforocolombo',colombo:'cristoforocolombo',colomboc:'cristoforocolombo',akig:'akigolden',hawaiig:'hawaiigolden',hawaiigold:'hawaiigolden',akigold:'akigolden',ptrplvsk:'ptrpvlsk',latouche:'latouchetreville',kommissar:'komissar',kleberclr:'kleberclr'})[k]||k;}
 function ruleCatalogue(k){let hits=shipCatalogue.filter(s=>ruleKey(s.name)===k);return hits.length?hits:null;}
 function checkFleet(rows,r=seasonRules){let errors=[],warnings=[],stats=[];if(!r)return {state:'warn',errors,warnings:['No fleet restrictions configured for this season.'],stats};
 if(r.archiveNote)warnings.push(r.archiveNote);
