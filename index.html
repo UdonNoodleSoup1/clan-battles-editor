@@ -2761,7 +2761,8 @@ function renderSpawnAnalyst(){
  for(const g of groups){const opt=document.createElement('option');opt.value=g.key;opt.textContent=g.label+' · '+g.side+' side · '+g.matches.size+' replay'+(g.matches.size===1?'':'s');picker.append(opt);}
  picker.value=groups.some(g=>g.key===old)?old:(groups[0]?.key||'');
  const g=groups.find(v=>v.key===picker.value),analysed=replayArchiveRows.filter(x=>x.spawnSnapshot?.version===REPLAY_SPAWN_VERSION).length,failed=replayArchiveRows.filter(x=>x.spawnErrorVersion===REPLAY_SPAWN_VERSION).length;
- $('spawnSummary').textContent=analysed+' of '+replayArchiveRows.length+' saved replays analysed · '+groups.length+' map/side group'+(groups.length===1?'':'s')+(failed?' · '+failed+' unavailable':'')+'.';
+ const repeated=groups.filter(g=>g.matches.size>=2),anchored=repeated.filter(g=>['DD','BB'].every(role=>g.slots.some(slot=>slot.entries.length===g.matches.size&&slot.entries.every(e=>e.shipClass===role)&&new Set(slot.entries.map(e=>e.replay)).size===g.matches.size)));
+ $('spawnSummary').textContent=analysed+' of '+replayArchiveRows.length+' saved replays analysed · '+groups.length+' map/side group'+(groups.length===1?'':'s')+' · DD/BB slots stable in '+anchored.length+'/'+repeated.length+' repeated groups'+(failed?' · '+failed+' unavailable':'')+'.';
  spawnDrawPlot(g);spawnCruiserEvidence(g);const mirror=spawnMirrorEvidence(g,groups);$('spawnEvidence').textContent=[...spawnEvidenceLines(g),...(mirror?[mirror]:[])].join('\n\n');
  const tbody=$('spawnSlotRows');tbody.replaceChildren();
  if(!g){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='No spawn observations yet.';tr.append(td);tbody.append(tr);return;}
