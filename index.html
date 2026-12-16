@@ -2717,6 +2717,21 @@ function spawnEvidenceLines(g){
  lines.push('The evidence tests repeatability; it does not identify the server’s actual assignment algorithm.');
  return lines;
 }
+function spawnMirrorEvidence(g,groups){
+ if(!g||!['+Z','-Z','+X','-X'].includes(g.side))return '';
+ const other=groups.find(x=>x.map===g.map&&x.side===(g.side[0]==='+'?'-':'+')+g.side[1]);
+ if(!other)return '';
+ const axis=g.side[1],used=new Set();let matched=0,roleMatched=0;
+ for(const slot of g.slots){
+  const expectedX=axis==='X'?-slot.x:slot.x,expectedZ=axis==='Z'?-slot.z:slot.z;
+  const candidate=other.slots.map((s,i)=>({s,i,dist:Math.hypot(s.x-expectedX,s.z-expectedZ)})).filter(v=>!used.has(v.i)).sort((a,b)=>a.dist-b.dist)[0];
+  if(!candidate||candidate.dist>REPLAY_SPAWN_SLOT_TOLERANCE)continue;
+  used.add(candidate.i);matched++;
+  const a=new Set(slot.entries.map(e=>e.shipClass)),b=new Set(candidate.s.entries.map(e=>e.shipClass));
+  if(a.size===1&&b.size===1&&[...a][0]===[...b][0])roleMatched++;
+ }
+ return 'OPPOSITE-SIDE MIRROR — '+matched+' of '+g.slots.length+' observed spawn coordinates align with the opposite '+axis+' side of '+g.label+' (within '+REPLAY_SPAWN_SLOT_TOLERANCE+' coordinate units); '+roleMatched+' also retain their ship-class role. '+g.matches.size+' replay(s) here and '+other.matches.size+' on the opposite side. Mirroring is observed, not a general rule proven for other maps.';
+}
 function renderSpawnAnalyst(){
  const groups=spawnClusterGroups(),picker=$('spawnGroupSelect');if(!picker)return;
  const old=picker.value;picker.replaceChildren();
@@ -2725,7 +2740,7 @@ function renderSpawnAnalyst(){
  picker.value=groups.some(g=>g.key===old)?old:(groups[0]?.key||'');
  const g=groups.find(v=>v.key===picker.value),analysed=replayArchiveRows.filter(x=>x.spawnSnapshot?.version===REPLAY_SPAWN_VERSION).length,failed=replayArchiveRows.filter(x=>x.spawnErrorVersion===REPLAY_SPAWN_VERSION).length;
  $('spawnSummary').textContent=analysed+' of '+replayArchiveRows.length+' saved replays analysed · '+groups.length+' map/side group'+(groups.length===1?'':'s')+(failed?' · '+failed+' unavailable':'')+'.';
- spawnDrawPlot(g);$('spawnEvidence').textContent=spawnEvidenceLines(g).join('\n\n');
+ spawnDrawPlot(g);const mirror=spawnMirrorEvidence(g,groups);$('spawnEvidence').textContent=[...spawnEvidenceLines(g),...(mirror?[mirror]:[])].join('\n\n');
  const tbody=$('spawnSlotRows');tbody.replaceChildren();
  if(!g){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='No spawn observations yet.';tr.append(td);tbody.append(tr);return;}
  g.slots.forEach((slot,i)=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.className='spawn-slot-name';a.textContent='S'+(i+1)+' · '+([...new Set(slot.entries.map(e=>e.shipClass).filter(Boolean))].join('/')||'?');b.textContent=slot.x.toFixed(1)+' / '+slot.z.toFixed(1);const seen=new Map();for(const e of slot.entries){const key=(e.player||'Unconfirmed player')+' · '+e.ship;seen.set(key,(seen.get(key)||0)+1);}c.textContent=[...seen].map(([k,n])=>k+(n>1?' ('+n+'×)':'')).join('  |  ');tr.append(a,b,c);tbody.append(tr);});
