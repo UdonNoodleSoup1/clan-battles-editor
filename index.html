@@ -405,6 +405,25 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 @media(max-width:1150px){#mapPage.layout{grid-template-columns:minmax(0,1fr) minmax(330px,42vw)!important}#mapPage #fleetWorkspace .ship-selection-panels{grid-template-columns:minmax(0,1fr)}#mapPage #fleetWorkspace .fleet-sidebar,#mapPage #fleetWorkspace .ship-sidebar{grid-column:1;grid-row:auto}}
 @media(max-width:780px){#mapPage.layout{grid-template-columns:minmax(0,1fr)!important}#mapPage #fleetWorkspace{grid-column:1;grid-row:2}}
  .cb-analysis-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}.cb-analysis-table th,.cb-analysis-table td{padding:9px;text-align:left;border-bottom:1px solid #34485a}.cb-analysis-table th{color:#a5dff5}#analystPanel{overflow:auto}#analystPanel .row{flex-wrap:wrap;margin:12px 0}#playerPage .lineup-top-grid[hidden]{display:none!important}.cb-review-fields,.cb-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cb-review-fields label{display:grid;gap:4px}.cb-review input,.cb-review select{width:100%;min-width:0}.cb-review{max-height:95vh;overflow:auto}@media(max-width:750px){.cb-review-grid,.cb-review-fields{grid-template-columns:1fr}} 
+
+.cb-ocr-attention{border:1px solid #c89544;border-left:4px solid #f3ca70;border-radius:9px;background:#2c281c;padding:13px;margin:10px 0;scroll-margin-top:10px}
+.cb-ocr-attention h4{font-size:16px;margin:0 0 4px;color:#ffe3a3}.cb-ocr-attention .cb-ocr-count{font-size:12px;color:#ecdfc8;margin:0 0 10px}
+.cb-ocr-attention-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cb-ocr-attention-row{border:1px solid #a77d48;border-radius:7px;background:#1e2c35;padding:10px;min-width:0}
+.cb-ocr-attention-row h5{font-size:13px;color:#ffdfa0;margin:0 0 4px}.cb-ocr-attention-row p{font-size:11px;color:#cbd6df;margin:0 0 8px;line-height:1.4}
+.cb-ocr-attention-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cb-ocr-attention-controls label{display:flex;flex-direction:column;gap:4px;color:#dbe8f0;font-size:12px}
+.cb-ocr-attention-controls input,.cb-ocr-attention-controls select{width:100%;background:#122739;border:1px solid #d4a454;color:#f3f8fc;border-radius:5px;padding:7px}
+.cb-ocr-confirm{margin-top:8px;font-size:11px;color:#d9edf8;border:1px solid #698ba2;background:#254252}
+.cb-ocr-attention[data-ready=true]{border-color:#4ea87c;border-left-color:#67d9a6;background:#173128}.cb-ocr-attention[data-ready=true] h4{color:#a6eccb}
+.cb-review-full,.cb-review-evidence{border:1px solid #345568;border-radius:8px;padding:10px 12px;margin:10px 0;background:#122432}
+.cb-review-full summary,.cb-review-evidence summary{cursor:pointer;color:#b5e4fa;font-weight:700;font-size:13px;padding:5px 0}
+.cb-review-full[open] summary,.cb-review-evidence[open] summary{margin-bottom:10px}
+.cb-review-full .cb-review-fields{margin-bottom:14px}.cb-review-full .cb-review-grid{margin-top:10px}
+.cb-review .cb-ocr-marked{outline:2px solid #f3c777!important;outline-offset:2px;border-radius:5px}
+.cb-review .cb-ocr-review-note{padding:7px 10px;border:1px solid #896537;background:#2b281f;border-radius:5px;font-size:11px;color:#f7dfa7;margin:8px 0}
+@media(max-width:760px){.cb-ocr-attention-list{grid-template-columns:1fr}}
+
 #clanNav{position:relative;display:flex;align-items:stretch;flex:0 0 auto}
 #clanNavMenu{position:absolute;top:100%;left:0;min-width:210px;z-index:1000;padding:6px;background:#172733;border:1px solid #435e72;border-radius:0 0 9px 9px;box-shadow:0 10px 24px #0007}
 #clanNavMenu:not([hidden]){display:flex;flex-direction:column;gap:4px}
@@ -1825,13 +1844,82 @@ function cbReviewImage(file,done,existing=null,initialOCR=null,initialIssues=[],
  const addEnemy=(p={})=>{if(enemies.length>=12)return;const tr=eb.insertRow(),cls=document.createElement('select'),out=outcome(p.survived);for(const [v,l] of [['','Not recorded'],['BB','Battleship'],['CA','Cruiser'],['DD','Destroyer'],['CV','Carrier'],['SS','Submarine'],['Unknown','Unknown class']])cls.add(new Option(l,v));cls.value=p.cls||'';tr.insertCell().append(cls);tr.insertCell().append(out);enemies.push({cls,out});};
  const count=Math.min(12,seasonRules?.size||7);for(let i=0;i<Math.max(count,existing?.fleet.length||0);i++)addOur(existing?.fleet[i]);for(let i=0;i<Math.max(count,existing?.enemy?.length||0);i++)addEnemy(existing?.enemy?.[i]);
  const left=dbEl('div'),right=dbEl('div');left.append(dbEl('h4','','Our team'),ours,dbButton('+ Player',()=>addOur()));right.append(dbEl('h4','','Enemy classes only'),theirs,dbButton('+ Enemy ship',()=>addEnemy()));grid.append(left,right);dialog.append(grid);
+
+ // Keep the OCR correction workspace above the full editor and screenshot.
+ // Both compact and expanded fields edit the SAME input controls; no duplicate draft records.
+ const reviewAttention=dbEl('section','cb-ocr-attention'),reviewHeading=dbEl('h4','','⚠️ OCR review required'),
+ reviewCount=dbEl('p','cb-ocr-count'),reviewList=dbEl('div','cb-ocr-attention-list');
+ reviewAttention.append(reviewHeading,reviewCount,reviewList);
+ const fullDetails=dbEl('details','cb-review-full'),fullSummary=dbEl('summary','','Full battle submission — expand to review or edit every field');
+ fullDetails.append(fullSummary,fields,grid);fullDetails.open=!!existing;
+ const evidenceDetails=dbEl('details','cb-review-evidence');
+ evidenceDetails.append(dbEl('summary','','🖼️ View original battle screenshot (click to enlarge)'),evidencePanel);
+ dialog.insertBefore(reviewAttention,info);dialog.insertBefore(fullDetails,info);dialog.insertBefore(evidenceDetails,fullDetails);
+ dialog.insertBefore(info,fullDetails);
+ let reviewWarnings=[...new Set([...(initialOCR?.issues||[]),...(initialIssues||[])].map(String))];
+ const manuallyReviewed=new Set();
+ function refreshReviewAttention(){
+  reviewList.replaceChildren();
+  for(const n of dialog.querySelectorAll('.cb-ocr-marked'))n.classList.remove('cb-ocr-marked');
+  let pending=0,flagText=reviewWarnings.join(' | ');
+  const flagged=(expr)=>expr.test(flagText);
+  function addFix(key,label,note,controls){
+   pending++;
+   const card=dbEl('div','cb-ocr-attention-row'),head=dbEl('h5','',label),why=dbEl('p','',note),edit=dbEl('div','cb-ocr-attention-controls');
+   for(const [name,source] of controls){
+    const holder=dbEl('label','',name),copy=source.cloneNode(true);copy.removeAttribute('id');copy.value=source.value;
+    copy.addEventListener('input',()=>{source.value=copy.value;source.dispatchEvent(new Event('input',{bubbles:true}));});
+    copy.addEventListener('change',()=>{source.value=copy.value;source.dispatchEvent(new Event('change',{bubbles:true}));manuallyReviewed.add(key);refreshReviewAttention();});
+    holder.append(copy);edit.append(holder);
+    const original=source.closest('tr')||source.closest('label');original?.classList.add('cb-ocr-marked');
+   }
+   const confirm=dbButton('✓ Confirm this entry is correct',()=>{manuallyReviewed.add(key);refreshReviewAttention();},'cb-ocr-confirm');
+   card.append(head,why,edit,confirm);reviewList.append(card);
+  }
+  if(!date.value||!Number.isFinite(Date.parse(date.value))||(flagged(/check battle date\/time|review date/i)&&!manuallyReviewed.has('date')))addFix('date','Date / time','OCR could not confidently read the battle timestamp.',[['Date and time',date]]);
+  if(!map.value.trim()||(flagged(/check map|map uncertain/i)&&!manuallyReviewed.has('map')))addFix('map','Battle map','Confirm the map name before saving.',[['Map',map]]);
+  const unresolvedRating=flagged(/rating ocr|numeric rating|check rating|rating and result/i)&&!manuallyReviewed.has('rating');
+  if((battleType.value==='regular'&&(!rating.value||!Number.isFinite(Number(rating.value))||Number(rating.value)===0))||unresolvedRating)
+   addFix('rating','Rating change — confirm the signed number','The small red/green rating may be unreadable or conflicting. Enter e.g. −9 or +29. Confirm the value against the screenshot.',[['Rating change',rating],['Result',result]]);
+  const unresolvedType=flagged(/struggle star|confirm battle type/i)&&!manuallyReviewed.has('battleType');
+  if(unresolvedType)addFix('battleType','Battle type','OCR could not distinguish a regular rating from a Struggle result. Confirm which battle type is shown.',[['Battle type',battleType],['Result',result]]);
+  if(result.value==='unknown'&&!(battleType.value==='regular'&&unresolvedRating))
+   addFix('result','Battle result','OCR could not determine the outcome. Select the correct result.',[['Result',result]]);
+  const count=Math.min(12,seasonRules?.size||7),usedNames=new Set();
+  rows.forEach((r,i)=>{
+   const name=cbOCRKey(r.name.value),dup=!!name&&usedNames.has(name);if(name)usedNames.add(name);
+   const suspicious=!!r.name.value&&!cbIsMerc(r.name.value)&&!cbCanonicalName(r.name.value)&&cbOCRKey(r.name.value)!=='rockstar2006';
+   const low=flagged(new RegExp('(?:review player|review friendly ship) in row '+(i+1)+'\\b','i'))&&!manuallyReviewed.has('our'+i);
+   if(!r.name.value.trim()||!r.ship.value.trim()||r.ship.value==='Unknown'||r.out.value==='unknown'||dup||suspicious||low)
+    addFix('our'+i,'Our team · row '+(i+1),(dup?'Duplicate player. ':suspicious?'Name not matched to the roster. ':'')+(low?'OCR confidence was low. ':'')+'Check the player, ship and survival outcome.',[['Player name',r.name],['Ship',r.ship],['Survival',r.out]]);
+  });
+  enemies.forEach((r,i)=>{
+   const low=flagged(new RegExp('review enemy ship in row '+(i+1)+'\\b','i'))&&!manuallyReviewed.has('enemy'+i);
+   if(!r.cls.value||r.cls.value==='Unknown'||r.out.value==='unknown'||low)
+    addFix('enemy'+i,'Enemy · row '+(i+1),(low?'OCR confidence was low. ':'')+'Confirm ship class and whether it survived.',[['Enemy class',r.cls],['Survival',r.out]]);
+  });
+  const other=reviewWarnings.filter(x=>/duplicate battle|identical screenshot|saving unavailable|failed|could not reliably locate/i.test(x));
+  for(const msg of other){const note=dbEl('p','cb-ocr-review-note',msg);reviewList.prepend(note);}
+  reviewAttention.dataset.ready=pending?'false':'true';
+  reviewHeading.textContent=pending?'⚠️ '+pending+' field group'+(pending===1?'':'s')+' need your review':'✓ No unreadable fields currently detected';
+  reviewCount.textContent=pending?'Only fields needing attention are shown here. Corrections also update the full battle submission below. Review highlighted entries before saving.':'All detected fields are filled or confirmed. Expand the full submission to inspect any other details.';
+  reviewAttention.hidden=!pending&&!other.length&&!!existing;
+ }
+ fullDetails.addEventListener('change',e=>{const changed=e.target;
+  const id=[[date,'date'],[map,'map'],[rating,'rating'],[battleType,'battleType'],[result,'result']].find(([el])=>el===changed)?.[1];
+  if(id)manuallyReviewed.add(id);for(let i=0;i<rows.length;i++)if(Object.values(rows[i]).includes(changed))manuallyReviewed.add('our'+i);
+  for(let i=0;i<enemies.length;i++)if(Object.values(enemies[i]).includes(changed))manuallyReviewed.add('enemy'+i);
+  refreshReviewAttention();
+ });
+ refreshReviewAttention();
+
  const actions=dbEl('div','row');let saved=false,savingBattle=false;const val=x=>x.value==='alive'?true:x.value==='dead'?false:null;
  actions.append(dbButton('Save battle',async()=>{if(savingBattle)return;savingBattle=true;try{if(!storageReady||saveBlocked)throw Error('Local saving unavailable. Resolve save warning first.');const fleet=rows.filter(x=>x.name.value.trim()).map(x=>({name:cbIsMerc(x.name.value)?'Mercenary':cbCanonicalName(x.name.value)||x.name.value.trim(),ship:x.ship.value.trim()||'Unknown',survived:val(x.out),kills:x.kills.value===''?null:Number(x.kills.value)})),enemy=enemies.filter(x=>x.cls.value||x.out.value!=='unknown').map(x=>({cls:x.cls.value||'Unknown',survived:val(x.out)}));if(fleet.some(p=>!cbIsMerc(p.name)&&!cbCanonicalName(p.name)&&cbOCRKey(p.name)!=='rockstar2006'))throw Error('Unmatched player name: '+fleet.filter(p=>!cbIsMerc(p.name)&&!cbCanonicalName(p.name)&&cbOCRKey(p.name)!=='rockstar2006').map(p=>p.name).join(', ')+'. Select a roster player or click Merc for a temporary fill-in before saving.');if(battleType.value!=='regular'&&!['win','loss','draw'].includes(result.value))throw Error('Select the Struggle battle result');if(evidenceFile&&!evidenceKey)evidenceKey=await cbStoreEvidence(evidenceFile);const b=validateCB([{...(evidenceKey?{evidenceKey}:{}),season,date:date.value,map:map.value,opponent:opp.value||'Unknown',opponentLeague:opponentLeague.value,rating:rating.value===''?null:Number(rating.value),result:result.value,battleType:battleType.value,...(imageHash?{imageHash}:{}),fleet,enemy}])[0];const duplicate=(cbRecords||[]).find(x=>x!==existing&&cbDuplicate(x,b));if(duplicate)throw Error('Possible duplicate battle. Use Review / edit on the existing record.');const before=cbRecords;cbRecords=existing?cbRecords.map(x=>x===existing?b:x):[...(cbRecords||[]),b];if(!autosave()){cbRecords=before;throw Error('Save failed; battle not added. Resolve storage warning and retry.');}saved=true;dialog.close();renderCB();}catch(e){info.textContent=e.message;}finally{savingBattle=false;}},'primary'),dbButton('Skip / close',()=>dialog.close()));
  let scanButton,scanning=false;
- const scan=async(preloaded=null)=>{if(scanning||!file)return;scanning=true;scanButton.disabled=true;info.textContent='Loading local OCR engine…';try{const p=preloaded||await cbOCRScan(file,msg=>{if(dialog.open)info.textContent=msg;});if(!dialog.open)return;const h=p.header;imageHash=h.imageHash||imageHash||(file?await cbImageHash(file):undefined);if(h.battleType&&h.battleType!=='regular'){battleType.value=h.battleType;syncType();}if(h.result&&result.value==='unknown')result.value=h.result;if(h.date&&!date.value)date.value=h.date;if(h.map&&!map.value)map.value=h.map;if(h.opponent&&!opp.value)opp.value=h.opponent;if(h.opponentLeague&&!opponentLeague.value&&cbOCRKey(h.opponent)===cbOCRKey(opp.value))opponentLeague.value=h.opponentLeague;if(h.rating!==null&&h.rating!==undefined&&!rating.disabled&&!rating.value){rating.value=h.rating;if(result.value==='unknown')result.value=h.result;}for(const x of p.ours){if(rows.some(r=>cbOCRKey(r.name.value)===cbOCRKey(x.name)))continue;let row=rows.find(r=>!r.name.value&&!r.ship.value&&r.out.value==='unknown');if(!row){addOur();row=rows.find(r=>!r.name.value&&!r.ship.value&&r.out.value==='unknown');}if(row){row.name.value=x.name;row.ship.value=x.ship;if(x.survived!==null)row.out.value=x.survived?'alive':'dead';}}if(enemies.every(r=>!r.cls.value&&r.out.value==='unknown'))p.enemy.forEach((x,i)=>{if(!enemies[i])addEnemy();if(enemies[i]&&[...enemies[i].cls.options].some(o=>o.value===x.cls)){enemies[i].cls.value=x.cls;if(x.survived!==null)enemies[i].out.value=x.survived?'alive':'dead';}});info.textContent='OCR suggested '+p.ours.length+' VKNGS players and '+p.enemy.length+' enemy classes. Verify all fields, especially missing players and suggested survival outcomes. Only recognised roster names are auto-filled.';let rawBox=dialog.querySelector('.cb-ocr-raw');if(!rawBox){rawBox=dbEl('details','cb-ocr-raw');rawBox.append(dbEl('summary','','View extracted OCR text'));dialog.append(rawBox);}let pre=rawBox.querySelector('pre');if(!pre){pre=dbEl('pre');rawBox.append(pre);}pre.textContent=p.raw;}catch(e){if(dialog.open)info.textContent='OCR failed: '+e.message+'. Manual review remains available.';}finally{scanning=false;scanButton.disabled=false;}};
+ const scan=async(preloaded=null)=>{if(scanning||!file)return;scanning=true;scanButton.disabled=true;info.textContent='Loading local OCR engine…';try{const p=preloaded||await cbOCRScan(file,msg=>{if(dialog.open)info.textContent=msg;});if(!dialog.open)return;const h=p.header;imageHash=h.imageHash||imageHash||(file?await cbImageHash(file):undefined);if(h.battleType&&h.battleType!=='regular'){battleType.value=h.battleType;syncType();}if(h.result&&result.value==='unknown')result.value=h.result;if(h.date&&!date.value)date.value=h.date;if(h.map&&!map.value)map.value=h.map;if(h.opponent&&!opp.value)opp.value=h.opponent;if(h.opponentLeague&&!opponentLeague.value&&cbOCRKey(h.opponent)===cbOCRKey(opp.value))opponentLeague.value=h.opponentLeague;if(h.rating!==null&&h.rating!==undefined&&!rating.disabled&&!rating.value){rating.value=h.rating;if(result.value==='unknown')result.value=h.result;}for(const x of p.ours){if(rows.some(r=>cbOCRKey(r.name.value)===cbOCRKey(x.name)))continue;let row=rows.find(r=>!r.name.value&&!r.ship.value&&r.out.value==='unknown');if(!row){addOur();row=rows.find(r=>!r.name.value&&!r.ship.value&&r.out.value==='unknown');}if(row){row.name.value=x.name;row.ship.value=x.ship;if(x.survived!==null)row.out.value=x.survived?'alive':'dead';}}if(enemies.every(r=>!r.cls.value&&r.out.value==='unknown'))p.enemy.forEach((x,i)=>{if(!enemies[i])addEnemy();if(enemies[i]&&[...enemies[i].cls.options].some(o=>o.value===x.cls)){enemies[i].cls.value=x.cls;if(x.survived!==null)enemies[i].out.value=x.survived?'alive':'dead';}});info.textContent='OCR suggested '+p.ours.length+' VKNGS players and '+p.enemy.length+' enemy classes. Verify all fields, especially missing players and suggested survival outcomes. Only recognised roster names are auto-filled.';reviewWarnings=[...new Set([...(p.issues||[]),...cbAutoIssues(p,Math.min(12,seasonRules?.size||7)),...(initialIssues||[])])];refreshReviewAttention();if(!existing)fullDetails.open=false;dialog.scrollTop=0;let rawBox=dialog.querySelector('.cb-ocr-raw');if(!rawBox){rawBox=dbEl('details','cb-ocr-raw');rawBox.append(dbEl('summary','','View extracted OCR text'));dialog.append(rawBox);}let pre=rawBox.querySelector('pre');if(!pre){pre=dbEl('pre');rawBox.append(pre);}pre.textContent=p.raw;}catch(e){if(dialog.open)info.textContent='OCR failed: '+e.message+'. Manual review remains available.';reviewWarnings.push('OCR failed: '+e.message);refreshReviewAttention();dialog.scrollTop=0;}finally{scanning=false;scanButton.disabled=false;}};
  if(file){scanButton=dbButton('Read screenshot (OCR)',()=>scan(),'primary');actions.prepend(scanButton);}const detectLeague=dbButton('Detect opponent league',async()=>{if(!evidenceFile){info.textContent='Attach the original screenshot first.';return;}if(!opp.value){info.textContent='Enter the opponent clan tag first.';return;}detectLeague.disabled=true;try{const league=await cbReadLeagueOnly(evidenceFile,opp.value);if(league){opponentLeague.value=league;info.textContent='Suggested opponent league: '+league+'. Confirm and save battle.';}else info.textContent='League colour uncertain. Select manually.';}catch(e){info.textContent='League detection failed: '+e.message;}finally{detectLeague.disabled=false;}});actions.prepend(detectLeague);
 
- dialog.append(actions);document.body.append(dialog);dialog.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);dialog.remove();if(done)done(saved);},{once:true});dialog.showModal();if(file&&initialOCR)scan(initialOCR).then(()=>{if(dialog.open&&initialIssues.length)info.textContent='Review required: '+initialIssues.join(' · ')+'. '+info.textContent;});else if(file&&initialIssues.length)info.textContent='Review required: '+initialIssues.join(' · ');else if(file&&!existing)scan();
+ dialog.append(actions);document.body.append(dialog);dialog.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);dialog.remove();if(done)done(saved);},{once:true});dialog.showModal();dialog.scrollTop=0;if(file&&initialOCR)scan(initialOCR).then(()=>{if(dialog.open&&initialIssues.length)info.textContent='Review required: '+initialIssues.join(' · ')+'. '+info.textContent;});else if(file&&initialIssues.length)info.textContent='Review required: '+initialIssues.join(' · ');else if(file&&!existing)scan();
 }
 function cbImageImport(){const picker=document.createElement('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));let i=0;const next=()=>{if(i<files.length)cbProcessImage(files[i++],next);};next();};picker.click();}
 
