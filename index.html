@@ -456,6 +456,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 #analystPanel .cb-report-players{padding:9px 12px;border:1px solid #345467;border-radius:8px;background:#142a39;overflow-x:auto}
 #analystPanel .cb-report-players summary{cursor:pointer;color:#bce4fa;font-size:13px;font-weight:650}
 #analystPanel .cb-report-notes{border-top:1px solid #35576b;padding-top:10px}
+#analystPanel .cb-report-reviewed-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;background:#102c37;border:1px solid #375f65;border-radius:7px;padding:13px;max-height:490px;overflow-y:auto;color:#d8edf6}
+#analystPanel .cb-report-edit{margin-top:9px;border:1px solid #35586a;background:#112938;border-radius:7px;padding:9px}
+#analystPanel .cb-report-edit summary{cursor:pointer;color:#b7e0f6;font-size:12px;font-weight:700;margin-bottom:6px}
 #analystPanel .cb-report-notes textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:85px;padding:9px;border-radius:6px;background:#0b1b29;border:1px solid #456578;color:#e7f4fc;font:12px/1.5 system-ui,sans-serif}
 #analystPanel .cb-report-notes .help{margin:5px 0}
 @media(max-width:950px){#analystPanel .cb-report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#analystPanel .cb-report-columns{grid-template-columns:1fr}}
@@ -2115,14 +2118,14 @@ function cbSessionReportCard(all,dates,filterValue){
  selector.setAttribute('aria-label','Choose session report');for(const date of dates)selector.add(new Option(cbDateLabel(date)+' · '+all.filter(b=>cbSessionDate(b.date)===date).length+' battles',date));
  const chosen=dates.includes(cbReportSelectedDate)?cbReportSelectedDate:dates.includes(filterValue)?filterValue:dates[0];if(chosen)selector.value=chosen;label.append(selector);toolbar.append(label);
  const status=dbEl('p','help'),intro=dbEl('p','cb-report-intro'),kpis=dbEl('div','cb-report-kpis'),columns=dbEl('div','cb-report-columns'),mapCard=dbEl('section','cb-report-subsection'),assessment=dbEl('section','cb-report-subsection');
- const playersPanel=dbEl('details','cb-report-players'),notes=dbEl('section','cb-report-notes'),notesHead=dbEl('h4','','📝 Saved review notes'),notesInfo=dbEl('p','help'),editor=document.createElement('textarea');
+ const playersPanel=dbEl('details','cb-report-players'),notes=dbEl('section','cb-report-notes'),notesHead=dbEl('h4','','📝 Reviewed session assessment'),notesInfo=dbEl('p','help'),reviewedText=dbEl('div','cb-report-reviewed-text'),editDetails=dbEl('details','cb-report-edit'),editor=document.createElement('textarea');
  editor.rows=5;editor.maxLength=20000;editor.placeholder='Paste the reviewed session analysis from ChatGPT, or add officer notes…';editor.setAttribute('aria-label','Private reviewed notes for this session');
- const save=dbButton('Save review notes',()=>{try{cbReportPrivateSave(activeSeason,selector.value,editor.value);status.textContent='Review saved locally for '+cbDateLabel(selector.value)+'.';}catch(e){status.textContent='Save failed: '+e.message;}},'primary');
- notes.append(notesHead,notesInfo,editor,save);columns.append(mapCard,assessment);
+ const save=dbButton('Save review notes',()=>{try{cbReportPrivateSave(activeSeason,selector.value,editor.value);status.textContent='Review saved locally for '+cbDateLabel(selector.value)+'.';render();}catch(e){status.textContent='Save failed: '+e.message;}},'primary');
+ editDetails.append(dbEl('summary','','✎ Edit reviewed notes'),editor,save);notes.append(notesHead,notesInfo,reviewedText,editDetails);columns.append(mapCard,assessment);
  const copy=dbButton('Copy report',async()=>{try{const r=cbSessionReportData(all,selector.value);if(!r)return;await navigator.clipboard.writeText(cbSessionReportText(r,cbReportPrivateGet(activeSeason,selector.value)?.narrative||''));status.textContent='Session report copied.';}catch(e){status.textContent='Copy unavailable: '+e.message;}});
  const exportBtn=dbButton('↓ Export report JSON',()=>{const r=cbSessionReportData(all,selector.value);if(!r)return;const review=cbReportPrivateGet(activeSeason,selector.value);const data={format:CB_SESSION_REPORT_FORMAT,schemaVersion:1,season:activeSeason,sessionDate:selector.value,generatedAt:new Date().toISOString(),report:r,reviewedNarrative:review?.narrative||'',author:review?.author||'Automatic session report',reviewedAt:review?.reviewedAt||null};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'VKNGS_Session_Report_'+selector.value+'.json');status.textContent='Exported a private report JSON for '+cbDateLabel(selector.value)+'.';});
  const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='.json,application/json';fileInput.hidden=true;const importBtn=dbButton('↑ Import reviewed report',()=>fileInput.click());toolbar.append(copy,exportBtn,importBtn,fileInput);
- body.append(toolbar,intro,kpis,columns,playersPanel,notes,status);panel.append(body);
+ body.append(toolbar,intro,kpis,columns,notes,playersPanel,status);panel.append(body);
  const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
  const fillTable=(target,heads,rows)=>{const table=dbEl('table','cb-report-table'),thead=table.createTHead().insertRow();for(const h of heads)thead.append(dbEl('th','',h));const tbody=table.createTBody();for(const cells of rows){const tr=tbody.insertRow();for(const v of cells)tr.append(dbEl('td','',String(v)));}target.append(table);};
  function render(){
@@ -2145,7 +2148,7 @@ function cbSessionReportCard(all,dates,filterValue){
   fillTable(playersPanel,['Player','Battles','Team W–L','Survival'],r.players.map(x=>[x.name,x.n,x.w+'–'+x.l,x.alive+'/'+(x.alive+x.dead)]));
   if(r.ships.length){playersPanel.append(dbEl('h5','','Ship assignments (3+ battles)'));fillTable(playersPanel,['Player','Ship','Battles','Team W–L'],r.ships.map(x=>[x.name,x.ship,x.n,x.w+'–'+x.l]));}
   const saved=cbReportPrivateGet(activeSeason,selector.value);
-  editor.value=saved?.narrative||'';
+  editor.value=saved?.narrative||'';reviewedText.textContent=saved?.narrative||'';reviewedText.hidden=!saved;editDetails.open=!saved;
   notesInfo.textContent=saved?'Reviewed '+new Date(saved.reviewedAt).toLocaleString('en-AU')+' · '+saved.author+'. Stored privately in this browser.':'Add a review from ChatGPT or your officers. It is saved only in this browser, not published on GitHub.';
  }
  selector.onchange=()=>{status.textContent='';render();};
