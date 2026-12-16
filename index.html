@@ -432,6 +432,35 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 #clanNavMenu button:hover,#clanNavMenu button:focus-visible{background:#284a60;border-color:#80cbef}
 #tacticalTabs{overflow:visible!important} 
 .cb-paste-area{display:grid;gap:6px;margin:12px 0 18px;padding:12px;border:1px solid #435e72;border-radius:9px;background:#14232f}.cb-paste-area label{font-weight:650;color:#a5dff5}.cb-paste-area textarea{box-sizing:border-box;width:100%;min-height:66px;resize:vertical;background:#1b2b3a;color:#e3edf5;border:1px dashed #65869c;border-radius:7px;padding:12px;font:inherit}.cb-paste-area textarea:focus{outline:2px solid #80cbef;outline-offset:2px}.cb-paste-area p{margin:0}.cb-ocr-raw pre{white-space:pre-wrap;max-height:180px;overflow:auto;color:#b9cfdf;font-size:12px}.cb-review .row{flex-wrap:wrap}
+
+/* Session report viewer: generated from private local battle records. */
+#analystPanel .cb-report-panel{margin:12px 0;overflow:visible;background:#112635;border:1px solid #416076;scroll-margin-top:70px}
+#analystPanel .cb-report-panel>summary{cursor:pointer;color:#c5ebff;font-size:16px;font-weight:750}
+#analystPanel .cb-report-body{margin-top:12px;display:grid;gap:10px}
+#analystPanel .cb-report-toolbar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+#analystPanel .cb-report-toolbar label{display:grid;gap:3px;font-size:12px;color:#abc7d8}
+#analystPanel .cb-report-toolbar select{min-width:220px;max-width:350px}
+#analystPanel .cb-report-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#analystPanel .cb-report-kpi{display:grid;gap:4px;padding:10px;border:1px solid #304b60;background:#0f2332;border-radius:7px}
+#analystPanel .cb-report-kpi small,#analystPanel .cb-report-kpi span{font-size:11px;color:#9fbdcf}
+#analystPanel .cb-report-kpi strong{font-size:19px;color:#dff3ff}
+#analystPanel .cb-report-columns{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:12px;align-items:start}
+#analystPanel .cb-report-subsection{border:1px solid #334e60;border-radius:8px;padding:11px;background:#152b3a;min-width:0}
+#analystPanel .cb-report-subsection h4,#analystPanel .cb-report-notes h4{font-size:14px;color:#bce4fa;margin:0 0 8px}
+#analystPanel .cb-report-subsection h5{font-size:12px;color:#c4e2f3;margin:10px 0 5px}
+#analystPanel .cb-report-subsection ul{padding-left:18px;font-size:12px;line-height:1.55;margin:3px 0 8px}
+#analystPanel .cb-report-subsection p{font-size:12px;line-height:1.5}
+#analystPanel .cb-report-table{width:100%;border-collapse:collapse;font-size:12px}
+#analystPanel .cb-report-table th,#analystPanel .cb-report-table td{text-align:left;border-bottom:1px solid #30485a;padding:7px 9px}
+#analystPanel .cb-report-table th{color:#aed9ee}
+#analystPanel .cb-report-players{padding:9px 12px;border:1px solid #345467;border-radius:8px;background:#142a39;overflow-x:auto}
+#analystPanel .cb-report-players summary{cursor:pointer;color:#bce4fa;font-size:13px;font-weight:650}
+#analystPanel .cb-report-notes{border-top:1px solid #35576b;padding-top:10px}
+#analystPanel .cb-report-notes textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:85px;padding:9px;border-radius:6px;background:#0b1b29;border:1px solid #456578;color:#e7f4fc;font:12px/1.5 system-ui,sans-serif}
+#analystPanel .cb-report-notes .help{margin:5px 0}
+@media(max-width:950px){#analystPanel .cb-report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#analystPanel .cb-report-columns{grid-template-columns:1fr}}
+@media(max-width:500px){#analystPanel .cb-report-kpis{grid-template-columns:1fr}}
+
 .cb-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start;margin-top:12px}
 .cb-dashboard-card{min-width:0;padding:12px;background:#14232f;border:1px solid #34485a;border-radius:9px;overflow-x:auto}
 .cb-dashboard-card h3{margin:0 0 8px;font-size:15px}
@@ -2027,6 +2056,57 @@ function cbWinRateChart(all,filter){
  points.forEach((p,i)=>{const x=px(i),y=p.wr===null?py(0):py(p.wr),g=el('g',{tabindex:0,role:'button','aria-pressed':filter.value===p.date,'aria-label':cbDateLabel(p.date)+', '+(p.wr===null?'no decided battles':Math.round(p.wr)+' percent win rate')+', '+p.w+' wins, '+p.l+' losses, '+p.n+' battles'});g.style.cursor='pointer';g.append(el('title',{},cbDateLabel(p.date)+' · '+p.w+'W / '+p.l+'L · '+p.n+' battles'),el('circle',{cx:x,cy:y,r:12,fill:'transparent'}),el('circle',{cx:x,cy:y,r:filter.value===p.date?6:4.5,fill:p.wr===null?'#8293a1':p.wr>=50?'#8bdfae':'#ff9ba8',stroke:'#14212d','stroke-width':1.5}),el('text',{x,y:y<28?y+17:y-9,'text-anchor':'middle',fill:'#e7f4fc','font-size':11,'font-weight':650},p.wr===null?'—':Math.round(p.wr)+'%'),el('text',{x,y:H-20,'text-anchor':'middle',fill:'#c3d7e5','font-size':10},p.date.slice(8,10)+'/'+p.date.slice(5,7)),el('text',{x,y:H-6,'text-anchor':'middle',fill:'#9db2c0','font-size':10},p.n+' battles'));if(filter.value===p.date)g.append(el('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'#e7f4fc','stroke-width':1.5,'pointer-events':'none'}));const open=()=>{filter.value=filter.value===p.date?'all':p.date;renderCB();};g.addEventListener('click',open);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});svg.append(g);});
  scroll.append(svg);card.append(scroll,dbEl('p','help','Session win rate · decided battles only. Click a point to review; click again or use Full season to reset.'));return card;
 }
+
+/* Session reports use private local CB records; editorial notes remain browser-local. */
+const CB_SESSION_REPORT_FORMAT='VKNGS_SESSION_REVIEW_V1',CB_SESSION_REPORT_KEY='vkngs-cb-session-reviews-v1';
+let cbReportSelectedDate='';
+function cbReportPrivateGet(season,date){
+ try{const root=JSON.parse(localStorage.getItem(CB_SESSION_REPORT_KEY)||'{}');return root[String(season)+'|'+date]||null;}catch{return null;}
+}
+function cbReportPrivateSave(season,date,narrative,author='Officer review'){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date))||typeof narrative!=='string'||!narrative.trim()||narrative.length>20000)throw Error('Enter a review of up to 20,000 characters for a valid session date.');
+ const root=(()=>{try{return JSON.parse(localStorage.getItem(CB_SESSION_REPORT_KEY)||'{}')||{};}catch{return {};}})();
+ const entry={narrative:narrative.trim(),author:String(author||'Officer review').slice(0,80),reviewedAt:new Date().toISOString()};
+ root[String(season)+'|'+date]=entry;localStorage.setItem(CB_SESSION_REPORT_KEY,JSON.stringify(root));return entry;
+}
+function cbSessionReportData(all,date){
+ const rec=all.filter(b=>cbSessionDate(b.date)===date).sort((a,b)=>a.date.localeCompare(b.date));if(!rec.length)return null;
+ const n=rec.length,w=rec.filter(b=>b.result==='win').length,l=rec.filter(b=>b.result==='loss').length,draws=rec.filter(b=>b.result==='draw').length,knownRating=rec.filter(b=>Number.isFinite(b.rating)).length,net=rec.reduce((a,b)=>a+(Number.isFinite(b.rating)?b.rating:0),0);
+ const known=rec.reduce((a,b)=>a+b.fleet.filter(p=>typeof p.survived==='boolean').length,0),alive=rec.reduce((a,b)=>a+b.fleet.filter(p=>p.survived===true).length,0);
+ const mapGroups=new Map(),leagues=new Map(),dd={survived:{w:0,l:0},destroyed:{w:0,l:0},unknown:0};
+ for(const b of rec){
+  const key=cbOCRKey(b.map),m=mapGroups.get(key)||{name:b.map,battles:0,w:0,l:0,net:0,known:0};m.battles++;if(b.result==='win')m.w++;if(b.result==='loss')m.l++;if(Number.isFinite(b.rating)){m.net+=b.rating;m.known++;}mapGroups.set(key,m);
+  const tag=String(b.opponentLeague||'Not recorded').trim()||'Not recorded',g=leagues.get(tag)||{name:tag,battles:0,w:0,l:0};g.battles++;if(b.result==='win')g.w++;if(b.result==='loss')g.l++;leagues.set(tag,g);
+  const destroyer=(b.fleet||[]).find(p=>cbOCRShip(p.ship)?.cls==='DD');
+  if(destroyer&&typeof destroyer.survived==='boolean'){const bucket=destroyer.survived?dd.survived:dd.destroyed;if(b.result==='win')bucket.w++;if(b.result==='loss')bucket.l++;}else dd.unknown++;
+ }
+ const maps=[...mapGroups.values()].sort((a,b)=>b.battles-a.battles||a.name.localeCompare(b.name));
+ const leagueRows=[...leagues.values()].sort((a,b)=>b.battles-a.battles||a.name.localeCompare(b.name));
+ const players=cbStats(rec).map(x=>({name:x.name,n:x.n,w:x.wins,l:x.losses,alive:x.alive,dead:x.dead})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+ const ships=cbStats(rec,true).filter(x=>x.n>=3).map(x=>({name:x.name,ship:x.ship,n:x.n,w:x.wins,l:x.losses,alive:x.alive,dead:x.dead})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
+ const duration=n>=2?Math.round((Date.parse(rec[n-1].date)-Date.parse(rec[0].date))/60000):null;
+ const repeated=maps.filter(x=>x.battles>=2),best=[...repeated].sort((a,b)=>b.w/Math.max(1,b.w+b.l)-a.w/Math.max(1,a.w+a.l))[0],worst=[...repeated].sort((a,b)=>a.w/Math.max(1,a.w+a.l)-b.w/Math.max(1,b.w+b.l))[0];
+ const strengths=[],priorities=[];
+ if(best&&best.w)strengths.push(best.name+' '+best.w+'–'+best.l+' — preserve and review successful calls.');
+ if(net>0)strengths.push('Recorded net rating was positive ('+'+'+net+').');
+ if(worst&&worst.l)priorities.push('Review '+worst.name+' ('+worst.w+'–'+worst.l+') — look at cap control, deployment and target focus in its replays.');
+ if(dd.survived.w+dd.survived.l>=2&&dd.destroyed.w+dd.destroyed.l>=2)priorities.push('Review destroyer survival: team '+dd.survived.w+'–'+dd.survived.l+' when DD survived versus '+dd.destroyed.w+'–'+dd.destroyed.l+' when destroyed. Association is not causation.');
+ const gale=leagueRows.find(x=>x.name.toLowerCase()==='gale');if(gale&&gale.battles>=3&&gale.l>gale.w)priorities.push('Review Gale matchups ('+gale.w+'–'+gale.l+'); map and opponent strength may overlap.');
+ if(!strengths.length)strengths.push('No established positive map pattern yet; more comparable battles would help.');
+ if(!priorities.length)priorities.push('Review losses against their replays before changing assignments or strategy.');
+ return {season:activeSeason,sessionDate:date,battles:n,wins:w,losses:l,draws,winRate:w+l?Math.round(100*w/(w+l)):null,knownRating,netRating:net,alive,knownSurvival:known,durationMinutes:duration,firstBattle:rec[0].date,lastBattle:rec[n-1].date,maps,leagues:leagueRows,players,ships,dd,strengths,priorities,caveat:'Observations use recorded match results and survival only. Team win rate is not an individual skill metric. Damage, spotting, caps, calling and the causes of deaths require replay review.'};
+}
+function cbSessionReportText(d,narrative=''){
+ const lines=['VIKINGS — CLAN BATTLE SESSION REPORT',cbDateLabel(d.sessionDate)+' · '+d.season,'',d.battles+' battles · '+d.wins+'W / '+d.losses+'L · '+(d.winRate??'—')+'% WR · '+(d.knownRating?(d.netRating>=0?'+':'')+d.netRating+' rating':'rating unavailable'),'Fleet survival: '+d.alive+'/'+d.knownSurvival+' known outcomes.'];
+ lines.push('','MAP RESULTS',...d.maps.map(x=>x.name+': '+x.w+'–'+x.l+' · '+(x.known?(x.net>=0?'+':'')+x.net+' rating':'rating unknown')));
+ lines.push('','OPPONENT LEAGUES',...d.leagues.map(x=>x.name+': '+x.w+'–'+x.l));
+ lines.push('','WHAT WORKED',...d.strengths.map(x=>'• '+x),'','REVIEW PRIORITIES',...d.priorities.map(x=>'• '+x));
+ lines.push('','DD SURVIVAL','Survived '+d.dd.survived.w+'–'+d.dd.survived.l+'; destroyed '+d.dd.destroyed.w+'–'+d.dd.destroyed.l+'.');
+ if(d.ships.length)lines.push('','PLAYER/SHIP TEAM RESULTS',...d.ships.map(x=>x.name+' · '+x.ship+': '+x.w+'–'+x.l+' ('+x.n+' battles)'));
+ if(narrative.trim())lines.push('','REVIEWED OFFICER / CHATGPT NOTES',narrative.trim());
+ lines.push('','LIMITATIONS',d.caveat);return lines.join('\n');
+}
+
 function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.value||'latest-week';root.replaceChildren();const top=dbEl('div','cb-top-grid'),attach=dbEl('section','cb-dashboard-card cb-attach-card');attach.append(dbEl('h2','cb-compact-title','⚓ VKNGS · Vikings Naval Alliance — CB Analyst'));top.append(attach);root.append(top);const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dataMenu,file);attach.append(row);
 file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>5000000)throw Error('File too large');const p=JSON.parse(await f.text()),incoming=validateCB(p.battles||p),existing=cbRecords||[],fresh=[];for(const b of incoming){if(![...existing,...fresh].some(x=>cbDuplicate(x,b)))fresh.push(b);}if(!confirm('Import '+fresh.length+' new battles? '+(incoming.length-fresh.length)+' duplicates skipped.'))return;cbRecords=[...existing,...fresh];const saved=autosave();renderCB();alert(saved?'Battle records saved locally.':'Records in memory only — export private JSON before closing.');}catch(e){alert('Import failed: '+e.message);}};
 const week=filter.value==='latest-week'?weeks[0]:filter.value.startsWith('week:')?filter.value.slice(5):null;const records=all.filter(b=>filter.value==='all'||(week?cbWeekStart(cbSessionDate(b.date))===week:filter.value==='latest-week'?false:cbSessionDate(b.date)===filter.value)),stats=cbStats(records),wins=records.filter(b=>b.result==='win').length,losses=records.filter(b=>b.result==='loss').length,known=records.reduce((n,b)=>n+b.fleet.filter(p=>p.survived!==null).length,0),alive=records.reduce((n,b)=>n+b.fleet.filter(p=>p.survived===true).length,0),pct=(n,d)=>d?Math.round(100*n/d)+'%':'—',net=records.reduce((n,b)=>n+(b.rating??0),0);
