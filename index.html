@@ -2694,12 +2694,14 @@ function spawnDrawPlot(g){
  const left=45,right=w-20,top=42,bottom=h-30,xx=x=>left+(x-minX)/(maxX-minX)*(right-left),yy=z=>bottom-(z-minZ)/(maxZ-minZ)*(bottom-top);
  c.strokeStyle='#2c4a5d';c.lineWidth=1;c.setLineDash([3,5]);for(let i=0;i<=6;i++){let gx=left+(right-left)*i/6,gy=top+(bottom-top)*i/6;c.beginPath();c.moveTo(gx,top);c.lineTo(gx,bottom);c.moveTo(left,gy);c.lineTo(right,gy);c.stroke();}c.setLineDash([]);
  c.fillStyle='#8dabbc';c.font='11px system-ui';c.fillText('X →',w-43,h-11);c.fillText('Z ↑',10,55);
- g.slots.forEach((s,i)=>{const x=xx(s.x),y=yy(s.z),count=s.entries.length;c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fillStyle=count>=2?'#226d65':'#28485c';c.fill();c.strokeStyle=count>=2?'#69e2c0':'#86bcd3';c.lineWidth=2;c.stroke();c.fillStyle='#ffffff';c.font='bold 11px system-ui';c.textAlign='center';c.fillText(String(i+1),x,y+4);c.font='10px system-ui';c.fillStyle='#bde4eb';c.fillText(count+'×',x,y-19);});c.textAlign='left';
+ g.slots.forEach((s,i)=>{const x=xx(s.x),y=yy(s.z),count=s.entries.length;c.beginPath();c.arc(x,y,13,0,Math.PI*2);const roles=[...new Set(s.entries.map(e=>e.shipClass))],role=roles.length===1?roles[0]:'mix';c.fillStyle=role==='DD'?'#184966':role==='BB'?'#574123':'#226d65';c.fill();c.strokeStyle=role==='DD'?'#6cc9fa':role==='BB'?'#e9bd71':'#69e2c0';c.lineWidth=2;c.stroke();c.fillStyle='#ffffff';c.font='bold 11px system-ui';c.textAlign='center';c.fillText(String(i+1),x,y+4);c.font='10px system-ui';c.fillStyle='#bde4eb';c.fillText(count+'×',x,y-19);});c.textAlign='left';
 }
 function spawnEvidenceLines(g){
  if(!g)return ['Analyse saved replays to compare ship assignments.'];
  const battles=g.matches.size,lines=[battles+' replay'+(battles===1?'':'s')+' · '+g.slots.length+' observed slot'+(g.slots.length===1?'':'s')+'.'];
  if(battles<2){lines.push('PRELIMINARY — one replay cannot establish whether an assignment repeats or changes.');return lines;}
+ const roleEvidence=role=>g.slots.map((slot,i)=>({slot,i})).filter(({slot})=>slot.entries.length===battles&&slot.entries.every(e=>e.shipClass===role)&&new Set(slot.entries.map(e=>e.replay)).size===battles);
+ for(const role of ['DD','BB']){const fixed=roleEvidence(role);if(fixed.length===1){const {slot,i}=fixed[0],names=new Set(slot.entries.map(e=>e.player).filter(Boolean)),types=new Set(slot.entries.map(e=>e.shipId).filter(Boolean));lines.push('CONSISTENT '+role+' POSITION — S'+(i+1)+' held the '+role+' in all '+battles+' battles ('+names.size+' player'+(names.size===1?'':'s')+', '+types.size+' ship type'+(types.size===1?'':'s')+').'+(names.size===1&&types.size===1?' The same player and ship were used, so this does not isolate the class as the cause.':''));}}
  const pairs=new Map(),players=new Map(),ships=new Map();
  for(let i=0;i<g.slots.length;i++)for(const e of g.slots[i].entries){
   for(const [map,key] of [[pairs,e.player&&e.shipId?e.player+' | '+e.shipId:null],[players,e.player||null],[ships,e.shipId?String(e.shipId):null]]){
@@ -2726,7 +2728,7 @@ function renderSpawnAnalyst(){
  spawnDrawPlot(g);$('spawnEvidence').textContent=spawnEvidenceLines(g).join('\n\n');
  const tbody=$('spawnSlotRows');tbody.replaceChildren();
  if(!g){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='No spawn observations yet.';tr.append(td);tbody.append(tr);return;}
- g.slots.forEach((slot,i)=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.className='spawn-slot-name';a.textContent='S'+(i+1);b.textContent=slot.x.toFixed(1)+' / '+slot.z.toFixed(1);const seen=new Map();for(const e of slot.entries){const key=(e.player||'Unconfirmed player')+' · '+e.ship;seen.set(key,(seen.get(key)||0)+1);}c.textContent=[...seen].map(([k,n])=>k+(n>1?' ('+n+'×)':'')).join('  |  ');tr.append(a,b,c);tbody.append(tr);});
+ g.slots.forEach((slot,i)=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.className='spawn-slot-name';a.textContent='S'+(i+1)+' · '+([...new Set(slot.entries.map(e=>e.shipClass).filter(Boolean))].join('/')||'?');b.textContent=slot.x.toFixed(1)+' / '+slot.z.toFixed(1);const seen=new Map();for(const e of slot.entries){const key=(e.player||'Unconfirmed player')+' · '+e.ship;seen.set(key,(seen.get(key)||0)+1);}c.textContent=[...seen].map(([k,n])=>k+(n>1?' ('+n+'×)':'')).join('  |  ');tr.append(a,b,c);tbody.append(tr);});
 }
 async function analyzeSavedReplaySpawns(onlyMissing=false){
  if(spawnAnalysisBusy){spawnAnalysisCancel=true;$('spawnStatus').textContent='Cancelling after the current replay…';return;}
