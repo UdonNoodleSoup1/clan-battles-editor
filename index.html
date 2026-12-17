@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.11.1</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.11.2</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -2734,6 +2734,25 @@ const FLEET_BASELINE_SOURCES={
  yy:'https://wowsdb.com/en/database/ships/yueyang-2248cbeb01'
 };
 const FLEET_BASELINE_DATE='17 Dec 2026',FLEET_REF={BB:{hp:95000,he:145000},CA:{hp:48000,he:200000},DD:{hp:22000,he:185000}};
+/* Experimental Tier X 7v7 spotting baseline. 2 DDs is a modelling assumption informed
+ * by competitive-community lineup examples, not a measured season-36 distribution.
+ * 6.2 km is a heuristic concealment anchor, not a published fleet average.
+ * Evidence: https://www.reddit.com/r/WorldOfWarships/comments/zr20yx/
+ *           https://www.reddit.com/r/WorldOfWarships/comments/1d80uxc/
+ *           https://worldofwarships.com/en/news/game-updates/update-1511/
+ *           https://wowsdb.com/en/database/ships/gearing-9b84813cdd
+ *           https://wowsdb.com/en/database/ships/yueyang-2248cbeb01
+ */
+const FLEET_SPOT_REF={ddPerSeven:2,concealKm:6.2,concealBonusPerKm:14};
+function fleetSpotSummary(stats){
+ const m=stats.spotModel;
+ if(!m)return 'Spotting not yet scored: verify selected DD concealment specifications.';
+ const conceal=m.meanConceal===null?'no destroyers':m.meanConceal.toFixed(2)+' km average DD concealment';
+ return 'Spotting '+(Number.isFinite(stats.axes.spot)?stats.axes.spot:'—')+
+  ' · '+m.ddCount+'/'+stats.size+' DDs (reference: 2 per 7) · '+conceal+
+  ' (heuristic concealment reference: 6.2 km). DD coverage and stealth only; radar is scored separately.';
+}
+
 let fleetPowerSelected='';
 function fleetPowerShips(){
  return lineupMapFleet().map(([name,cls])=>{
@@ -2753,11 +2772,24 @@ function fleetPowerMath(rows){
   const actual=tankBuildComplete?rows.reduce((n,x)=>n+x.spec.hp*(1+x.spec.heal/100)*(0.7+0.1*x.spec.armor),0):sum('hp');
   axes.tank=cap(100*actual/rows.reduce((n,x)=>n+(FLEET_REF[x.cls]?.hp||48000),0));
  }
- if(dd.length&&dd.every(x=>Number.isFinite(x.spec.conceal)))axes.spot=cap(100*dd.reduce((n,x)=>n+Math.max(0,(9.5-x.spec.conceal)/4.5),0)/dd.length);
+ // DD coverage relative to the 2-per-7 competitive reference; concealment adjusts quality.
+ // One DD gets less map coverage even with excellent stealth. Two competitive stealth DDs
+ // reach or exceed 100. Multiple high-detectability gunboats can still be below 100.
+ let spotModel=null;
+ if(size>0){
+  const ddEquivalent=dd.length*7/size; // compare compositions without rewarding smaller unfinished fleets
+  const coverageScore=100+(ddEquivalent<2?25:16)*(ddEquivalent-FLEET_SPOT_REF.ddPerSeven);
+  if(dd.every(x=>Number.isFinite(x.spec.conceal)&&x.spec.conceal>0)){
+   const meanConceal=dd.length?dd.reduce((total,x)=>total+x.spec.conceal,0)/dd.length:null;
+   const concealAdjustment=meanConceal===null?0:Math.max(-12,Math.min(12,(FLEET_SPOT_REF.concealKm-meanConceal)*FLEET_SPOT_REF.concealBonusPerKm));
+   axes.spot=Math.max(0,Math.min(140,Math.round(coverageScore+concealAdjustment)));
+   spotModel={ddCount:dd.length,meanConceal,coverageScore,concealAdjustment};
+  }
+ }
  if(size&&['radar','hydro','smoke'].every(x=>known(x)===size))axes.utility=cap(100*rows.reduce((n,x)=>n+(x.spec.radar>0?1.25:0)+(x.spec.hydro>0?.65:0)+(x.spec.smoke>0?.65:0),0)/Math.max(1,size*.9));
  if(size&&known('speed')===size)axes.mobility=cap(100*(sum('speed')/size)/39);
  const weights={fire:.25,tank:.25,spot:.20,utility:.20,mobility:.10},complete=Object.keys(weights).every(x=>Number.isFinite(axes[x]));
- return {size,known,sum,dd,axes,tankBasis:tankBuildComplete?'HP, heal and officer armour':'Hull HP only · provisional',power:complete?Math.round(Object.entries(weights).reduce((n,[k,w])=>n+axes[k]*w,0)):null};
+ return {size,known,sum,dd,axes,spotModel,tankBasis:tankBuildComplete?'HP, heal and officer armour':'Hull HP only · provisional',power:complete?Math.round(Object.entries(weights).reduce((n,[k,w])=>n+axes[k]*w,0)):null};
 }
 
 /* Read-only strategy Fleet Power tab; original ship inspector remains independent. */
@@ -2807,7 +2839,7 @@ function fleetPowerRadar(rows,stats){
  ['Survivability',all('hp')?clamp(100*stats.sum('hp')/refHp):null,'Hull HP class benchmark'],
  ['Sustained firepower',all('he')?clamp(100*stats.sum('he')/refHE):null,'Theoretical HE DPM class benchmark'],
  ['Strike power',null,'Salvo alpha and penetration data needed'],
- ['Spotting',Number.isFinite(stats.axes.spot)?stats.axes.spot:null,'DD concealment proxy'],
+ ['Spotting',Number.isFinite(stats.axes.spot)?stats.axes.spot:null,'DD coverage relative to two destroyers per seven ships, plus DD concealment quality relative to a provisional 6.2 km reference'],
  ['Vision control',Number.isFinite(stats.axes.utility)?stats.axes.utility:null,'Consumable availability proxy'],
  ['Area denial',null,'Torpedo data needed'],
  ['Mobility',Number.isFinite(stats.axes.mobility)?stats.axes.mobility:null,'Top speed proxy'],
@@ -2890,7 +2922,7 @@ function renderMapFleetPower(){
   pill.append(ico,document.createTextNode(ship.name));rosterView.append(pill);
  }
  body.append(rosterView);
- body.append(fleetPowerRadar(rows,stats),dbEl('p','map-fleet-power-basis','Tankiness: '+stats.tankBasis+'. Base-stat proxies only.'));
+ body.append(fleetPowerRadar(rows,stats),dbEl('p','map-fleet-power-basis',fleetSpotSummary(stats)),dbEl('p','map-fleet-power-basis','Tankiness: '+stats.tankBasis+'. Base-stat proxies only.'));
  const statsList=dbEl('div','map-fleet-power-stats');
  const metric=(label,value,subtitle)=>{
   const item=dbEl('div','map-fleet-power-metric');
@@ -2920,7 +2952,7 @@ function renderFleetPower(){
  const box=dbEl('div','fleet-power-card'),head=dbEl('div','fleet-power-head'),heading=dbEl('div');
  heading.append(dbEl('h3','','⚡ Fleet Power Profile'),dbEl('p','help',lineupMapContext()+' · '+n+' ships · '+FLEET_BASELINE_DATE+' reference stats · experimental scores, not win probabilities'));
  head.append(heading,dbEl('strong','fleet-power-score',m.power===null?'POWER —':'BASE '+m.power+'/100'));box.append(head);
- box.append(fleetPowerRadar(rows,m));
+ box.append(fleetPowerRadar(rows,m),dbEl('p','help',fleetSpotSummary(m)));
  const facts=dbEl('div','fleet-power-facts');
  const add=(label,value,description)=>{
   const el=dbEl('div','fleet-power-fact');el.append(dbEl('small','',fleetStatLabel(label)),dbEl('strong','',value),dbEl('span','',description));facts.append(el);
@@ -2973,7 +3005,7 @@ function renderFleetPower(){
   p.append(a);editor.append(p);
  }
  editor.append(dbEl('p','help','Verified reference values are filled automatically. Editing a field creates a private override; clearing an override restores the reference value where available. 0 denotes no consumable; blank means unknown. Hydro may be a selectable alternative, and Yueyang defaults to smoke rather than radar. Ships with alternative names (/) need one exact ship selected.'));
- editor.append(dbEl('p','help','Experimental weights: HE main battery 25%, tankiness 25%, DD concealment 20%, consumable capabilities 20%, speed 10%. Until heal and officer-assessed armour are provided for every ship, tankiness is a hull-HP-only proxy. Ref HE DPM: BB 145k, CA 200k, DD 185k; ref HP: BB 95k, CA 48k, DD 22k. Secondary guns, torpedoes, penetration, angles, actual builds, radar duration and player skill are not modelled.'));
+ editor.append(dbEl('p','help','Experimental weights: HE main battery 25%, tankiness 25%, DD spotting coverage + concealment 20%, consumable capabilities 20%, speed 10%. Two DDs per 7-ship fleet is the provisional spotting reference (not a measured Season 36 pick-rate); a 6.2km concealment reference adjusts spotting ±12 points. One DD has less coverage, and multiple high-detectability gunboats can still score below benchmark. Until heal and officer-assessed armour are provided for every ship, tankiness is a hull-HP-only proxy. Ref HE DPM: BB 145k, CA 200k, DD 185k; ref HP: BB 95k, CA 48k, DD 22k. Secondary guns, torpedoes, penetration, angles, actual builds, radar duration and player skill are not modelled.'));
  const note=dbEl('p','help','');note.id='fleetPowerSaveNote';editor.append(note);
  box.append(editor);mount.replaceChildren(box);
 }
