@@ -2870,7 +2870,6 @@ function cbEnemyCompositionView(records){
   root.append(dbEl('p','help','No complete enemy class compositions available. Review or import saved battles first.'),cbNamedEnemyCompositionView(records));
   return root;
  }
- root.append(cbNamedEnemyCompositionView(records));
  const top=summary.items[0],banner=dbEl('div','cb-composition-top');
  banner.append(dbEl('small','','Most frequently encountered'),dbEl('strong','',top.name),dbEl('span','',top.count+' / '+summary.valid+' complete battles · '+Math.round(100*top.count/summary.valid)+'%'));
  root.append(banner);
@@ -2907,6 +2906,7 @@ function cbEnemyCompositionView(records){
  root.append(dbEl('p','help',
   summary.valid+' complete enemy compositions from '+summary.total+' saved battles across '+new Set(records.map(b=>b.season)).size+
   ' season(s); '+summary.skipped+' incomplete or unverified enemy lineups excluded. Composition counts ignore ship order. Our WR uses decisive results only. Individual enemy ship names are not present in stored history.'));
+ root.append(cbNamedEnemyCompositionView(records));
  return root;
 }
 let cbAnalystSubpage='analysis';
