@@ -20,7 +20,7 @@ jobs:
         with:
           persist-credentials: true
       - name: Gather verified per-ship compatible upgrades
-        run: python scripts/sync_wiki_upgrades.py --names Audacious Worcester
+        run: python scripts/sync_wiki_upgrades.py --delay 0.55
       - name: Commit only verified data changes
         run: |
           if ! git diff --quiet -- ship-upgrade-compatibility.json; then
