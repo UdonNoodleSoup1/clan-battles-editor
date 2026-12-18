@@ -4229,8 +4229,8 @@ const SB_CATALOGUE_BASE=Array.from(new Map(shipCatalogue.filter(s=>s&&s.name&&[1
 let SB_CATALOGUE=SB_CATALOGUE_BASE.slice(),SB_PUBLIC_SNAPSHOT=null,SB_PUBLIC_BY_KEY=Object.create(null),SB_PUBLIC_LOADING=null;
 const SB_ALL_CLASSES=['BB','CA','DD','CV','SS'];
 const SB_WG_TYPES={Battleship:'BB',Cruiser:'CA',Destroyer:'DD',AirCarrier:'CV',AircraftCarrier:'CV',Submarine:'SS'};
-const SB_COUNTRIES={USA:'U.S.A.',Russia:'U.S.S.R.',United_Kingdom:'U.K.',UK:'U.K.',Japan:'Japan',Italy:'Italy',Germany:'Germany',France:'France',Europe:'Europe',Netherlands:'Netherlands',Spain:'Spain',Pan_Asia:'Pan Asia',Pan_America:'Pan America',Commonwealth:'Commonwealth'};
-function sbPublicNation(value){return SB_COUNTRIES[String(value||'')]||String(value||'');}
+const SB_COUNTRIES={usa:'U.S.A.',ussr:'U.S.S.R.',russia:'U.S.S.R.',united_kingdom:'U.K.',uk:'U.K.',japan:'Japan',italy:'Italy',germany:'Germany',france:'France',europe:'Europe',netherlands:'Netherlands',spain:'Spain',pan_asia:'Pan Asia',pan_america:'Pan America',commonwealth:'Commonwealth',portugal:'Portugal'};
+function sbPublicNation(value){const raw=String(value||'');return SB_COUNTRIES[raw.toLowerCase().replace(/[-\s]+/g,'_')]||raw;}
 
 /* Official encyclopedia ingestion is opt-in. Public manifest is first-party bundled
    reference material with source checksums and a versioned schema. No clan data is sent. */
@@ -4272,7 +4272,7 @@ function sbImportOfficialData(payload,silent=false){
    ship:{name,tier,cls,nation},shipId:src.ship_id,
    special:src.is_special,premium:src.is_premium,description:src.description,
    profile:src.default_profile||src.profile||{},
-   modules:Array.isArray(src.modules)?src.modules:[],
+   modules:Array.isArray(src.modules)?src.modules:Object.keys(src.modules||{}),
    retrieved:new Date().toISOString()
   };
   const safe=sbCleanPublicProfile(raw);
@@ -4343,12 +4343,12 @@ function sbReferenceStats(ship){
   speed:sbReadNumber(wg.mobility?.max_speed,wg.engine?.max_speed),
   conceal:sbReadNumber(wg.concealment?.detect_distance)
  };
- const ranges=publicRecord?.ranges||{},slots=publicRecord?.slots||[];
- const has=(type)=>slots.some(slot=>slot.includes(type));
+ const ranges=publicRecord?.ranges||{};
+ // Positive detection ranges are sourced; absent slots do not establish zero
+ // capability when game-data slot codes may be incomplete or undocumented.
  const fromPublic={
-  radar:typeof ranges.rls==='number'?Number((ranges.rls/1000).toFixed(2)):has('surveillance_radar')?undefined:0,
-  hydro:typeof ranges.sonar==='number'?Number((ranges.sonar/1000).toFixed(2)):has('hydroacoustic')?undefined:0,
-  smoke:has('smoke_screen')||has('smoke_generator')?undefined:0
+  radar:typeof ranges.rls==='number'&&ranges.rls>0?Number((ranges.rls/1000).toFixed(2)):undefined,
+  hydro:typeof ranges.sonar==='number'&&ranges.sonar>0?Number((ranges.sonar/1000).toFixed(2)):undefined
  };
  const result={};
  for(const [k,v] of Object.entries(fromWG))if(v!==null)result[k]=v;
