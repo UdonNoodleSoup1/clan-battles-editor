@@ -4353,7 +4353,7 @@ function sbReferenceStats(ship){
  const result={};
  for(const [k,v] of Object.entries(fromWG))if(v!==null)result[k]=v;
  if(publicRecord)for(const [k,v] of Object.entries(fromPublic))if(Number.isFinite(v))result[k]=v;
- return {...result,...base};
+ return {...base,...result}; // newly verified public specifications supersede older static baselines
 }
 
 function sbKey(ship){return String(ship.tier)+':'+ruleKey(ship.name);}
@@ -4492,7 +4492,7 @@ function sbRenderBaseStats(){
  for(const [field,label,unit] of SB_STAT_NAMES){
   const row=dbEl('div','sb-stat-ref'),value=Number.isFinite(base[field])?Number(base[field]).toLocaleString('en-AU')+' '+unit:'Not yet verified';
   row.append(dbEl('span','',label),dbEl('strong','',value));
-  row.title=Number.isFinite(original[field])?'Existing VKNGS reference':sbOfficialFor(sbSelectedShip)?'Official Wargaming profile / curated consumable snapshot':'Curated consumable snapshot or not yet verified';
+  row.title=sbOfficialFor(sbSelectedShip)&&['hp','speed','conceal'].includes(field)?'Official Wargaming profile (where this field is present)':sbPublicFor(sbSelectedShip)&&['radar','hydro'].includes(field)?'Curated game-data range, where available':Number.isFinite(original[field])?'Existing VKNGS reference':'Not yet independently verified';
   root.append(row);
  }
 }
