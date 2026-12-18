@@ -4411,7 +4411,14 @@ function sbCleanBuild(raw){
  const stats={};
  for(const [field,,min,max] of FLEET_SPEC_FIELDS){const v=raw.stats?.[field];if(v!==''&&v!==null&&v!==undefined&&Number.isFinite(+v)&& +v>=min&& +v<=max)stats[field]=+v;}
  const skills=Array.isArray(raw.skills)?raw.skills.slice(0,21).map(s=>({name:sbText(s?.name,90),points:Number.isInteger(+s?.points)&& +s.points>=1&& +s.points<=4?+s.points:1})).filter(s=>s.name):[];
- return {id:sbText(raw.id,70),name:sbText(raw.name,80)||'Untitled build',commander:sbText(raw.commander,80),modules:sbStringSlots(raw.modules,5),upgrades:sbStringSlots(raw.upgrades,6),consumables:sbStringSlots(raw.consumables,5),skills,signals:sbStringSlots(raw.signals,8),stats,notes:sbText(raw.notes,6000),createdAt:sbText(raw.createdAt,40),updatedAt:sbText(raw.updatedAt,40)};
+ const imported=raw.external&&raw.external.format==='WoWsShipBuilder'&&typeof raw.external.shipIndex==='string'?{
+  format:'WoWsShipBuilder',buildVersion:Number(raw.external.buildVersion)||4,shipIndex:sbText(raw.external.shipIndex,40),
+  captain:sbText(raw.external.captain,120),
+  modules:sbStringSlots(raw.external.modules,15),upgrades:sbStringSlots(raw.external.upgrades,15),
+  consumables:sbStringSlots(raw.external.consumables,15),signals:sbStringSlots(raw.external.signals,15),
+  skills:Array.isArray(raw.external.skills)?raw.external.skills.slice(0,35).filter(v=>Number.isInteger(+v)&& +v>=0&& +v<=9999).map(Number):[]
+ }:null;
+ return {id:sbText(raw.id,70),name:sbText(raw.name,80)||'Untitled build',commander:sbText(raw.commander,80),modules:sbStringSlots(raw.modules,5),upgrades:sbStringSlots(raw.upgrades,6),consumables:sbStringSlots(raw.consumables,5),skills,signals:sbStringSlots(raw.signals,8),stats,notes:sbText(raw.notes,6000),external:imported,createdAt:sbText(raw.createdAt,40),updatedAt:sbText(raw.updatedAt,40)};
 }
 function cleanShipBuilds(input){
  const out=Object.create(null);
@@ -4432,6 +4439,17 @@ function cleanShipBuilds(input){
 }
 function sbBlankBuild(){return {id:'',name:'Clan Battles',commander:'',modules:Array(5).fill(''),upgrades:Array(6).fill(''),consumables:Array(5).fill(''),skills:[],signals:Array(8).fill(''),stats:{},notes:'',createdAt:'',updatedAt:''};}
 let sbSelectedShip=null,sbSelectedBuildId=null,sbDraft=null,sbDirty=false,sbActivePane='loadout',sbFiltersReady=false;
+let SB_PORTABLE_IDENTIFIERS={upgrades:{},consumables:{},signals:{}},sbIdentifiersBusy=null;
+async function sbLoadPortableIdentifiers(){
+ if(sbIdentifiersBusy)return sbIdentifiersBusy;
+ sbIdentifiersBusy=(async()=>{
+  try{const response=await fetch('./shipbuilder-identifiers.json',{cache:'no-cache'});if(!response.ok)return;
+  const data=await response.json();if(data.schema!==1)return;
+  for(const key of ['upgrades','consumables','signals'])if(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]))SB_PORTABLE_IDENTIFIERS[key]=data[key];
+  }catch(e){/* Base catalogue remains functional without optional identifier labels. */}
+ })();
+ return sbIdentifiersBusy;
+}
 function sbBucket(){return sbSelectedShip?shipBuilds[sbKey(sbSelectedShip)]:null;}
 function sbStatus(message,warning=false){const el=$('sbSaveStatus');el.textContent=message;el.style.color=warning?'#ffcc99':'#aee7cc';}
 function sbDirtyMark(){sbDirty=true;sbStatus('● Unsaved build changes',true);}
@@ -4473,6 +4491,47 @@ function sbRenderShipList(){
  }
  if(!filtered.length)root.append(dbEl('p','muted','No matching ships. Try clearing filters.'));
 }
+
+/* ShipBuilder-inspired fitting summary: compact grouped, independently collapsible
+   readouts. Data comes from VKNGS public source records or explicitly entered fields. */
+function sbRenderQuickTabs(){
+ const root=$('sbBuildQuickTabs');if(!root)return;root.replaceChildren();
+ for(const build of sbBucket()?.builds||[]){
+  const b=document.createElement('button');b.type='button';
+  b.className=build.id===sbSelectedBuildId?'active':'';
+  b.textContent=(sbBucket()?.activeId===build.id?'⚡ ':'')+build.name;
+  b.title=(sbBucket()?.activeId===build.id?'Active Fleet Power reference · ':'')+'Load saved build '+build.name;
+  b.onclick=()=>sbSetBuild(build.id);root.append(b);
+ }
+ const add=document.createElement('button');add.type='button';add.className='sb-build-add'+(sbSelectedBuildId?'':' active');add.textContent='＋ New build';add.onclick=sbNew;root.append(add);
+}
+function sbRenderExternalMeta(){
+ const el=$('sbExternalMeta'),e=sbDraft?.external;
+ el.hidden=!e;
+ if(!e){el.textContent='';return;}
+ el.textContent='↧ Imported from WoWs ShipBuilder '+(e.buildVersion?'(format v'+e.buildVersion+') ':'')+'· '+e.skills.length+' captain skill identifiers preserved · equipment IDs retained. Unknown skill points are not counted until you enter the skill names and costs. Manual review required before treating this as a game-validated build.';
+}
+function sbRenderCompactStats(){
+ const target=$('sbCompactStats');if(!target||!sbSelectedShip)return;
+ target.replaceChildren();
+ const base=sbReferenceStats(sbSelectedShip),custom=sbDraft?.stats||{},wg=sbOfficialFor(sbSelectedShip)?.profile||{};
+ const stats={...base,...custom};
+ const groups=[
+  ['Main battery',[['HE DPM','he','/min'],['AP DPM','ap','/min'],['Reload',null,'s',wg.artillery?.reload_s??wg.main_battery?.reload_s],['Firing range',null,'km',wg.artillery?.distance??wg.main_battery?.range_km]]],
+  ['Survivability',[['Hull HP','hp','HP'],['Heal proxy','heal','%'],['Armour proxy','armor','/5']]],
+  ['Concealment & utility',[['Concealment','conceal','km'],['Max speed','speed','kn'],['Radar range','radar','km'],['Hydro range','hydro','km']]]
+ ];
+ for(const [heading,fields] of groups){
+  const card=document.createElement('details');card.className='sb-stat-category';card.open=true;
+  const summary=document.createElement('summary');summary.textContent=heading;card.append(summary);
+  for(const [label,key,unit,extra] of fields){
+   const val=key?stats[key]:extra;
+   sbDbRow(card,label,Number.isFinite(val)?Number(val).toLocaleString('en-AU',{maximumFractionDigits:2})+' '+unit:'—');
+  }
+  target.append(card);
+ }
+}
+
 function sbRefreshBuildSelect(){
  const sel=$('sbBuildSelect');sel.replaceChildren();
  const bucket=sbBucket();sel.add(new Option('＋ New unsaved build',''));
@@ -4590,7 +4649,7 @@ function sbRenderEditor(){
  $('sbEmpty').hidden=true;$('sbEditor').hidden=false;
  $('sbShipTitle').textContent=(SB_FLAGS[sbSelectedShip.nation]||'⚓')+' '+sbSelectedShip.name;
  $('sbShipInfo').textContent='Tier '+sbSelectedShip.tier+' · '+sbSelectedShip.nation+' · '+({BB:'Battleship',CA:'Cruiser',DD:'Destroyer'}[sbSelectedShip.cls]||sbSelectedShip.cls);
- sbRefreshBuildSelect();
+ sbRefreshBuildSelect();sbRenderQuickTabs();sbRenderCompactStats();sbRenderExternalMeta();
  $('sbBuildName').value=sbDraft.name;$('sbCommanderName').value=sbDraft.commander;$('sbNotes').value=sbDraft.notes;
  $('sbActivePower').checked=!!sbSelectedBuildId&&sbBucket()?.activeId===sbSelectedBuildId;
  for(const [id,labels,values,prefix] of [
@@ -4637,7 +4696,7 @@ function sbSave(){
  else if(bucket.activeId===draft.id)bucket.activeId=null;
  sbSelectedBuildId=draft.id;sbDraft=clone(draft);sbDirty=false;
  const persisted=autosave();
- sbRefreshBuildSelect();sbRenderShipList();
+ sbRefreshBuildSelect();sbRenderQuickTabs();sbRenderShipList();
  sbStatus(persisted?'Saved '+draft.name+' for '+sbSelectedShip.name+'.':'Build stored in this session but local save is blocked. Export project JSON to preserve it.',!persisted);
 }
 function sbNew(){
@@ -4682,7 +4741,7 @@ function showShipBuilderPage(){
  hidePlayers();hideLibrary();setTool('ships');syncTacticalTabs('builder');
  for(const id of ['mapPage','seasonPage','pairPage','playerPage','libraryPage'])$(id).hidden=true;
  for(const id of ['mapTab','seasonTab','playersTab'])$(id).classList.remove('active');
- $('shipBuilderPage').hidden=false;sbPrepareFilters();sbRenderShipList();void sbLoadPublicReference();
+ $('shipBuilderPage').hidden=false;sbPrepareFilters();sbRenderShipList();void sbLoadPublicReference();void sbLoadPortableIdentifiers();
 }
 
 function sbSetSyncStatus(text,warning=false){
