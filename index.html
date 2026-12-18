@@ -1665,7 +1665,7 @@ html{scrollbar-gutter:stable}
   <div class="sb-workspace panel">
     <section class="sb-source-panel" aria-label="Ship public-data sources">
       <div class="sb-source-top"><strong>📚 Public ship database</strong><span id="sbSourceSummary" role="status">Loading sourced ship details…</span></div>
-      <p class="muted">Base ship data is read-only. Saved builds and player-entered statistical overrides remain separate.</p>
+      <p class="muted">Base ship data is read-only. Saved builds and player-entered statistical overrides remain separate.</p><p id="sbPortableCount" class="muted">WoWs ShipBuilder equipment identifier index loads alongside the database. No executable assets are copied.</p>
       <details id="sbSourceControls"><summary>Sources, public-data import and Wargaming API</summary>
         <div class="sb-source-controls">
           <p>Bundled public game-data snapshot covers ship identity, nationality, Tier X/XI and available consumable slots/ranges. Official WG API profiles can supply additional hull, guns, torpedoes and manoeuvrability information.</p>
@@ -4446,6 +4446,7 @@ async function sbLoadPortableIdentifiers(){
   try{const response=await fetch('./shipbuilder-identifiers.json',{cache:'no-cache'});if(!response.ok)return;
   const data=await response.json();if(data.schema!==1)return;
   for(const key of ['upgrades','consumables','signals'])if(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]))SB_PORTABLE_IDENTIFIERS[key]=data[key];
+  const target=$('sbPortableCount');if(target)target.textContent='Portable v2026.5.0 ID catalogue: '+Object.keys(SB_PORTABLE_IDENTIFIERS.upgrades).length+' upgrades · '+Object.keys(SB_PORTABLE_IDENTIFIERS.consumables).length+' consumables · '+Object.keys(SB_PORTABLE_IDENTIFIERS.signals).length+' signals. Names come from asset identifiers, not verified game effects.';
   }catch(e){/* Base catalogue remains functional without optional identifier labels. */}
  })();
  return sbIdentifiersBusy;
