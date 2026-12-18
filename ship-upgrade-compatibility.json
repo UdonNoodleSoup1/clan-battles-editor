@@ -43,6 +43,48 @@
           "Forced Takeoff and Landing Equipment"
         ]
       ]
+    },
+    "10:worcester": {
+      "source": "https://wiki.worldofwarships.com/Ship:Worcester",
+      "checked": "2026-12-18",
+      "method": "World of Warships Wiki Compatible Upgrades 6-slot HTML table",
+      "slots": [
+        [
+          "Main Armaments Modification 1",
+          "Auxiliary Armaments Modification 1",
+          "Spotting Aircraft Modification 1",
+          "Damage Control Party Modification 1"
+        ],
+        [
+          "Damage Control System Modification 1",
+          "Hydroacoustic Search Modification 1",
+          "Surveillance Radar Modification 1",
+          "Engine Room Protection"
+        ],
+        [
+          "Main Battery Modification 2",
+          "AA Guns Modification 1",
+          "Aiming Systems Modification 1"
+        ],
+        [
+          "Damage Control System Modification 2",
+          "Propulsion Modification 1",
+          "Steering Gears Modification 1",
+          "Airstrike Modification 1"
+        ],
+        [
+          "Torpedo Lookout System",
+          "Concealment System Modification 1",
+          "Steering Gears Modification 2",
+          "Ship Consumable Modification 1"
+        ],
+        [
+          "Main Battery Modification 3",
+          "Gun Fire Control System Modification 2",
+          "Enhanced Countermeasures",
+          "Auxiliary Armaments Modification 2"
+        ]
+      ]
     }
   }
 }
