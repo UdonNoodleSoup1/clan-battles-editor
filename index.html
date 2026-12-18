@@ -4801,6 +4801,110 @@ $('sbSyncWG').onclick=()=>void sbSyncWG();
 $('sbImportWG').onclick=()=>$('sbImportWGFile').click();
 $('sbImportWGFile').onchange=async event=>{await sbImportWGFile(event.target.files?.[0]);event.target.value='';};
 
+
+/* MIT-compatible WoWs ShipBuilder build input format (Build.cs):
+   ShipIndex;Modules;Upgrades;Captain;SkillIDs;Consumables;Signals;Version;Name.
+   Preserve unresolved numeric skill IDs and equipment identifiers; never invent effects. */
+const sbExternalDialog=document.createElement('dialog');
+sbExternalDialog.id='sbExternalDialog';
+sbExternalDialog.setAttribute('aria-label','Import WoWs ShipBuilder build');
+sbExternalDialog.innerHTML='<h3>↧ Import from WoWs ShipBuilder</h3><p>Paste a native short build string, full build JSON or compressed Base64 build string. The short format is supported directly; compressed builds require a browser with deflate-raw decoding.</p><textarea id="sbExternalInput" maxlength="30000" spellcheck="false" placeholder="PASC210;modules;upgrades;captain;skills;consumables;signals;4;Build name"></textarea><p id="sbExternalStatus" class="sb-external-status" role="status">ShipBuilder IDs are preserved. Captain-skill names, point costs and numerical effects are not inferred from unknown identifiers.</p><div class="sb-external-actions"><button type="button" id="sbExternalCancel">Cancel</button><button type="button" class="primary" id="sbExternalApply">↧ Import into VKNGS</button></div><p>Format reference: <a href="https://github.com/WoWs-Builder-Team/WoWs-ShipBuilder" target="_blank" rel="noopener noreferrer">WoWs ShipBuilder (MIT source)</a>. Ship statistics and artwork are not copied from the Windows executable.</p>';
+document.body.append(sbExternalDialog);
+function sbExternalList(v){
+ return (Array.isArray(v)?v:typeof v==='string'?v.split(','):[]).map(x=>String(x).trim()).filter(Boolean).slice(0,35);
+}
+function sbExternalProp(raw,key){
+ return raw?.[key]??raw?.[key[0].toUpperCase()+key.slice(1)]??raw?.[key.toLowerCase()];
+}
+async function sbDecodeCompressedBuild(source){
+ if(!/^[a-zA-Z0-9+/=\s]+$/.test(source)||source.length>30000)throw Error('Not a valid short string, JSON build, or Base64 build.');
+ if(typeof DecompressionStream==='undefined')throw Error('This browser cannot decode compressed strings. Use a short build string or export JSON instead.');
+ const bytes=Uint8Array.from(atob(source.replace(/\s+/g,'')),c=>c.charCodeAt(0));
+ if(bytes.length>24000)throw Error('Compressed build is too large.');
+ let text='';
+ try{
+  const decoded=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  text=await new Response(decoded).text();
+ }catch(err){throw Error('Cannot decompress native build. Paste the short build string instead.');}
+ if(text.length>60000)throw Error('Expanded build exceeds safe import limit.');
+ return JSON.parse(text);
+}
+async function sbParseShipBuilderBuild(source){
+ const raw=String(source||'').trim();
+ if(!raw||raw.length>30000)throw Error('Enter a valid build string (maximum 30,000 characters).');
+ if(/^https?:\/\//i.test(raw)){
+  const url=new URL(raw);
+  const build=url.searchParams.get('build')||url.searchParams.get('data')||url.hash.replace(/^#(?:build=)?/,'');
+  if(!build||build===raw)throw Error('Shortened share links cannot be resolved offline. Copy the full build string from WoWs ShipBuilder.');
+  return sbParseShipBuilderBuild(decodeURIComponent(build));
+ }
+ let obj;
+ if(raw[0]==='{')obj=JSON.parse(raw);
+ else if(raw.split(';').length===8||raw.split(';').length===9){
+  const p=raw.split(';');
+  obj={ShipIndex:p[0],Modules:p[1],Upgrades:p[2],Captain:p[3],Skills:p[4],Consumables:p[5],Signals:p[6],BuildVersion:Number(p[7]),BuildName:p[8]||'Imported ShipBuilder'};
+ }else obj=await sbDecodeCompressedBuild(raw);
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Build must decode to an object.');
+ const shipIndex=String(sbExternalProp(obj,'shipIndex')||'').trim();
+ const version=Number(sbExternalProp(obj,'buildVersion')??4);
+ if(!/^[a-zA-Z0-9_]{4,40}$/.test(shipIndex)||!Number.isInteger(version)||version<1||version>10)throw Error('Invalid ShipBuilder ship index or build version.');
+ const skillCodes=sbExternalList(sbExternalProp(obj,'skills')).map(Number);
+ if(skillCodes.some(x=>!Number.isInteger(x)||x<0||x>9999))throw Error('Invalid numeric captain skill identifier.');
+ return {
+  name:String(sbExternalProp(obj,'buildName')||'Imported ShipBuilder').slice(0,80),
+  shipIndex,version,
+  captain:String(sbExternalProp(obj,'captain')||'').slice(0,100),
+  modules:sbExternalList(sbExternalProp(obj,'modules')),
+  upgrades:sbExternalList(sbExternalProp(obj,'upgrades')),
+  consumables:sbExternalList(sbExternalProp(obj,'consumables')),
+  signals:sbExternalList(sbExternalProp(obj,'signals')),
+  skills:skillCodes
+ };
+}
+function sbPortableLabel(kind,code){
+ const id=String(code||'').split('_')[0],hint=SB_PORTABLE_IDENTIFIERS?.[kind]?.[id];
+ return hint?hint+' ['+code+']':'ID: '+code;
+}
+function sbFindShipByIndex(index){
+ const name=SB_PUBLIC_SNAPSHOT?.ships?.find(s=>s.index?.toUpperCase()===index.toUpperCase());
+ if(name)return SB_CATALOGUE.find(x=>sbKey(x)===sbPublicKey(name.name,name.tier))||null;
+ return SB_CATALOGUE.find(s=>String(s.index||'').toUpperCase()===index.toUpperCase())||null;
+}
+async function sbImportExternalValue(value){
+ await Promise.all([sbLoadPublicReference(),sbLoadPortableIdentifiers()]);
+ const parsed=await sbParseShipBuilderBuild(value);
+ const ship=sbFindShipByIndex(parsed.shipIndex);
+ if(!ship)throw Error('Ship '+parsed.shipIndex+' not found in Tier X/XI catalogue. Lower tiers are excluded.');
+ if(!sbConfirmDiscard())return false;
+ const external={
+  format:'WoWsShipBuilder',shipIndex:parsed.shipIndex,buildVersion:parsed.version,
+  modules:parsed.modules,upgrades:parsed.upgrades,consumables:parsed.consumables,
+  captain:parsed.captain,skills:parsed.skills,signals:parsed.signals
+ };
+ const draft=sbBlankBuild();
+ draft.name=parsed.name||'Imported ShipBuilder';draft.commander=parsed.captain;
+ draft.modules=sbStringSlots(parsed.modules.map(x=>'ID: '+x),5);
+ draft.upgrades=sbStringSlots(parsed.upgrades.map(x=>sbPortableLabel('upgrades',x)),6);
+ draft.consumables=sbStringSlots(parsed.consumables.map(x=>sbPortableLabel('consumables',x)),5);
+ draft.signals=sbStringSlots(parsed.signals.map(x=>sbPortableLabel('signals',x)),8);
+ draft.external=external;draft.notes='Imported from WoWs ShipBuilder. External ID references are preserved; verify names, upgrade legality and captain skill costs before applying.';
+ sbSelectedShip=ship;sbSelectedBuildId=null;sbDraft=sbCleanBuild(draft);sbDirty=true;
+ sbRenderShipList();sbRenderEditor();
+ sbStatus('Imported '+parsed.name+' for '+ship.name+'. Review identifiers and click Save build.',true);
+ return true;
+}
+$('sbImportExternal').onclick=()=>{
+ $('sbExternalStatus').textContent='Paste a native build string or JSON build. Compressed strings are supported on compatible browsers.';
+ sbExternalDialog.showModal();$('sbExternalInput').focus();
+};
+$('sbExternalCancel').onclick=()=>sbExternalDialog.close();
+$('sbExternalApply').onclick=async()=>{
+ const button=$('sbExternalApply');button.disabled=true;
+ try{const ok=await sbImportExternalValue($('sbExternalInput').value);if(ok)sbExternalDialog.close();}
+ catch(e){$('sbExternalStatus').textContent='Import unsuccessful: '+e.message;}
+ finally{button.disabled=false;}
+};
+
 $('shipBuilderTab').onclick=showShipBuilderPage;
 $('sbBuildSelect').onchange=e=>sbSetBuild(e.target.value);
 $('sbNew').onclick=sbNew;$('sbDuplicate').onclick=sbDuplicate;$('sbDelete').onclick=sbDelete;$('sbSaveBuild').onclick=sbSave;
