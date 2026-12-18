@@ -4170,6 +4170,243 @@ function renderCatalog(){let k=$('catalogKpis');k.replaceChildren();for(let [val
 
 function defaultSeasonRules(name){return /^CB\s*36(?:\s+import\s+\d+)?$/i.test(name)?{size:7,tier:10,maxBB:1,classes:['DD','CA','BB'],banned:['Louisiana','Amiral Lartigue','Hildebrand','Komissar','Aki','Aki G','C. Colombo'],limits:[{max:2,ships:['Napoli','Napoli B','Petropavlovsk','PTRPVLSK','Hawaii','Hawaii G','Moskva']},{max:1,ships:['Hawaii','Hawaii G','Napoli','Napoli B']},{max:1,ships:['Kléber','Kléber CLR','Libertad','Sibir','Marceau']}]}:null;}
 function validRules(r){const num=(x,min,max)=>x===null||Number.isInteger(x)&&x>=min&&x<=max, names=a=>Array.isArray(a)&&a.length<=150&&a.every(n=>typeof n==='string'&&n.trim()&&n.length<=100);return r===null||!!r&&num(r.size,1,12)&&num(r.tier,1,11)&&num(r.maxBB,0,12)&&(r.maxCA===undefined||num(r.maxCA,0,12))&&(r.maxDD===undefined||num(r.maxDD,0,12))&&Array.isArray(r.classes)&&r.classes.length>0&&r.classes.every(c=>['DD','CA','BB'].includes(c))&&names(r.banned)&&Array.isArray(r.limits)&&r.limits.length<=50&&r.limits.every(g=>g&&Number.isInteger(g.max)&&g.max>=0&&g.max<=12&&names(g.ships)&&g.ships.length>0);}
+
+/* v1.12.0 — Multi-build Ship Builder. No automatic numerical effects are claimed for
+   user-entered upgrades or captain skills. Saved data stays inside the private project. */
+const SB_MODULE_NAMES=['Hull','Main battery','Torpedo armament','Fire-control system','Propulsion'];
+const SB_STAT_NAMES=[['hp','Hull HP','HP'],['he','HE DPM','damage/min'],['ap','AP DPM','damage/min'],['conceal','Surface concealment','km'],['speed','Top speed','knots'],['radar','Radar range','km'],['hydro','Hydro range','km'],['smoke','Smoke lifetime','seconds']];
+const SB_FLAGS={'France':'🇫🇷','U.S.A.':'🇺🇸','U.S.S.R.':'🇷🇺','Japan':'🇯🇵','U.K.':'🇬🇧','Germany':'🇩🇪','Italy':'🇮🇹','Europe':'🇪🇺','Netherlands':'🇳🇱','Spain':'🇪🇸','Pan Asia':'🌏','Pan America':'🌎','Commonwealth':'🌐'};
+const SB_CATALOGUE=Array.from(new Map(shipCatalogue.filter(s=>s&&s.name&&Number.isInteger(s.tier)&&['BB','CA','DD'].includes(s.cls)).map(s=>[String(s.tier)+':'+ruleKey(s.name),s])).values()).sort((a,b)=>a.name.localeCompare(b.name)||b.tier-a.tier);
+function sbKey(ship){return String(ship.tier)+':'+ruleKey(ship.name);}
+function sbText(v,max=120){return typeof v==='string'?v.trim().slice(0,max):'';}
+function sbStringSlots(raw,count){return Array.from({length:count},(_,i)=>sbText(Array.isArray(raw)?raw[i]:null,140));}
+function sbCleanBuild(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const stats={};
+ for(const [field,,min,max] of FLEET_SPEC_FIELDS){const v=raw.stats?.[field];if(v!==''&&v!==null&&v!==undefined&&Number.isFinite(+v)&& +v>=min&& +v<=max)stats[field]=+v;}
+ const skills=Array.isArray(raw.skills)?raw.skills.slice(0,21).map(s=>({name:sbText(s?.name,90),points:Number.isInteger(+s?.points)&& +s.points>=1&& +s.points<=4?+s.points:1})).filter(s=>s.name):[];
+ return {id:sbText(raw.id,70),name:sbText(raw.name,80)||'Untitled build',commander:sbText(raw.commander,80),modules:sbStringSlots(raw.modules,5),upgrades:sbStringSlots(raw.upgrades,6),consumables:sbStringSlots(raw.consumables,5),skills,signals:sbStringSlots(raw.signals,8),stats,notes:sbText(raw.notes,6000),createdAt:sbText(raw.createdAt,40),updatedAt:sbText(raw.updatedAt,40)};
+}
+function cleanShipBuilds(input){
+ const out=Object.create(null);
+ if(!input||typeof input!=='object'||Array.isArray(input))return out;
+ for(const [key,bucket] of Object.entries(input).slice(0,600)){
+  if(!/^(?:[1-9]|10|11):[a-z0-9]{2,80}$/.test(key)||!bucket||typeof bucket!=='object'||Array.isArray(bucket))continue;
+  const meta=bucket.ship;
+  if(!meta||typeof meta!=='object'||typeof meta.name!=='string'||!Number.isInteger(meta.tier)||!['BB','CA','DD'].includes(meta.cls))continue;
+  const ship={name:sbText(meta.name,100),tier:meta.tier,cls:meta.cls,nation:sbText(meta.nation,60)};
+  if(sbKey(ship)!==key)continue;
+  const builds=[],ids=new Set();
+  for(const x of (Array.isArray(bucket.builds)?bucket.builds:[]).slice(0,30)){
+   const b=sbCleanBuild(x);if(!b||!b.id||!/^[a-zA-Z0-9_-]{3,70}$/.test(b.id)||ids.has(b.id))continue;ids.add(b.id);builds.push(b);
+  }
+  out[key]={ship,builds,activeId:ids.has(bucket.activeId)?bucket.activeId:null};
+ }
+ return out;
+}
+function sbBlankBuild(){return {id:'',name:'Clan Battles',commander:'',modules:Array(5).fill(''),upgrades:Array(6).fill(''),consumables:Array(5).fill(''),skills:[],signals:Array(8).fill(''),stats:{},notes:'',createdAt:'',updatedAt:''};}
+let sbSelectedShip=null,sbSelectedBuildId=null,sbDraft=null,sbDirty=false,sbActivePane='loadout',sbFiltersReady=false;
+function sbBucket(){return sbSelectedShip?shipBuilds[sbKey(sbSelectedShip)]:null;}
+function sbStatus(message,warning=false){const el=$('sbSaveStatus');el.textContent=message;el.style.color=warning?'#ffcc99':'#aee7cc';}
+function sbDirtyMark(){sbDirty=true;sbStatus('● Unsaved build changes',true);}
+function sbConfirmDiscard(){return !sbDirty||confirm('Discard unsaved Ship Builder changes?');}
+function sbSelectShip(ship){
+ if(!ship||!sbConfirmDiscard())return;
+ sbSelectedShip=ship;sbDirty=false;
+ const first=sbBucket()?.builds?.[0];
+ sbSelectedBuildId=first?.id||null;
+ sbDraft=first?clone(first):sbBlankBuild();
+ sbRenderShipList();sbRenderEditor();sbStatus(first?'Loaded '+first.name+'.':'New unsaved build. Select options and Save build.');
+}
+function sbSetBuild(id){
+ if(!sbSelectedShip||!sbConfirmDiscard()){sbRefreshBuildSelect();return;}
+ const saved=sbBucket()?.builds?.find(b=>b.id===id);
+ sbSelectedBuildId=saved?.id||null;sbDraft=saved?clone(saved):sbBlankBuild();sbDirty=false;
+ sbRenderEditor();sbStatus(saved?'Loaded '+saved.name+'.':'New unsaved build.');
+}
+function sbPrepareFilters(){
+ if(sbFiltersReady)return;sbFiltersReady=true;
+ const tiers=[...new Set(SB_CATALOGUE.map(s=>s.tier))].sort((a,b)=>b-a);
+ for(const t of tiers)$('sbTier').add(new Option('Tier '+t,String(t)));
+ const nations=[...new Set(SB_CATALOGUE.map(s=>s.nation).filter(Boolean))].sort();
+ for(const n of nations)$('sbNation').add(new Option(n,n));
+ for(const id of ['sbTier','sbClass','sbNation','sbSearch'])$(id).addEventListener(id==='sbSearch'?'input':'change',sbRenderShipList);
+}
+function sbRenderShipList(){
+ const root=$('sbShipList');root.replaceChildren();
+ const q=$('sbSearch').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const filtered=SB_CATALOGUE.filter(ship=>
+  (!$('sbTier').value||+($('sbTier').value)===ship.tier)&&(!$('sbClass').value||$('sbClass').value===ship.cls)&&(!$('sbNation').value||$('sbNation').value===ship.nation)&&ship.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
+ $('sbShipCount').textContent=filtered.length+' ship'+(filtered.length===1?'':'s')+' found'+(filtered.length>150?' · showing first 150':'');
+ for(const ship of filtered.slice(0,150)){
+  const btn=document.createElement('button');btn.type='button';btn.className='sb-ship-item'+(sbSelectedShip&&sbKey(sbSelectedShip)===sbKey(ship)?' active':'');
+  btn.setAttribute('role','option');btn.setAttribute('aria-selected',String(!!sbSelectedShip&&sbKey(sbSelectedShip)===sbKey(ship)));
+  const flag=dbEl('span','',SB_FLAGS[ship.nation]||'⚓'),names=dbEl('span','sb-ship-names');
+  names.append(document.createTextNode(ship.name),dbEl('small','',ship.nation+' · T'+ship.tier+' · '+ship.cls));
+  const count=shipBuilds[sbKey(ship)]?.builds.length||0;
+  btn.append(flag,names);if(count)btn.append(dbEl('span','sb-count-pill',String(count)));
+  btn.onclick=()=>sbSelectShip(ship);root.append(btn);
+ }
+ if(!filtered.length)root.append(dbEl('p','muted','No matching ships. Try clearing filters.'));
+}
+function sbRefreshBuildSelect(){
+ const sel=$('sbBuildSelect');sel.replaceChildren();
+ const bucket=sbBucket();sel.add(new Option('＋ New unsaved build',''));
+ for(const b of bucket?.builds||[])sel.add(new Option(b.name+(bucket.activeId===b.id?' · Fleet Power':''),b.id));
+ sel.value=sbSelectedBuildId||'';
+ $('sbDuplicate').disabled=!sbDraft;$('sbDelete').disabled=!sbSelectedBuildId;
+}
+function sbLabelInput(parent,label,value,placeholder='',opts={}){
+ const wrap=document.createElement('label');wrap.textContent=label;
+ const input=document.createElement('input');input.type=opts.type||'text';input.value=value??'';
+ input.placeholder=placeholder;if(opts.maxLength)input.maxLength=opts.maxLength;
+ if(opts.type==='number'){input.step='any';input.min=opts.min??0;if(opts.max!=null)input.max=opts.max;}
+ input.addEventListener('input',sbDirtyMark);
+ wrap.append(input);parent.append(wrap);return input;
+}
+function sbRenderSkillRows(){
+ const root=$('sbSkills');root.replaceChildren();
+ sbDraft.skills.forEach((skill,i)=>{
+  const row=dbEl('div','sb-skill-row'),name=sbLabelInput(row,'Skill '+(i+1),skill.name,'Commander skill name',{maxLength:90});
+  name.oninput=()=>{sbDraft.skills[i].name=name.value.slice(0,90);sbDirtyMark();};
+  const label=document.createElement('label');label.textContent='Points';
+  const cost=document.createElement('select');
+  for(let n=1;n<=4;n++)cost.add(new Option(n+' pt'+(n===1?'':'s'),String(n)));
+  cost.value=String(skill.points);cost.onchange=()=>{sbDraft.skills[i].points=+cost.value;sbDirtyMark();sbUpdatePoints();};
+  label.append(cost);
+  const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Remove skill';del.setAttribute('aria-label','Remove '+(skill.name||'skill'));
+  del.onclick=()=>{sbDraft.skills.splice(i,1);sbRenderSkillRows();sbDirtyMark();};
+  row.append(label,del);root.append(row);
+ });
+ if(!sbDraft.skills.length)root.append(dbEl('p','muted','No commander skills selected.'));
+ sbUpdatePoints();
+}
+function sbUpdatePoints(){
+ const total=sbDraft?.skills.reduce((n,s)=>n+(Number(s.points)||0),0)||0,el=$('sbPointsUsed');
+ el.textContent=total+' / 21 points';el.classList.toggle('over',total>21);
+}
+function sbRenderBaseStats(){
+ const root=$('sbBaseStats');root.replaceChildren();
+ const base=FLEET_BASELINE_SPECS[ruleKey(sbSelectedShip.name)]||{};
+ for(const [field,label,unit] of SB_STAT_NAMES){
+  const row=dbEl('div','sb-stat-ref'),value=Number.isFinite(base[field])?Number(base[field]).toLocaleString('en-AU')+' '+unit:'Not yet recorded';
+  row.append(dbEl('span','',label),dbEl('strong','',value));root.append(row);
+ }
+}
+function sbShowPane(next){
+ sbActivePane=['loadout','commander','statistics'].includes(next)?next:'loadout';
+ for(const [key,id] of [['loadout','sbPaneLoadout'],['commander','sbPaneCommander'],['statistics','sbPaneStatistics']])$(id).hidden=key!==sbActivePane;
+ for(const button of document.querySelectorAll('#shipBuilderPage [data-sb-pane]')){
+  const on=button.dataset.sbPane===sbActivePane;button.classList.toggle('active',on);button.setAttribute('aria-selected',String(on));
+ }
+}
+function sbRenderEditor(){
+ $('sbEmpty').hidden=true;$('sbEditor').hidden=false;
+ $('sbShipTitle').textContent=(SB_FLAGS[sbSelectedShip.nation]||'⚓')+' '+sbSelectedShip.name;
+ $('sbShipInfo').textContent='Tier '+sbSelectedShip.tier+' · '+sbSelectedShip.nation+' · '+({BB:'Battleship',CA:'Cruiser',DD:'Destroyer'}[sbSelectedShip.cls]||sbSelectedShip.cls);
+ sbRefreshBuildSelect();
+ $('sbBuildName').value=sbDraft.name;$('sbCommanderName').value=sbDraft.commander;$('sbNotes').value=sbDraft.notes;
+ $('sbActivePower').checked=!!sbSelectedBuildId&&sbBucket()?.activeId===sbSelectedBuildId;
+ for(const [id,labels,values,prefix] of [
+  ['sbModules',SB_MODULE_NAMES,sbDraft.modules,'Module'],
+  ['sbUpgrades',Array.from({length:6},(_,i)=>'Upgrade slot '+(i+1)),sbDraft.upgrades,'Upgrade'],
+  ['sbConsumables',Array.from({length:5},(_,i)=>'Consumable '+(i+1)),sbDraft.consumables,'Consumable'],
+  ['sbSignals',Array.from({length:8},(_,i)=>'Signal '+(i+1)),sbDraft.signals,'Signal']
+ ]){
+  const root=$(id);root.replaceChildren();
+  labels.forEach((label,i)=>sbLabelInput(root,label,values[i]||'',prefix+' name',{maxLength:140}));
+ }
+ sbRenderSkillRows();sbRenderBaseStats();
+ const root=$('sbStatsFields');root.replaceChildren();
+ const base=FLEET_BASELINE_SPECS[ruleKey(sbSelectedShip.name)]||{};
+ for(const [field,label,unit] of SB_STAT_NAMES){
+  const spec=FLEET_SPEC_FIELDS.find(x=>x[0]===field);
+  const input=sbLabelInput(root,label+' ('+unit+')',sbDraft.stats[field]??'',Number.isFinite(base[field])?'Base: '+base[field]:'Unverified',{type:'number',min:spec?.[2]??0,max:spec?.[3]??1000000});
+  input.dataset.sbStat=field;
+ }
+ sbShowPane(sbActivePane);
+}
+function sbCollect(){
+ const read=id=>Array.from($(id).querySelectorAll('input')).map(x=>sbText(x.value,140));
+ const next=sbCleanBuild({...sbDraft,name:$('sbBuildName').value,commander:$('sbCommanderName').value,notes:$('sbNotes').value,
+  modules:read('sbModules'),upgrades:read('sbUpgrades'),consumables:read('sbConsumables'),signals:read('sbSignals'),
+  stats:Object.fromEntries(Array.from($('sbStatsFields').querySelectorAll('[data-sb-stat]')).filter(x=>x.value.trim()!=='').map(x=>[x.dataset.sbStat,+x.value]))});
+ return next;
+}
+function sbSave(){
+ if(!sbSelectedShip)return;
+ const draft=sbCollect();if(!draft.name){sbStatus('Build name required.',true);return;}
+ const pts=draft.skills.reduce((n,s)=>n+s.points,0);
+ if(pts>21){sbStatus('Commander skills use '+pts+' points. Maximum is 21.',true);sbShowPane('commander');return;}
+ const key=sbKey(sbSelectedShip);
+ if(!shipBuilds[key])shipBuilds[key]={ship:{name:sbSelectedShip.name,tier:sbSelectedShip.tier,cls:sbSelectedShip.cls,nation:sbSelectedShip.nation},builds:[],activeId:null};
+ const bucket=shipBuilds[key],at=bucket.builds.findIndex(x=>x.id===sbSelectedBuildId);
+ if(at<0&&bucket.builds.length>=30){sbStatus('Maximum 30 builds per ship.',true);return;}
+ const now=new Date().toISOString();
+ draft.id=at>=0?bucket.builds[at].id:'sb_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
+ draft.createdAt=at>=0?bucket.builds[at].createdAt:now;draft.updatedAt=now;
+ if(at>=0)bucket.builds[at]=draft;else bucket.builds.push(draft);
+ if($('sbActivePower').checked)bucket.activeId=draft.id;
+ else if(bucket.activeId===draft.id)bucket.activeId=null;
+ sbSelectedBuildId=draft.id;sbDraft=clone(draft);sbDirty=false;
+ const persisted=autosave();
+ sbRefreshBuildSelect();sbRenderShipList();
+ sbStatus(persisted?'Saved '+draft.name+' for '+sbSelectedShip.name+'.':'Build stored in this session but local save is blocked. Export project JSON to preserve it.',!persisted);
+}
+function sbNew(){
+ if(!sbSelectedShip||!sbConfirmDiscard())return;
+ sbSelectedBuildId=null;sbDraft=sbBlankBuild();sbDirty=false;sbRenderEditor();sbStatus('New unsaved build.');$('sbBuildName').focus();
+}
+function sbDuplicate(){
+ if(!sbDraft)return;
+ const draft=sbCollect();sbSelectedBuildId=null;sbDraft=sbCleanBuild({...draft,id:'',name:sbText(draft.name+' copy',80),createdAt:'',updatedAt:''});
+ sbDirty=true;sbRenderEditor();sbStatus('Duplicate ready. Click Save build to keep it.',true);
+}
+function sbDelete(){
+ const bucket=sbBucket();if(!bucket||!sbSelectedBuildId)return;
+ const build=bucket.builds.find(x=>x.id===sbSelectedBuildId);if(!build||!confirm('Delete saved build "'+build.name+'" for '+sbSelectedShip.name+'?'))return;
+ bucket.builds=bucket.builds.filter(x=>x.id!==sbSelectedBuildId);if(bucket.activeId===sbSelectedBuildId)bucket.activeId=null;
+ const first=bucket.builds[0];sbSelectedBuildId=first?.id||null;sbDraft=first?clone(first):sbBlankBuild();sbDirty=false;
+ const persisted=autosave();sbRenderEditor();sbRenderShipList();
+ sbStatus(persisted?'Build deleted.':'Deleted in working session, but local save is blocked. Export project JSON.',!persisted);
+}
+function sbDownload(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function sbExportCurrent(){
+ if(!sbSelectedShip)return;
+ const build=sbCollect();
+ sbDownload(new Blob([JSON.stringify({format:'VKNGS_SHIP_BUILD',version:1,ship:{name:sbSelectedShip.name,tier:sbSelectedShip.tier,cls:sbSelectedShip.cls,nation:sbSelectedShip.nation},build},null,2)],{type:'application/json'}),
+ 'VKNGS_'+sbSelectedShip.name.replace(/[^a-z0-9]+/gi,'_')+'_'+(build.name||'build').replace(/[^a-z0-9]+/gi,'_')+'.json');
+}
+async function sbImportCurrent(file){
+ if(!file||file.size>1024*1024){sbStatus('Select a build JSON smaller than 1 MB.',true);return;}
+ try{
+  const obj=JSON.parse(await file.text());
+  if(obj?.format!=='VKNGS_SHIP_BUILD'||obj.version!==1||!obj.ship||!obj.build)throw Error('Not a VKNGS Ship Builder export');
+  const ship=SB_CATALOGUE.find(s=>sbKey(s)===sbKey(obj.ship)&&s.cls===obj.ship.cls);
+  if(!ship)throw Error('Ship not found in catalogue');
+  if(!sbConfirmDiscard())return;
+  sbSelectedShip=ship;sbSelectedBuildId=null;sbDraft=sbCleanBuild({...obj.build,id:'',createdAt:'',updatedAt:''});if(!sbDraft)throw Error('Invalid build');
+  sbDirty=true;sbRenderShipList();sbRenderEditor();sbStatus('Imported build is ready. Click Save build to store it.',true);
+ }catch(e){sbStatus('Import failed: '+e.message,true);}
+}
+function showShipBuilderPage(){
+ hidePlayers();hideLibrary();setTool('ships');syncTacticalTabs('builder');
+ for(const id of ['mapPage','seasonPage','pairPage','playerPage','libraryPage'])$(id).hidden=true;
+ for(const id of ['mapTab','seasonTab','playersTab'])$(id).classList.remove('active');
+ $('shipBuilderPage').hidden=false;sbPrepareFilters();sbRenderShipList();
+}
+$('shipBuilderTab').onclick=showShipBuilderPage;
+$('sbBuildSelect').onchange=e=>sbSetBuild(e.target.value);
+$('sbNew').onclick=sbNew;$('sbDuplicate').onclick=sbDuplicate;$('sbDelete').onclick=sbDelete;$('sbSaveBuild').onclick=sbSave;
+$('sbExportBuild').onclick=sbExportCurrent;
+$('sbImport').onclick=()=>$('sbImportFile').click();
+$('sbImportFile').onchange=async e=>{await sbImportCurrent(e.target.files?.[0]);e.target.value='';};
+$('sbAddSkill').onclick=()=>{if(!sbDraft||sbDraft.skills.length>=21)return;sbDraft.skills.push({name:'',points:1});sbRenderSkillRows();sbDirtyMark();};
+for(const id of ['sbBuildName','sbCommanderName','sbNotes','sbActivePower'])$(id).addEventListener(id==='sbActivePower'?'change':'input',sbDirtyMark);
+for(const b of document.querySelectorAll('#shipBuilderPage [data-sb-pane]'))b.onclick=()=>sbShowPane(b.dataset.sbPane);
+
 function ruleKey(n){let k=normShip(n.trim().replace(/^(?:tier\s*)?(?:VIII|IX|XI|X)\s+/i,''));return ({ccolombo:'cristoforocolombo',colombo:'cristoforocolombo',colomboc:'cristoforocolombo',akig:'akigolden',hawaiig:'hawaiigolden',hawaiigold:'hawaiigolden',akigold:'akigolden',ptrplvsk:'ptrpvlsk',kommissar:'komissar',kleberclr:'kleberclr'})[k]||k;}
 function ruleCatalogue(k){let hits=shipCatalogue.filter(s=>ruleKey(s.name)===k);return hits.length?hits:null;}
 function checkFleet(rows,r=seasonRules){let errors=[],warnings=[],stats=[];if(!r)return {state:'warn',errors,warnings:['No fleet restrictions configured for this season.'],stats};
