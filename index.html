@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.1</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.2</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -1465,7 +1465,7 @@ html{scrollbar-gutter:stable}
 #analystPanel .cb-analyst-data-visuals .cb-outcome-content .cb-analysis-table :is(th,td){padding:3px 4px}
 #analystPanel .cb-h2h-stats .cb-h2h-wr{font-size:19px;font-weight:700;color:#e3f8ff;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* v1.12.1 — compact replay-reference legend + Map Library dropdown */
+/* v1.12.2 — compact replay-reference legend + Map Library dropdown */
 #replayPanel #replayMapLegend{margin:0 0 10px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;background:#111f2b;}
 #replayPanel #replayMapLegend summary{font-size:12px;line-height:1.3;cursor:pointer;}
 #replayPanel #replayMapLegend .help{font-size:11px;margin:5px 0;}
@@ -1475,7 +1475,7 @@ html{scrollbar-gutter:stable}
 #replayPanel #replayMapLegend .replay-map-legend-table th,#replayPanel #replayMapLegend .replay-map-legend-table td{padding:3px 7px;}
 #tacticalTabs #deploymentTab{display:inline-flex;}
 
-/* v1.12.1 — baseline gallery and enlarged map templates */
+/* v1.12.2 — baseline gallery and enlarged map templates */
 #basicGallery{margin:10px 0;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));max-height:65vh;overflow:auto;padding:2px}
 #basicGallery .library-card img{cursor:zoom-in}
 #basicGallery .library-card-copy{padding:8px}
@@ -1484,7 +1484,7 @@ html{scrollbar-gutter:stable}
 #basicExpanded canvas{border:1px solid #36495a;border-radius:6px}
 #libraryGrid .library-card img{cursor:zoom-in}
 
-/* v1.12.1 — persistent Basic Strategy workspace and overlay menu */
+/* v1.12.2 — persistent Basic Strategy workspace and overlay menu */
 #basicLibraryNav{position:relative;display:flex;align-items:stretch;flex:0 0 auto;min-width:0}
 #basicLibraryNav>#basicLibraryMenu{position:absolute;top:100%;left:0;min-width:210px;width:max-content;max-width:calc(100vw - 24px);z-index:1200;padding:6px;background:#172733;border:1px solid #435e72;border-radius:0 0 9px 9px;box-shadow:0 10px 24px #0007}
 #basicLibraryMenu[hidden]{display:none!important}
@@ -1498,7 +1498,7 @@ html{scrollbar-gutter:stable}
 #basicPage #basicBoard{width:min(100%,950px)!important;max-width:100%;}
 #basicPage .bar{align-items:center;flex-wrap:wrap}
 
-/* v1.12.1 — compact Map Library card actions */
+/* v1.12.2 — compact Map Library card actions */
 #libraryGrid .library-card-copy{gap:4px;padding:8px}
 #libraryGrid .library-card-copy .library-compact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:auto}
 #libraryGrid .library-compact-actions button{margin:0!important;width:100%;min-width:0;padding:5px 3px;font-size:10px;line-height:1.2;min-height:27px;white-space:nowrap;border-radius:5px}
@@ -1506,12 +1506,12 @@ html{scrollbar-gutter:stable}
 #shipPanel .fleet-missing-breakdown summary{cursor:pointer;font-size:11px;font-weight:700;color:#f3d496}
 #shipPanel .fleet-missing-breakdown p{margin:4px 0;font-size:11px}
 
-/* v1.12.1 — Basic Strategy gallery previews display annotated ship placements */
+/* v1.12.2 — Basic Strategy gallery previews display annotated ship placements */
 #basicGallery .basic-annotated-preview{position:relative;width:100%;aspect-ratio:973/1043;overflow:hidden;background:#09131d;cursor:zoom-in}
 #basicGallery .basic-annotated-preview img{display:block;width:100%;height:100%;object-fit:contain}
 #basicGallery .basic-annotated-preview canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
-/* v1.12.1 — bars first, expanded Basic Strategy in a modal while gallery remains visible */
+/* v1.12.2 — bars first, expanded Basic Strategy in a modal while gallery remains visible */
 #basicExpandDialog{width:min(1120px,96vw);max-height:94vh;overflow:auto;padding:14px 18px;background:#101e2b;color:#f2f7fc;border:1px solid #536b7c;border-radius:12px;box-shadow:0 18px 80px #000b}
 #basicExpandDialog::backdrop{background:rgba(3,9,17,.78)}
 #basicExpandDialog #basicExpanded{display:block;padding:0}
@@ -1519,7 +1519,7 @@ html{scrollbar-gutter:stable}
 #basicExpandDialog .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #basicExpandDialog #basicBack{font-weight:700}
 
-/* v1.12.1 — Ship Builder workspace */
+/* v1.12.2 — Ship Builder workspace */
 #shipBuilderPage[hidden],#shipBuilderPage [hidden]{display:none!important}
 #shipBuilderPage{max-width:1500px;width:calc(100% - 24px);margin:14px auto 30px;padding:16px;min-width:0}
 #shipBuilderPage .sb-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
@@ -1579,7 +1579,7 @@ html{scrollbar-gutter:stable}
 @media(max-width:720px){#shipBuilderPage .sb-layout{grid-template-columns:1fr}#shipBuilderPage .sb-ship-list{height:220px}#shipBuilderPage .sb-panel-grid{grid-template-columns:1fr}#shipBuilderPage .sb-full{grid-column:auto}#shipBuilderPage .sb-build-identity{grid-template-columns:1fr}#shipBuilderPage .sb-checkbox-label{grid-column:auto}}
 @media(max-width:440px){#shipBuilderPage .sb-slot-grid{grid-template-columns:1fr}#shipBuilderPage .sb-ship-tools label{width:100%}}
 
-/* v1.12.1 — sourced ship database and Tier X/XI Ship Builder selector */
+/* v1.12.2 — sourced ship database and Tier X/XI Ship Builder selector */
 #shipBuilderPage .sb-source-panel{padding:10px 12px;border:1px solid #39586b;border-radius:8px;background:#102333;margin-bottom:12px}
 #shipBuilderPage .sb-source-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #shipBuilderPage #sbSourceSummary{font-size:11px;color:#9bcbe3}
@@ -1599,12 +1599,56 @@ html{scrollbar-gutter:stable}
 #shipBuilderPage .sb-db-block{margin:8px 0;border:1px solid #345365;border-radius:7px;padding:7px 9px}
 #shipBuilderPage .sb-db-block summary{font-size:12px;color:#b6e3f6;cursor:pointer;font-weight:650}
 #shipBuilderPage .sb-db-note{font-size:11px;color:#aac9d9}
+
+/* v1.12.2 — compact fitting workbench inspired by ShipBuilder UI layout; original styling/assets */
+#shipBuilderPage .sb-header{margin-bottom:9px}
+#shipBuilderPage .sb-header h2{font-size:21px}
+#shipBuilderPage .sb-header-actions button{font-size:11px;padding:7px 9px}
+#shipBuilderPage .sb-external-launch{border-color:#6983b4;background:#1b344d;color:#d5e7ff}
+#shipBuilderPage .sb-layout{grid-template-columns:minmax(215px,245px) minmax(0,1fr);gap:10px}
+#shipBuilderPage .sb-selector{padding:10px}
+#shipBuilderPage .sb-filters{gap:5px}
+#shipBuilderPage .sb-ship-item{padding:6px 8px;min-height:40px}
+#shipBuilderPage .sb-ship-list{max-height:calc(100vh - 320px)}
+#shipBuilderPage .sb-current-ship{align-items:center;padding:3px 0 10px}
+#shipBuilderPage .sb-current-ship h3{font-size:18px}
+#shipBuilderPage .sb-current-ship .sb-ship-tools button{font-size:11px;padding:6px 8px}
+#shipBuilderPage .sb-build-identity{padding:8px 0;gap:7px}
+#shipBuilderPage .sb-build-identity input{padding:6px}
+#shipBuilderPage .sb-build-quicktabs{display:flex;gap:4px;overflow-x:auto;padding:8px 0 3px;margin:4px 0 0;border-bottom:1px solid #365164;scrollbar-width:thin}
+#shipBuilderPage .sb-build-quicktabs button{font-size:11px;flex:0 0 auto;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 10px;border-radius:6px 6px 0 0;background:#172a39;border-color:#344f63}
+#shipBuilderPage .sb-build-quicktabs button.active{background:#355f88;color:#edf6ff;border-color:#83aee4}
+#shipBuilderPage .sb-build-quicktabs .sb-build-add{font-weight:700;color:#a6ddec}
+#shipBuilderPage .sb-external-meta{padding:7px 10px;margin:5px 0 8px;border-left:3px solid #86a6e3;border-radius:4px;background:#182e45;color:#c0d7f1;font-size:11px;line-height:1.5}
+#shipBuilderPage .sb-compact-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+#shipBuilderPage .sb-stat-category{min-width:0;border:1px solid #345062;border-radius:7px;background:#0e1d29;overflow:hidden}
+#shipBuilderPage .sb-stat-category>summary{padding:7px 9px;background:#182c3b;font-size:11px;cursor:pointer;color:#c9e7f5;font-weight:700;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#shipBuilderPage .sb-stat-category>summary::after{content:'▾';color:#8aacc1}
+#shipBuilderPage .sb-stat-category:not([open])>summary::after{content:'▸'}
+#shipBuilderPage .sb-stat-category .sb-db-row{font-size:10px;padding:4px 8px;grid-template-columns:1fr auto;gap:6px}
+#shipBuilderPage .sb-stat-category .sb-db-row span{color:#a2bccc}
+#shipBuilderPage .sb-stat-category .sb-db-row strong{font-size:11px}
+#shipBuilderPage .sb-stat-category .sb-stat-missing{font-size:10px;color:#95abb8;padding:7px 9px}
+#shipBuilderPage .sb-panel-grid{gap:7px}
+#shipBuilderPage .sb-subcard{padding:10px}
+#shipBuilderPage .sb-field-stack{gap:5px}
+#shipBuilderPage .sb-slot-grid{gap:7px}
+#shipBuilderPage .sb-source-panel{margin-bottom:7px}
+#sbExternalDialog{background:#111f2c;color:#edf7ff;border:1px solid #47677d;border-radius:10px;width:min(680px,95vw);max-height:92vh;padding:18px;box-shadow:0 20px 80px #000b}
+#sbExternalDialog::backdrop{background:#04111bc9}
+#sbExternalDialog h3{margin:0 0 7px}
+#sbExternalDialog textarea{width:100%;min-height:120px;resize:vertical;display:block;margin:9px 0;padding:10px;border:1px solid #405a71;border-radius:6px;color:#e3f2fb;background:#0a1722;font:12px ui-monospace,Consolas,monospace}
+#sbExternalDialog .sb-external-actions{display:flex;justify-content:flex-end;gap:8px}
+#sbExternalDialog .sb-external-status{font-size:12px;line-height:1.5;color:#b3d0e0;min-height:20px;margin:8px 0}
+#sbExternalDialog p{font-size:12px;line-height:1.5;color:#b4c9d9}
+@media(max-width:1050px){#shipBuilderPage .sb-compact-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){#shipBuilderPage .sb-layout{grid-template-columns:1fr}#shipBuilderPage .sb-compact-stats{grid-template-columns:1fr}#shipBuilderPage .sb-ship-list{max-height:210px}}
 </style></head><body class="privacy-locked"><section id="privacyGate" aria-labelledby="privacyTitle"><div class="privacy-card"><div class="db-eyebrow" id="privacyBuildVersion">VIKINGS CLAN BATTLE TOOL</div><h1 id="privacyTitle">Open your private workspace</h1><p>The public application starts without clan data. Import your private project JSON, or explicitly open a project saved by this public edition on this browser.</p><div class="privacy-actions"><button id="gateImport" class="primary">Import private JSON</button><button id="gateResume">Open local project</button><button id="gateBlank">Start blank workspace</button></div><p id="gateStatus" role="status" aria-live="polite"></p><p class="help">Older editor saves are never loaded automatically. Export them from the previous editor, then import here. Never commit private JSON to a public repository.</p></div></section><div id="assetNotice" style="background:#453620;color:#ffedc4;padding:9px 18px;font-size:13px">Map artwork not loaded. Import a full private JSON. Blank grids are placeholders, not usable tactical maps.</div><header id="appHeader"><div class="app-brand"><img class="app-brand-icon" src="data:image/webp;base64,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" alt="" width="40" height="40"><div class="app-brand-copy"><h1 title="Vikings Clan Battle Tool">VIKINGS CLAN BATTLE TOOL</h1><small id="appBuildVersion" aria-label="Running app version"></small></div></div><nav id="tacticalTabs" class="tactical-tabs" aria-label="Map editor workspace"><button id="deploymentTab" class="active" aria-current="page" aria-controls="mapPage">🗺️ Map Editor</button><div id="clanNav" class="clan-nav"><button id="lineupMode" type="button" aria-controls="clanNavMenu" aria-expanded="false">⚓ Clan Manager <span aria-hidden="true">▾</span></button><div id="clanNavMenu" class="clan-nav-menu" hidden><button type="button" data-clan-page="lineup">🚢 Lineup Builder</button><button type="button" data-clan-page="matrix">👥 Player Manager</button><button type="button" data-clan-page="analyst">📈 CB Analyst</button></div></div><button id="replayNavTab" type="button" aria-controls="replayPanel">🎥 Replay Renderer</button><button id="shipBuilderTab" type="button" aria-controls="shipBuilderPage">🛠️ Ship Builder</button><button id="libraryTab" aria-controls="libraryPage">🗂️ Map Library</button></nav><div class="tabs"><button id="seasonBack" type="button" hidden>← Return to map editor</button><button id="seasonTab">Seasons</button><select id="seasonSelect" aria-label="Active season"></select><button id="mapTab" class="active" hidden>🗺️ Map editor</button><button id="refreshApp" type="button" title="Save locally and reload the application using a fresh URL">↻ Refresh app</button><button id="headerExport" type="button" title="Download the entire private project as JSON, including all saved ship positions and loaded artwork">↓ Export JSON</button><button id="headerImport" type="button" title="Open a private project JSON from your device; no data is uploaded to a server">↑ Import JSON</button><button id="versionManagerOpen" type="button" aria-haspopup="dialog" aria-controls="saveDialog" title="Manage private data, backups and versions">Data Manager</button><span id="saveManager" title="Checking local save" data-state="saving"><span class="save-status-symbol" aria-hidden="true"></span><span id="saved" role="status" aria-live="polite">Checking local save…</span></span></div></header><div id="jsonFeedback" class="json-feedback" role="status" aria-live="polite" hidden></div><div id="upgradeNotice" class="upgrade-notice" hidden><span>Clean workspace. Import a private project JSON to restore your clan records and map artwork. Nothing in this build uploads your data.</span><button id="upgradeImport">Import existing project</button><button id="upgradeDismiss">Dismiss</button></div><section id="libraryPage" class="pairpage map-library" hidden><div class="library-heading"><div><div class="db-eyebrow">TACTICAL MAPS / LIBRARY</div><h3>Map library</h3><p class="muted">Browse all map backgrounds or filter by a season’s rotation. Open a map to edit its saved deployment.</p></div><button id="libraryManage">Manage rotations</button></div><div class="library-tools"><label for="librarySeason">Season rotation <select id="librarySeason" aria-label="Filter maps by season"></select></label><label for="librarySearch">Find a map <input id="librarySearch" class="groupname" placeholder="Search map names…"></label><span id="libraryCount" role="status"></span></div><div id="libraryGrid" class="library-grid"></div><p class="help">Previews show map backgrounds, not the current ship positions. New maps start with placeholder fleet positions; adjust them before use. Adding a map to a rotation is optional and preserves any previous deployment.</p></section><section id="shipBuilderPage" class="pairpage ship-builder-page" hidden aria-labelledby="sbTitle">
  <div class="sb-header">
    <div><div class="db-eyebrow">VIKINGS / EQUIPMENT & COMMANDER LOADOUTS</div><h2 id="sbTitle">🛠️ Ship Builder</h2>
-     <p class="muted">Create, compare and save multiple builds for any ship in the catalogue. Builds are independent of seasons and included in your private project JSON.</p>
+     <p class="muted">Tier X / supership fitting workbench · equipment, commander skills, consumables and sourced statistics. Multiple builds per ship are stored in your private project.</p>
    </div>
-   <div class="sb-header-actions"><span class="sb-privacy"><span aria-hidden="true">🔒</span> Private workspace</span><button id="sbImport" type="button">↧ Import build JSON</button><input id="sbImportFile" type="file" hidden accept="application/json,.json"></div>
+   <div class="sb-header-actions"><span class="sb-privacy"><span aria-hidden="true">🔒</span> Private workspace</span><button id="sbImportExternal" type="button" class="sb-external-launch">↧ WoWs ShipBuilder</button><button id="sbImport" type="button">↧ VKNGS JSON</button><input id="sbImportFile" type="file" hidden accept="application/json,.json"></div>
  </div>
  <div class="sb-layout">
   <aside class="sb-selector panel" aria-label="Ship catalogue selector">
@@ -1621,7 +1665,7 @@ html{scrollbar-gutter:stable}
   <div class="sb-workspace panel">
     <section class="sb-source-panel" aria-label="Ship public-data sources">
       <div class="sb-source-top"><strong>📚 Public ship database</strong><span id="sbSourceSummary" role="status">Loading sourced ship details…</span></div>
-      <p class="muted">Base ship data is read-only. Saved builds and player-entered statistical overrides remain separate.</p>
+      <p class="muted">Base ship data is read-only. Saved builds and player-entered statistical overrides remain separate.</p><p id="sbPortableCount" class="muted">WoWs ShipBuilder equipment identifier index loads alongside the database. No executable assets are copied.</p>
       <details id="sbSourceControls"><summary>Sources, public-data import and Wargaming API</summary>
         <div class="sb-source-controls">
           <p>Bundled public game-data snapshot covers ship identity, nationality, Tier X/XI and available consumable slots/ranges. Official WG API profiles can supply additional hull, guns, torpedoes and manoeuvrability information.</p>
@@ -1643,11 +1687,14 @@ html{scrollbar-gutter:stable}
         <button id="sbDelete" type="button" class="danger">Delete</button>
       </div>
      </div>
+     <div id="sbBuildQuickTabs" class="sb-build-quicktabs" aria-label="Saved builds for the selected ship"></div>
      <div class="sb-build-identity">
        <label>Build name <input id="sbBuildName" type="text" maxlength="80" placeholder="e.g. Clan Battles · Radar support"></label>
        <label>Commander <input id="sbCommanderName" type="text" maxlength="80" placeholder="Commander or special captain (optional)"></label>
        <label class="sb-checkbox-label"><input id="sbActivePower" type="checkbox"> Use custom stats in Fleet Power</label>
      </div>
+     <div id="sbExternalMeta" class="sb-external-meta" hidden></div>
+     <div id="sbCompactStats" class="sb-compact-stats" aria-label="Ship statistics overview"></div>
      <div class="sb-tabs" role="tablist" aria-label="Ship build editor sections">
       <button type="button" class="active" data-sb-pane="loadout">🔧 Equipment</button>
       <button type="button" data-sb-pane="commander">🎖️ Commander & signals</button>
@@ -4217,7 +4264,7 @@ function renderCatalog(){let k=$('catalogKpis');k.replaceChildren();for(let [val
 function defaultSeasonRules(name){return /^CB\s*36(?:\s+import\s+\d+)?$/i.test(name)?{size:7,tier:10,maxBB:1,classes:['DD','CA','BB'],banned:['Louisiana','Amiral Lartigue','Hildebrand','Komissar','Aki','Aki G','C. Colombo'],limits:[{max:2,ships:['Napoli','Napoli B','Petropavlovsk','PTRPVLSK','Hawaii','Hawaii G','Moskva']},{max:1,ships:['Hawaii','Hawaii G','Napoli','Napoli B']},{max:1,ships:['Kléber','Kléber CLR','Libertad','Sibir','Marceau']}]}:null;}
 function validRules(r){const num=(x,min,max)=>x===null||Number.isInteger(x)&&x>=min&&x<=max, names=a=>Array.isArray(a)&&a.length<=150&&a.every(n=>typeof n==='string'&&n.trim()&&n.length<=100);return r===null||!!r&&num(r.size,1,12)&&num(r.tier,1,11)&&num(r.maxBB,0,12)&&(r.maxCA===undefined||num(r.maxCA,0,12))&&(r.maxDD===undefined||num(r.maxDD,0,12))&&Array.isArray(r.classes)&&r.classes.length>0&&r.classes.every(c=>['DD','CA','BB'].includes(c))&&names(r.banned)&&Array.isArray(r.limits)&&r.limits.length<=50&&r.limits.every(g=>g&&Number.isInteger(g.max)&&g.max>=0&&g.max<=12&&names(g.ships)&&g.ships.length>0);}
 
-/* v1.12.1 — Multi-build Ship Builder. No automatic numerical effects are claimed for
+/* v1.12.2 — Multi-build Ship Builder. No automatic numerical effects are claimed for
    user-entered upgrades or captain skills. Saved data stays inside the private project. */
 const SB_MODULE_NAMES=['Hull','Main battery','Torpedo armament','Fire-control system','Propulsion'];
 const SB_UPGRADE_NAMES=['Main Armaments Modification 1','Auxiliary Armaments Modification 1','Damage Control System Modification 1','Engine Room Protection','Hydroacoustic Search Modification 1','Surveillance Radar Modification 1','Aiming Systems Modification 1','Main Battery Modification 2','Main Battery Modification 3','Torpedo Tubes Modification 1','Torpedo Tubes Modification 2','Propulsion Modification 1','Propulsion Modification 2','Steering Gears Modification 1','Steering Gears Modification 2','Concealment System Modification 1','Ship Consumables Modification 1','Auxiliary Armaments Modification 2'];
@@ -4364,7 +4411,14 @@ function sbCleanBuild(raw){
  const stats={};
  for(const [field,,min,max] of FLEET_SPEC_FIELDS){const v=raw.stats?.[field];if(v!==''&&v!==null&&v!==undefined&&Number.isFinite(+v)&& +v>=min&& +v<=max)stats[field]=+v;}
  const skills=Array.isArray(raw.skills)?raw.skills.slice(0,21).map(s=>({name:sbText(s?.name,90),points:Number.isInteger(+s?.points)&& +s.points>=1&& +s.points<=4?+s.points:1})).filter(s=>s.name):[];
- return {id:sbText(raw.id,70),name:sbText(raw.name,80)||'Untitled build',commander:sbText(raw.commander,80),modules:sbStringSlots(raw.modules,5),upgrades:sbStringSlots(raw.upgrades,6),consumables:sbStringSlots(raw.consumables,5),skills,signals:sbStringSlots(raw.signals,8),stats,notes:sbText(raw.notes,6000),createdAt:sbText(raw.createdAt,40),updatedAt:sbText(raw.updatedAt,40)};
+ const imported=raw.external&&raw.external.format==='WoWsShipBuilder'&&typeof raw.external.shipIndex==='string'?{
+  format:'WoWsShipBuilder',buildVersion:Number(raw.external.buildVersion)||4,shipIndex:sbText(raw.external.shipIndex,40),
+  captain:sbText(raw.external.captain,120),
+  modules:sbStringSlots(raw.external.modules,15),upgrades:sbStringSlots(raw.external.upgrades,15),
+  consumables:sbStringSlots(raw.external.consumables,15),signals:sbStringSlots(raw.external.signals,15),
+  skills:Array.isArray(raw.external.skills)?raw.external.skills.slice(0,35).filter(v=>Number.isInteger(+v)&& +v>=0&& +v<=9999).map(Number):[]
+ }:null;
+ return {id:sbText(raw.id,70),name:sbText(raw.name,80)||'Untitled build',commander:sbText(raw.commander,80),modules:sbStringSlots(raw.modules,5),upgrades:sbStringSlots(raw.upgrades,6),consumables:sbStringSlots(raw.consumables,5),skills,signals:sbStringSlots(raw.signals,8),stats,notes:sbText(raw.notes,6000),external:imported,createdAt:sbText(raw.createdAt,40),updatedAt:sbText(raw.updatedAt,40)};
 }
 function cleanShipBuilds(input){
  const out=Object.create(null);
@@ -4385,6 +4439,18 @@ function cleanShipBuilds(input){
 }
 function sbBlankBuild(){return {id:'',name:'Clan Battles',commander:'',modules:Array(5).fill(''),upgrades:Array(6).fill(''),consumables:Array(5).fill(''),skills:[],signals:Array(8).fill(''),stats:{},notes:'',createdAt:'',updatedAt:''};}
 let sbSelectedShip=null,sbSelectedBuildId=null,sbDraft=null,sbDirty=false,sbActivePane='loadout',sbFiltersReady=false;
+let SB_PORTABLE_IDENTIFIERS={upgrades:{},consumables:{},signals:{}},sbIdentifiersBusy=null;
+async function sbLoadPortableIdentifiers(){
+ if(sbIdentifiersBusy)return sbIdentifiersBusy;
+ sbIdentifiersBusy=(async()=>{
+  try{const response=await fetch('./shipbuilder-identifiers.json',{cache:'no-cache'});if(!response.ok)return;
+  const data=await response.json();if(data.schema!==1)return;
+  for(const key of ['upgrades','consumables','signals'])if(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]))SB_PORTABLE_IDENTIFIERS[key]=data[key];
+  const target=$('sbPortableCount');if(target)target.textContent='Portable v2026.5.0 ID catalogue: '+Object.keys(SB_PORTABLE_IDENTIFIERS.upgrades).length+' upgrades · '+Object.keys(SB_PORTABLE_IDENTIFIERS.consumables).length+' consumables · '+Object.keys(SB_PORTABLE_IDENTIFIERS.signals).length+' signals. Names come from asset identifiers, not verified game effects.';
+  }catch(e){/* Base catalogue remains functional without optional identifier labels. */}
+ })();
+ return sbIdentifiersBusy;
+}
 function sbBucket(){return sbSelectedShip?shipBuilds[sbKey(sbSelectedShip)]:null;}
 function sbStatus(message,warning=false){const el=$('sbSaveStatus');el.textContent=message;el.style.color=warning?'#ffcc99':'#aee7cc';}
 function sbDirtyMark(){sbDirty=true;sbStatus('● Unsaved build changes',true);}
@@ -4426,6 +4492,47 @@ function sbRenderShipList(){
  }
  if(!filtered.length)root.append(dbEl('p','muted','No matching ships. Try clearing filters.'));
 }
+
+/* ShipBuilder-inspired fitting summary: compact grouped, independently collapsible
+   readouts. Data comes from VKNGS public source records or explicitly entered fields. */
+function sbRenderQuickTabs(){
+ const root=$('sbBuildQuickTabs');if(!root)return;root.replaceChildren();
+ for(const build of sbBucket()?.builds||[]){
+  const b=document.createElement('button');b.type='button';
+  b.className=build.id===sbSelectedBuildId?'active':'';
+  b.textContent=(sbBucket()?.activeId===build.id?'⚡ ':'')+build.name;
+  b.title=(sbBucket()?.activeId===build.id?'Active Fleet Power reference · ':'')+'Load saved build '+build.name;
+  b.onclick=()=>sbSetBuild(build.id);root.append(b);
+ }
+ const add=document.createElement('button');add.type='button';add.className='sb-build-add'+(sbSelectedBuildId?'':' active');add.textContent='＋ New build';add.onclick=sbNew;root.append(add);
+}
+function sbRenderExternalMeta(){
+ const el=$('sbExternalMeta'),e=sbDraft?.external;
+ el.hidden=!e;
+ if(!e){el.textContent='';return;}
+ el.textContent='↧ Imported from WoWs ShipBuilder '+(e.buildVersion?'(format v'+e.buildVersion+') ':'')+'· '+e.skills.length+' captain skill identifiers preserved · equipment IDs retained. This portable release is from October 2026; unknown skill points and effects are NOT calculated. Review before using in Fleet Power.';
+}
+function sbRenderCompactStats(){
+ const target=$('sbCompactStats');if(!target||!sbSelectedShip)return;
+ target.replaceChildren();
+ const base=sbReferenceStats(sbSelectedShip),custom=sbDraft?.stats||{},wg=sbOfficialFor(sbSelectedShip)?.profile||{};
+ const stats={...base,...custom};
+ const groups=[
+  ['Main battery',[['HE DPM','he','/min'],['AP DPM','ap','/min'],['Reload',null,'s',wg.artillery?.reload_s??wg.main_battery?.reload_s],['Firing range',null,'km',wg.artillery?.distance??wg.main_battery?.range_km]]],
+  ['Survivability',[['Hull HP','hp','HP'],['Heal proxy','heal','%'],['Armour proxy','armor','/5']]],
+  ['Concealment & utility',[['Concealment','conceal','km'],['Max speed','speed','kn'],['Radar range','radar','km'],['Hydro range','hydro','km']]]
+ ];
+ for(const [heading,fields] of groups){
+  const card=document.createElement('details');card.className='sb-stat-category';card.open=true;
+  const summary=document.createElement('summary');summary.textContent=heading;card.append(summary);
+  for(const [label,key,unit,extra] of fields){
+   const val=key?stats[key]:extra;
+   sbDbRow(card,label,Number.isFinite(val)?Number(val).toLocaleString('en-AU',{maximumFractionDigits:2})+' '+unit:'—');
+  }
+  target.append(card);
+ }
+}
+
 function sbRefreshBuildSelect(){
  const sel=$('sbBuildSelect');sel.replaceChildren();
  const bucket=sbBucket();sel.add(new Option('＋ New unsaved build',''));
@@ -4543,7 +4650,7 @@ function sbRenderEditor(){
  $('sbEmpty').hidden=true;$('sbEditor').hidden=false;
  $('sbShipTitle').textContent=(SB_FLAGS[sbSelectedShip.nation]||'⚓')+' '+sbSelectedShip.name;
  $('sbShipInfo').textContent='Tier '+sbSelectedShip.tier+' · '+sbSelectedShip.nation+' · '+({BB:'Battleship',CA:'Cruiser',DD:'Destroyer'}[sbSelectedShip.cls]||sbSelectedShip.cls);
- sbRefreshBuildSelect();
+ sbRefreshBuildSelect();sbRenderQuickTabs();sbRenderCompactStats();sbRenderExternalMeta();
  $('sbBuildName').value=sbDraft.name;$('sbCommanderName').value=sbDraft.commander;$('sbNotes').value=sbDraft.notes;
  $('sbActivePower').checked=!!sbSelectedBuildId&&sbBucket()?.activeId===sbSelectedBuildId;
  for(const [id,labels,values,prefix] of [
@@ -4553,7 +4660,12 @@ function sbRenderEditor(){
   ['sbSignals',Array.from({length:8},(_,i)=>'Signal '+(i+1)),sbDraft.signals,'Signal']
  ]){
   const root=$(id);root.replaceChildren();
-  labels.forEach((label,i)=>sbLabelInput(root,label,values[i]||'',prefix+' name',{maxLength:140,suggestions:id==='sbUpgrades'?SB_UPGRADE_NAMES:id==='sbConsumables'?SB_CONSUMABLE_NAMES:id==='sbSignals'?SB_SIGNAL_NAMES:[]}));
+  labels.forEach((label,i)=>{
+    const ext=id==='sbUpgrades'?'upgrades':id==='sbConsumables'?'consumables':id==='sbSignals'?'signals':null;
+    const ids=ext?Object.entries(SB_PORTABLE_IDENTIFIERS[ext]||{}).map(([key,value])=>value+' ['+key+']'):[];
+    const common=id==='sbUpgrades'?SB_UPGRADE_NAMES:id==='sbConsumables'?SB_CONSUMABLE_NAMES:id==='sbSignals'?SB_SIGNAL_NAMES:[];
+    sbLabelInput(root,label,values[i]||'',prefix+' name',{maxLength:140,suggestions:[...new Set([...common,...ids])].slice(0,180)});
+   });
  }
  sbRenderSkillRows();sbRenderBaseStats();sbRenderPublicDatabase();
  const root=$('sbStatsFields');root.replaceChildren();
@@ -4590,7 +4702,7 @@ function sbSave(){
  else if(bucket.activeId===draft.id)bucket.activeId=null;
  sbSelectedBuildId=draft.id;sbDraft=clone(draft);sbDirty=false;
  const persisted=autosave();
- sbRefreshBuildSelect();sbRenderShipList();
+ sbRefreshBuildSelect();sbRenderQuickTabs();sbRenderShipList();
  sbStatus(persisted?'Saved '+draft.name+' for '+sbSelectedShip.name+'.':'Build stored in this session but local save is blocked. Export project JSON to preserve it.',!persisted);
 }
 function sbNew(){
@@ -4635,7 +4747,7 @@ function showShipBuilderPage(){
  hidePlayers();hideLibrary();setTool('ships');syncTacticalTabs('builder');
  for(const id of ['mapPage','seasonPage','pairPage','playerPage','libraryPage'])$(id).hidden=true;
  for(const id of ['mapTab','seasonTab','playersTab'])$(id).classList.remove('active');
- $('shipBuilderPage').hidden=false;sbPrepareFilters();sbRenderShipList();void sbLoadPublicReference();
+ $('shipBuilderPage').hidden=false;sbPrepareFilters();sbRenderShipList();void sbLoadPublicReference();void sbLoadPortableIdentifiers();
 }
 
 function sbSetSyncStatus(text,warning=false){
@@ -4694,6 +4806,109 @@ async function sbSyncWG(){
 $('sbSyncWG').onclick=()=>void sbSyncWG();
 $('sbImportWG').onclick=()=>$('sbImportWGFile').click();
 $('sbImportWGFile').onchange=async event=>{await sbImportWGFile(event.target.files?.[0]);event.target.value='';};
+
+
+/* MIT-compatible WoWs ShipBuilder build input format (Build.cs):
+   ShipIndex;Modules;Upgrades;Captain;SkillIDs;Consumables;Signals;Version;Name.
+   Preserve unresolved numeric skill IDs and equipment identifiers; never invent effects. */
+const sbExternalDialog=document.createElement('dialog');
+sbExternalDialog.id='sbExternalDialog';
+sbExternalDialog.setAttribute('aria-label','Import WoWs ShipBuilder build');
+sbExternalDialog.innerHTML='<h3>↧ Import from WoWs ShipBuilder</h3><p>Paste a native short build string, full build JSON or compressed Base64 build string. The short format is supported directly; compressed builds require a browser with deflate-raw decoding.</p><textarea id="sbExternalInput" maxlength="30000" spellcheck="false" placeholder="PASC210;modules;upgrades;captain;skills;consumables;signals;4;Build name"></textarea><p id="sbExternalStatus" class="sb-external-status" role="status">ShipBuilder IDs are preserved. Captain-skill names, point costs and numerical effects are not inferred from unknown identifiers.</p><div class="sb-external-actions"><button type="button" id="sbExternalCancel">Cancel</button><button type="button" class="primary" id="sbExternalApply">↧ Import into VKNGS</button></div><p>Format reference: <a href="https://github.com/WoWs-Builder-Team/WoWs-ShipBuilder" target="_blank" rel="noopener noreferrer">WoWs ShipBuilder (MIT source)</a>. Ship statistics and artwork are not copied from the Windows executable.</p>';
+document.body.append(sbExternalDialog);
+function sbExternalList(v){
+ return (Array.isArray(v)?v:typeof v==='string'?v.split(','):[]).map(x=>String(x).trim()).filter(Boolean).slice(0,35);
+}
+function sbExternalProp(raw,key){
+ return raw?.[key]??raw?.[key[0].toUpperCase()+key.slice(1)]??raw?.[key.toLowerCase()];
+}
+async function sbDecodeCompressedBuild(source){
+ if(!/^[a-zA-Z0-9+/=\s]+$/.test(source)||source.length>30000)throw Error('Not a valid short string, JSON build, or Base64 build.');
+ if(typeof DecompressionStream==='undefined')throw Error('This browser cannot decode compressed strings. Use a short build string or export JSON instead.');
+ const bytes=Uint8Array.from(atob(source.replace(/\s+/g,'')),c=>c.charCodeAt(0));
+ if(bytes.length>24000)throw Error('Compressed build is too large.');
+ let text='';
+ try{
+  const decoded=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  text=await new Response(decoded).text();
+ }catch(err){throw Error('Cannot decompress native build. Paste the short build string instead.');}
+ if(text.length>60000)throw Error('Expanded build exceeds safe import limit.');
+ return JSON.parse(text);
+}
+async function sbParseShipBuilderBuild(source){
+ const raw=String(source||'').trim();
+ if(!raw||raw.length>30000)throw Error('Enter a valid build string (maximum 30,000 characters).');
+ if(/^https?:\/\//i.test(raw)){
+  const match=raw.match(/[?#&](?:build|data)=([^&#]+)/i);
+  if(!match)throw Error('Shortened share links cannot be resolved offline. Copy the full build string from WoWs ShipBuilder.');
+  return sbParseShipBuilderBuild(decodeURIComponent(match[1]));
+ }
+ let obj;
+ if(raw[0]==='{')obj=JSON.parse(raw);
+ else if(raw.split(';').length===8||raw.split(';').length===9){
+  const p=raw.split(';');
+  obj={ShipIndex:p[0],Modules:p[1],Upgrades:p[2],Captain:p[3],Skills:p[4],Consumables:p[5],Signals:p[6],BuildVersion:Number(p[7]),BuildName:p[8]||'Imported ShipBuilder'};
+ }else obj=await sbDecodeCompressedBuild(raw);
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Build must decode to an object.');
+ const shipIndex=String(sbExternalProp(obj,'shipIndex')||'').trim();
+ const version=Number(sbExternalProp(obj,'buildVersion')??4);
+ if(!/^[a-zA-Z0-9_]{4,40}$/.test(shipIndex)||!Number.isInteger(version)||version<1||version>10)throw Error('Invalid ShipBuilder ship index or build version.');
+ const skillCodes=sbExternalList(sbExternalProp(obj,'skills')).map(Number);
+ if(skillCodes.some(x=>!Number.isInteger(x)||x<0||x>9999))throw Error('Invalid numeric captain skill identifier.');
+ return {
+  name:String(sbExternalProp(obj,'buildName')||'Imported ShipBuilder').slice(0,80),
+  shipIndex,version,
+  captain:String(sbExternalProp(obj,'captain')||'').slice(0,100),
+  modules:sbExternalList(sbExternalProp(obj,'modules')),
+  upgrades:sbExternalList(sbExternalProp(obj,'upgrades')),
+  consumables:sbExternalList(sbExternalProp(obj,'consumables')),
+  signals:sbExternalList(sbExternalProp(obj,'signals')),
+  skills:skillCodes
+ };
+}
+function sbPortableLabel(kind,code){
+ const id=String(code||'').split('_')[0],hint=SB_PORTABLE_IDENTIFIERS?.[kind]?.[id];
+ return hint?hint+' ['+code+']':'ID: '+code;
+}
+function sbFindShipByIndex(index){
+ const name=SB_PUBLIC_SNAPSHOT?.ships?.find(s=>s.index?.toUpperCase()===index.toUpperCase());
+ if(name)return SB_CATALOGUE.find(x=>sbKey(x)===sbPublicKey(name.name,name.tier))||null;
+ return SB_CATALOGUE.find(s=>String(s.index||'').toUpperCase()===index.toUpperCase())||null;
+}
+async function sbImportExternalValue(value){
+ await Promise.all([sbLoadPublicReference(),sbLoadPortableIdentifiers()]);
+ const parsed=await sbParseShipBuilderBuild(value);
+ const ship=sbFindShipByIndex(parsed.shipIndex);
+ if(!ship)throw Error('Ship '+parsed.shipIndex+' not found in Tier X/XI catalogue. Lower tiers are excluded.');
+ if(!sbConfirmDiscard())return false;
+ const external={
+  format:'WoWsShipBuilder',shipIndex:parsed.shipIndex,buildVersion:parsed.version,
+  modules:parsed.modules,upgrades:parsed.upgrades,consumables:parsed.consumables,
+  captain:parsed.captain,skills:parsed.skills,signals:parsed.signals
+ };
+ const draft=sbBlankBuild();
+ draft.name=parsed.name||'Imported ShipBuilder';draft.commander=parsed.captain;
+ draft.modules=sbStringSlots(parsed.modules.map(x=>'ID: '+x),5);
+ draft.upgrades=sbStringSlots(parsed.upgrades.map(x=>sbPortableLabel('upgrades',x)),6);
+ draft.consumables=sbStringSlots(parsed.consumables.map(x=>sbPortableLabel('consumables',x)),5);
+ draft.signals=sbStringSlots(parsed.signals.map(x=>sbPortableLabel('signals',x)),8);
+ draft.external=external;draft.notes='Imported from WoWs ShipBuilder. External ID references are preserved; verify names, upgrade legality and captain skill costs before applying. The supplied portable app was v2026.5.0 (October 2026); in-game values may have changed.';
+ sbSelectedShip=ship;sbSelectedBuildId=null;sbDraft=sbCleanBuild(draft);sbDirty=true;
+ sbRenderShipList();sbRenderEditor();
+ sbStatus('Imported '+parsed.name+' for '+ship.name+'. Review identifiers and click Save build.',true);
+ return true;
+}
+$('sbImportExternal').onclick=()=>{
+ $('sbExternalStatus').textContent='Paste a native build string or JSON build. Compressed strings are supported on compatible browsers.';
+ sbExternalDialog.showModal();$('sbExternalInput').focus();
+};
+$('sbExternalCancel').onclick=()=>sbExternalDialog.close();
+$('sbExternalApply').onclick=async()=>{
+ const button=$('sbExternalApply');button.disabled=true;
+ try{const ok=await sbImportExternalValue($('sbExternalInput').value);if(ok)sbExternalDialog.close();}
+ catch(e){$('sbExternalStatus').textContent='Import unsuccessful: '+e.message;}
+ finally{button.disabled=false;}
+};
 
 $('shipBuilderTab').onclick=showShipBuilderPage;
 $('sbBuildSelect').onchange=e=>sbSetBuild(e.target.value);
