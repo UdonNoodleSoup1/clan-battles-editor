@@ -4372,7 +4372,7 @@ function cleanShipBuilds(input){
  for(const [key,bucket] of Object.entries(input).slice(0,600)){
   if(!/^(?:[1-9]|10|11):[a-z0-9]{2,80}$/.test(key)||!bucket||typeof bucket!=='object'||Array.isArray(bucket))continue;
   const meta=bucket.ship;
-  if(!meta||typeof meta!=='object'||typeof meta.name!=='string'||![10,11].includes(meta.tier)||!SB_ALL_CLASSES.includes(meta.cls))continue;
+  if(!meta||typeof meta!=='object'||typeof meta.name!=='string'||!Number.isInteger(meta.tier)||meta.tier<1||meta.tier>11||!SB_ALL_CLASSES.includes(meta.cls))continue;
   const ship={name:sbText(meta.name,100),tier:meta.tier,cls:meta.cls,nation:sbText(meta.nation,60)};
   if(sbKey(ship)!==key)continue;
   const builds=[],ids=new Set();
