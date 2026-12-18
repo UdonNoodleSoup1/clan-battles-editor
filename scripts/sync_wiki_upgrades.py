@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UPGRADES = ROOT / "ship-upgrade-compatibility.json"
@@ -37,7 +38,7 @@ WS = re.compile(r"\s+")
 
 
 def normal(value: str) -> str:
-    return "".join(c for c in value.casefold() if c.isalnum())
+    return "".join(c for c in unicodedata.normalize("NFD", value.casefold()) if c.isascii() and c.isalnum())
 
 
 def parse_slots(doc: str) -> list[list[str]] | None:
