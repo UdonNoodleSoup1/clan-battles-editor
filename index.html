@@ -3705,7 +3705,7 @@ function fleetPowerShips(){
   const bucket=key?shipBuilds['10:'+key]:null,build=bucket?.builds.find(x=>x.id===bucket.activeId);
   // Only an explicitly activated saved build may override fleet statistics.
   // Equipment strings alone never imply calculated game stat effects.
-  return {name,cls,key,buildName:build?.name||'',spec:key?{...(FLEET_BASELINE_SPECS[key]||{}),...(fleetSpecs[key]||{}),...(build?.stats||{})}:{}};
+  return {name,cls,key,buildName:build?.name||'',spec:key?{...sbReferenceStats({name,tier:10,cls}),...(fleetSpecs[key]||{}),...(build?.stats||{})}:{}};
  });
 }
 function fleetPowerMath(rows){
@@ -4311,7 +4311,7 @@ async function sbLoadPublicReference(){
     ships:json.ships.filter(s=>[10,11].includes(s.tier)&&SB_ALL_CLASSES.includes(s.cls)&&typeof s.name==='string')};
    sbMergePublicCatalogue();sbRebuildFilters();sbRenderShipList();
    if(sbSelectedShip)sbRenderPublicDatabase(),sbRenderBaseStats();
-   sbSourceSummary();
+   sbSourceSummary();if($('shipPowerPane')&&!$('shipPowerPane').hidden)renderMapFleetPower();
   }catch(err){
    $('sbSourceSummary').textContent='Bundled data unavailable · '+err.message;
   }finally{SB_PUBLIC_LOADING=null;}
@@ -4464,17 +4464,77 @@ function sbUpdatePoints(){
  const total=sbDraft?.skills.reduce((n,s)=>n+(Number(s.points)||0),0)||0,el=$('sbPointsUsed');
  el.textContent=total+' / 21 points';el.classList.toggle('over',total>21);
 }
+function sbDbRow(root,label,value){
+ const row=document.createElement('div');row.className='sb-db-row';
+ row.append(dbEl('span','',String(label)),dbEl('strong','',value==null||value===''?'Not recorded':String(value)));root.append(row);
+}
+function sbDbName(key){return String(key).replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/\b\w/g,m=>m.toUpperCase());}
+function sbDbValue(value){
+ if(value===null||value===undefined)return 'Not recorded';
+ if(typeof value==='number')return Number(value).toLocaleString('en-AU',{maximumFractionDigits:3});
+ if(typeof value==='boolean')return value?'Yes':'No';
+ if(Array.isArray(value))return value.map(sbDbValue).join(' · ').slice(0,500);
+ return String(value).slice(0,500);
+}
+function sbShowProfileTree(root,value,path='',depth=0,count={n:0}){
+ if(count.n>=250||depth>6)return;
+ if(!value||typeof value!=='object'){sbDbRow(root,sbDbName(path),sbDbValue(value));count.n++;return;}
+ for(const [k,v] of Object.entries(value)){
+  if(count.n>=250)break;
+  const key=path?path+' / '+k:k;
+  if(v&&typeof v==='object'&&depth<5)sbShowProfileTree(root,v,key,depth+1,count);
+  else{sbDbRow(root,sbDbName(key),sbDbValue(v));count.n++;}
+ }
+}
 function sbRenderBaseStats(){
  const root=$('sbBaseStats');root.replaceChildren();
- const base=FLEET_BASELINE_SPECS[ruleKey(sbSelectedShip.name)]||{};
+ const base=sbReferenceStats(sbSelectedShip),original=FLEET_BASELINE_SPECS[ruleKey(sbSelectedShip.name)]||{};
  for(const [field,label,unit] of SB_STAT_NAMES){
-  const row=dbEl('div','sb-stat-ref'),value=Number.isFinite(base[field])?Number(base[field]).toLocaleString('en-AU')+' '+unit:'Not yet recorded';
-  row.append(dbEl('span','',label),dbEl('strong','',value));root.append(row);
+  const row=dbEl('div','sb-stat-ref'),value=Number.isFinite(base[field])?Number(base[field]).toLocaleString('en-AU')+' '+unit:'Not yet verified';
+  row.append(dbEl('span','',label),dbEl('strong','',value));
+  row.title=Number.isFinite(original[field])?'Existing VKNGS reference':sbOfficialFor(sbSelectedShip)?'Official Wargaming profile / curated consumable snapshot':'Curated consumable snapshot or not yet verified';
+  root.append(row);
+ }
+}
+function sbRenderPublicDatabase(){
+ if(!sbSelectedShip)return;
+ const ship=sbSelectedShip,source=sbPublicFor(ship),wg=sbOfficialFor(ship);
+ const id=$('sbDbIdentity');id.replaceChildren();
+ for(const [k,v] of [['Ship',ship.name],['Tier',ship.tier===11?'XI · Supership':'X'],['Class',({BB:'Battleship',CA:'Cruiser',DD:'Destroyer',CV:'Aircraft carrier',SS:'Submarine'})[ship.cls]||ship.cls],['Nation',ship.nation],['Game identifier',wg?.shipId??source?.id??null],['Game index',source?.index||null],['Wargaming special',wg?(wg.special?'Yes':'No'):'Unverified'],['Premium status',wg?(wg.premium?'Yes':'No'):'Unverified'],['Community snapshot',source?'Included':'Not yet indexed'],['Official Wargaming profile',wg?'Imported':'Not imported']])sbDbRow(id,k,v);
+ const cons=$('sbDbConsumables');cons.replaceChildren();
+ if(source){
+  source.slots.forEach((choices,i)=>sbDbRow(cons,'Slot '+(i+1),choices.length?choices.map(sbDbName).join(' / '):'Undocumented / unknown'));
+  for(const [type,meters] of Object.entries(source.ranges||{}))sbDbRow(cons,'Range: '+sbDbName(type),typeof meters==='number'?(meters/1000).toFixed(2)+' km':'Unverified');
+  const disclosure=document.createElement('details');disclosure.className='sb-db-block';
+  const summary=document.createElement('summary');summary.textContent='Ability identifiers ('+(source.abilities||[]).length+')';
+  const body=dbEl('div','sb-db-note',(source.abilities||[]).join(' · ')||'None listed');disclosure.append(summary,body);cons.append(disclosure);
+  const fill=document.createElement('button');fill.type='button';fill.textContent='↓ Copy slot options into this build';
+  fill.title='Replaces the current unsaved consumable selections with the public slot options; save build afterwards.';
+  fill.onclick=()=>{
+    if(!sbDraft||!confirm('Replace this build’s consumable names with public slot options?'))return;
+    sbDraft.consumables=sbStringSlots(source.slots.map(s=>s.map(sbDbName).join(' / ')),5);
+    sbRenderEditor();sbDirtyMark();sbShowPane('loadout');
+  };
+  cons.append(fill);
+ }else cons.append(dbEl('p','muted','No community consumable record available for this ship.'));
+ const profile=$('sbDbProfile'),status=$('sbDbProfileStatus');profile.replaceChildren();
+ status.textContent=wg?'Wargaming encyclopedia snapshot imported '+(wg.retrieved||'(date unknown)')+'. Baseline values depend on the default hull and module configuration.':'No official API record imported. The bundled dataset covers ship metadata and consumable-slot options, but not complete HP, gun and torpedo profiles.';
+ if(!wg)return;
+ if(wg.description){const desc=document.createElement('p');desc.className='sb-db-note';desc.textContent=wg.description;profile.append(desc);}
+ for(const [category,values] of Object.entries(wg.profile||{})){
+  const details=document.createElement('details');details.className='sb-db-block';
+  const summary=document.createElement('summary');summary.textContent=sbDbName(category);details.append(summary);
+  sbShowProfileTree(details,values);profile.append(details);
+ }
+ if(wg.modules?.length){
+  const details=document.createElement('details');details.className='sb-db-block';
+  const sum=document.createElement('summary');sum.textContent='Available module identifiers';details.append(sum);
+  sbShowProfileTree(details,wg.modules);profile.append(details);
  }
 }
 function sbShowPane(next){
- sbActivePane=['loadout','commander','statistics'].includes(next)?next:'loadout';
- for(const [key,id] of [['loadout','sbPaneLoadout'],['commander','sbPaneCommander'],['statistics','sbPaneStatistics']])$(id).hidden=key!==sbActivePane;
+ sbActivePane=['loadout','commander','statistics','database'].includes(next)?next:'loadout';
+ for(const [key,id] of [['loadout','sbPaneLoadout'],['commander','sbPaneCommander'],['statistics','sbPaneStatistics'],['database','sbPaneDatabase']])$(id).hidden=key!==sbActivePane;
  for(const button of document.querySelectorAll('#shipBuilderPage [data-sb-pane]')){
   const on=button.dataset.sbPane===sbActivePane;button.classList.toggle('active',on);button.setAttribute('aria-selected',String(on));
  }
@@ -4495,9 +4555,9 @@ function sbRenderEditor(){
   const root=$(id);root.replaceChildren();
   labels.forEach((label,i)=>sbLabelInput(root,label,values[i]||'',prefix+' name',{maxLength:140,suggestions:id==='sbUpgrades'?SB_UPGRADE_NAMES:id==='sbConsumables'?SB_CONSUMABLE_NAMES:id==='sbSignals'?SB_SIGNAL_NAMES:[]}));
  }
- sbRenderSkillRows();sbRenderBaseStats();
+ sbRenderSkillRows();sbRenderBaseStats();sbRenderPublicDatabase();
  const root=$('sbStatsFields');root.replaceChildren();
- const base=FLEET_BASELINE_SPECS[ruleKey(sbSelectedShip.name)]||{};
+ const base=sbReferenceStats(sbSelectedShip);
  for(const [field,label,unit] of SB_STAT_NAMES){
   const spec=FLEET_SPEC_FIELDS.find(x=>x[0]===field);
   const input=sbLabelInput(root,label+' ('+unit+')',sbDraft.stats[field]??'',Number.isFinite(base[field])?'Base: '+base[field]:'Unverified',{type:'number',min:spec?.[2]??0,max:spec?.[3]??1000000});
