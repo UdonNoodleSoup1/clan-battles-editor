@@ -1,0 +1,33 @@
+name: Sync compatible ship upgrades from WoWS Wiki
+on:
+  push:
+    branches: [ship-wiki-compatible-upgrades-v1-12-4]
+    paths:
+      - "scripts/sync_wiki_upgrades.py"
+      - ".github/workflows/sync-wiki-upgrades.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "25 3 * * 1"
+permissions:
+  contents: write
+jobs:
+  sync-upgrades:
+    if: github.event_name != 'push' || github.ref_name == 'ship-wiki-compatible-upgrades-v1-12-4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Gather verified per-ship compatible upgrades
+        run: python scripts/sync_wiki_upgrades.py --delay 0.55
+      - name: Commit only verified data changes
+        run: |
+          if ! git diff --quiet -- ship-upgrade-compatibility.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ship-upgrade-compatibility.json
+            git commit -m "Refresh sourced per-ship compatible upgrade lists [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
