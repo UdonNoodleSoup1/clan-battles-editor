@@ -1922,7 +1922,7 @@ function validArrows(a,count){return Array.isArray(a)&&a.length<=count&&a.every(
  for(const [k,n] of Object.entries(p.accountNicknames||{}).slice(0,100))if(/^[a-z0-9_-]{2,40}$/i.test(k)&&typeof n==='string')playerWgNicknames[k]=n.slice(0,40);
  if(p.fleetSpecs!==undefined){fleetSpecs=fleetValidate(p.fleetSpecs);try{localStorage.setItem(FLEET_SPEC_KEY,JSON.stringify(fleetSpecs));}catch(e){}}
  if(p.shipBuilds!==undefined)shipBuilds=cleanShipBuilds(p.shipBuilds);
- if(p.shipPublicProfiles!==undefined)shipPublicProfiles=sbCleanWGDatabase(p.shipPublicProfiles);
+ shipPublicProfiles=sbCleanWGDatabase(p.shipPublicProfiles||{});
  cbImportPfrSnapshots(p.pfrSnapshots);loadSeason(p.activeSeason);}
 function importLegacy(p){if(!valid(p.maps))throw Error('Not a valid editor save.');if(p.groups!==undefined&&!validGroups(p.groups,initialRoster))throw Error('Invalid pairings in save.');let n='CB36';if(Object.hasOwn(seasons,n)){let k=2;while(Object.hasOwn(seasons,'CB36 import '+k))k++;n='CB36 import '+k;}let r=p.maps[0].slice(0,7).map(s=>[s.name,s.cls,s.role||'Unassigned role']);seasons[n]={roster:r,rotation:[0,1,2,3,4,5,6],maps:clone(p.maps),arrows:maps.map(()=>[]),index:Math.max(0,Math.min(6,p.index|0)),groups:p.groups?clone(p.groups):defaultGroups(),groupMove:p.groupMove!==false};loadSeason(n);}
 function record(seasonSlot=null){let snapshot={idx,ships:clone(ships()),arrows:clone(arrows[idx]||[])};if(seasonSlot!==null){syncStrategies();snapshot.strategySets=clone(strategySets);snapshot.slot=seasonSlot;snapshot.roster=clone(roster[seasonSlot]);snapshot.identities=state.map(f=>f.filter(t=>slotOf(t)===seasonSlot).map(t=>({id:t.id,name:t.name,cls:t.cls})));}undo.push(snapshot);if(undo.length>80)undo.shift();$('undo').disabled=false;}
@@ -4261,7 +4261,7 @@ function sbOfficialRecords(raw){
  if(!sbPlainObject(data))return [];
  return Object.values(data).filter(sbPlainObject);
 }
-function sbImportOfficialData(payload){
+function sbImportOfficialData(payload,silent=false){
  let count=0;
  for(const src of sbOfficialRecords(payload)){
   const tier=Number(src.tier??src.level),cls=SB_WG_TYPES[src.type]||src.cls;
@@ -4279,7 +4279,7 @@ function sbImportOfficialData(payload){
   if(!safe)continue;
   shipPublicProfiles[sbPublicKey(name,tier)]=safe;count++;
  }
- if(count){sbMergePublicCatalogue();sbRebuildFilters();sbRenderShipList();if(sbSelectedShip)sbRenderBaseStats(),sbRenderPublicDatabase();}
+ if(count&&!silent){sbMergePublicCatalogue();sbRebuildFilters();sbRenderShipList();sbSourceSummary();if(sbSelectedShip)sbRenderBaseStats(),sbRenderPublicDatabase();}
  return count;
 }
 function sbMergePublicCatalogue(){
@@ -4637,6 +4637,64 @@ function showShipBuilderPage(){
  for(const id of ['mapTab','seasonTab','playersTab'])$(id).classList.remove('active');
  $('shipBuilderPage').hidden=false;sbPrepareFilters();sbRenderShipList();void sbLoadPublicReference();
 }
+
+function sbSetSyncStatus(text,warning=false){
+ const el=$('sbSyncStatus');el.textContent=text;el.style.color=warning?'#f5c990':'#9dcfdd';
+}
+function sbAfterOfficialImport(n){
+ if(!n)return;
+ sbMergePublicCatalogue();sbRebuildFilters();sbRenderShipList();
+ if(sbSelectedShip){sbRenderBaseStats();sbRenderPublicDatabase();}
+ sbSourceSummary();
+ const ok=autosave();
+ sbSetSyncStatus('Imported '+n+' official ship profiles. '+(ok?'Included in your private workspace save and JSON backups.':'Local autosave is blocked; export your private project JSON to retain the imported data.'),!ok);
+}
+async function sbImportWGFile(file){
+ if(!file)return;
+ if(file.size>25*1024*1024){sbSetSyncStatus('Official API JSON must be 25 MB or smaller.',true);return;}
+ try{
+  const raw=JSON.parse(await file.text());
+  let count=0;
+  if(Array.isArray(raw))for(const batch of raw)count+=sbImportOfficialData(batch,true);
+  else count=sbImportOfficialData(raw,true);
+  if(!count)throw Error('No supported Tier X/XI ship profiles found in this file. Expected Wargaming encyclopedia ships data.');
+  sbAfterOfficialImport(count);
+ }catch(err){sbSetSyncStatus('JSON import failed: '+err.message,true);}
+}
+async function sbSyncWG(){
+ const appId=$('sbApiKey').value.trim(),button=$('sbSyncWG');
+ if(!/^[a-zA-Z0-9_-]{8,80}$/.test(appId)){
+  sbSetSyncStatus('Enter your public Wargaming application ID (obtained from developers.wargaming.net).',true);return;
+ }
+ button.disabled=true;let count=0,pages=1,page=0;
+ try{
+  for(page=1;page<=pages&&page<=30;page++){
+   sbSetSyncStatus('Fetching public Wargaming ship profiles: page '+page+'/'+pages+'…');
+   const uri=new URL('https://api.worldofwarships.asia/wows/encyclopedia/ships/');
+   uri.searchParams.set('application_id',appId);
+   uri.searchParams.set('language','en');
+   uri.searchParams.set('limit','100');
+   uri.searchParams.set('page_no',String(page));
+   const response=await fetch(uri.toString(),{mode:'cors',cache:'no-store'});
+   if(!response.ok)throw Error('Wargaming API HTTP '+response.status);
+   const payload=await response.json();
+   if(payload.status!=='ok')throw Error(payload.error?.message||'Wargaming API rejected the request');
+   if(page===1){
+    pages=Math.min(30,Math.max(1,Number(payload.meta?.page_total)||1));
+   }
+   count+=sbImportOfficialData(payload,true);
+  }
+  if(!count)throw Error('The API returned no supported Tier X/XI ship profiles.');
+  sbAfterOfficialImport(count);
+ }catch(err){
+  if(count)sbAfterOfficialImport(count);
+  sbSetSyncStatus('Official sync '+(count?'partially completed ('+count+' ships). ':'failed. ')+err.message+'. If your browser blocks API requests, use Import WG API JSON instead.',true);
+ }finally{button.disabled=false;}
+}
+$('sbSyncWG').onclick=()=>void sbSyncWG();
+$('sbImportWG').onclick=()=>$('sbImportWGFile').click();
+$('sbImportWGFile').onchange=async event=>{await sbImportWGFile(event.target.files?.[0]);event.target.value='';};
+
 $('shipBuilderTab').onclick=showShipBuilderPage;
 $('sbBuildSelect').onchange=e=>sbSetBuild(e.target.value);
 $('sbNew').onclick=sbNew;$('sbDuplicate').onclick=sbDuplicate;$('sbDelete').onclick=sbDelete;$('sbSaveBuild').onclick=sbSave;
