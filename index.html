@@ -4509,7 +4509,7 @@ function sbRenderExternalMeta(){
  const el=$('sbExternalMeta'),e=sbDraft?.external;
  el.hidden=!e;
  if(!e){el.textContent='';return;}
- el.textContent='↧ Imported from WoWs ShipBuilder '+(e.buildVersion?'(format v'+e.buildVersion+') ':'')+'· '+e.skills.length+' captain skill identifiers preserved · equipment IDs retained. Unknown skill points are not counted until you enter the skill names and costs. Manual review required before treating this as a game-validated build.';
+ el.textContent='↧ Imported from WoWs ShipBuilder '+(e.buildVersion?'(format v'+e.buildVersion+') ':'')+'· '+e.skills.length+' captain skill identifiers preserved · equipment IDs retained. This portable release is from October 2026; unknown skill points and effects are NOT calculated. Review before using in Fleet Power.';
 }
 function sbRenderCompactStats(){
  const target=$('sbCompactStats');if(!target||!sbSelectedShip)return;
@@ -4659,7 +4659,12 @@ function sbRenderEditor(){
   ['sbSignals',Array.from({length:8},(_,i)=>'Signal '+(i+1)),sbDraft.signals,'Signal']
  ]){
   const root=$(id);root.replaceChildren();
-  labels.forEach((label,i)=>sbLabelInput(root,label,values[i]||'',prefix+' name',{maxLength:140,suggestions:id==='sbUpgrades'?SB_UPGRADE_NAMES:id==='sbConsumables'?SB_CONSUMABLE_NAMES:id==='sbSignals'?SB_SIGNAL_NAMES:[]}));
+  labels.forEach((label,i)=>{
+    const ext=id==='sbUpgrades'?'upgrades':id==='sbConsumables'?'consumables':id==='sbSignals'?'signals':null;
+    const ids=ext?Object.entries(SB_PORTABLE_IDENTIFIERS[ext]||{}).map(([key,value])=>value+' ['+key+']'):[];
+    const common=id==='sbUpgrades'?SB_UPGRADE_NAMES:id==='sbConsumables'?SB_CONSUMABLE_NAMES:id==='sbSignals'?SB_SIGNAL_NAMES:[];
+    sbLabelInput(root,label,values[i]||'',prefix+' name',{maxLength:140,suggestions:[...new Set([...common,...ids])].slice(0,180)});
+   });
  }
  sbRenderSkillRows();sbRenderBaseStats();sbRenderPublicDatabase();
  const root=$('sbStatsFields');root.replaceChildren();
@@ -4833,10 +4838,9 @@ async function sbParseShipBuilderBuild(source){
  const raw=String(source||'').trim();
  if(!raw||raw.length>30000)throw Error('Enter a valid build string (maximum 30,000 characters).');
  if(/^https?:\/\//i.test(raw)){
-  const url=new URL(raw);
-  const build=url.searchParams.get('build')||url.searchParams.get('data')||url.hash.replace(/^#(?:build=)?/,'');
-  if(!build||build===raw)throw Error('Shortened share links cannot be resolved offline. Copy the full build string from WoWs ShipBuilder.');
-  return sbParseShipBuilderBuild(decodeURIComponent(build));
+  const match=raw.match(/[?#&](?:build|data)=([^&#]+)/i);
+  if(!match)throw Error('Shortened share links cannot be resolved offline. Copy the full build string from WoWs ShipBuilder.');
+  return sbParseShipBuilderBuild(decodeURIComponent(match[1]));
  }
  let obj;
  if(raw[0]==='{')obj=JSON.parse(raw);
@@ -4887,7 +4891,7 @@ async function sbImportExternalValue(value){
  draft.upgrades=sbStringSlots(parsed.upgrades.map(x=>sbPortableLabel('upgrades',x)),6);
  draft.consumables=sbStringSlots(parsed.consumables.map(x=>sbPortableLabel('consumables',x)),5);
  draft.signals=sbStringSlots(parsed.signals.map(x=>sbPortableLabel('signals',x)),8);
- draft.external=external;draft.notes='Imported from WoWs ShipBuilder. External ID references are preserved; verify names, upgrade legality and captain skill costs before applying.';
+ draft.external=external;draft.notes='Imported from WoWs ShipBuilder. External ID references are preserved; verify names, upgrade legality and captain skill costs before applying. The supplied portable app was v2026.5.0 (October 2026); in-game values may have changed.';
  sbSelectedShip=ship;sbSelectedBuildId=null;sbDraft=sbCleanBuild(draft);sbDirty=true;
  sbRenderShipList();sbRenderEditor();
  sbStatus('Imported '+parsed.name+' for '+ship.name+'. Review identifiers and click Save build.',true);
