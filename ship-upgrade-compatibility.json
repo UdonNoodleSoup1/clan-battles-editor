@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "scope": "Tier X and XI",
+  "notes": "Per-ship upgrade names are populated only when verified from an authoritative source. Missing records remain unknown, never treated as none. Compatibility may change with game updates. Saved builds are independent.",
+  "ships": {
+    "10:audacious": {
+      "source": "https://wiki.worldofwarships.com/Ship:Audacious",
+      "secondarySource": "https://wowsdb.com/en/database/ships/audacious-7906567fee",
+      "checked": "2026-12-19",
+      "method": "wiki icon matrix + ship upgrades reference, cross-checked against secondary source",
+      "slots": [
+        [
+          "Auxiliary Armaments Modification 1",
+          "Air Groups Modification 1",
+          "Damage Control Party Modification 1"
+        ],
+        [
+          "Aircraft Engines Modification 1",
+          "Damage Control System Modification 1"
+        ],
+        [
+          "Secondary Battery Modification 1",
+          "Torpedo Bombers Modification 1",
+          "Attack Aircraft Modification 1",
+          "Aerial Torpedoes Modification 1"
+        ],
+        [
+          "Damage Control System Modification 2",
+          "Attack Aircraft Modification 2",
+          "Torpedo Bombers Modification 2",
+          "Bombers Modification 1",
+          "Airstrike Modification 1"
+        ],
+        [
+          "Concealment System Modification 1",
+          "Flight Control Modification 1",
+          "Squadron Consumables Modification 1"
+        ],
+        [
+          "Air Groups Modification 2",
+          "Flight Control Modification 2",
+          "Auxiliary Armaments Modification 2",
+          "Forced Takeoff and Landing Equipment"
+        ]
+      ]
+    }
+  }
+}
