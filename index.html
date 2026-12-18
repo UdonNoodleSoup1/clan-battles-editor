@@ -3660,7 +3660,10 @@ function fleetPowerShips(){
  return lineupMapFleet().map(([name,cls])=>{
   const parts=String(name).split('/').map(x=>x.trim()).filter(Boolean);
   const key=parts.length===1&&ruleCatalogue(ruleKey(parts[0]))?.some(x=>x.tier===10&&x.cls===cls)?ruleKey(parts[0]):null;
-  return {name,cls,key,spec:key?{...(FLEET_BASELINE_SPECS[key]||{}),...(fleetSpecs[key]||{})}:{}};
+  const bucket=key?shipBuilds['10:'+key]:null,build=bucket?.builds.find(x=>x.id===bucket.activeId);
+  // Only an explicitly activated saved build may override fleet statistics.
+  // Equipment strings alone never imply calculated game stat effects.
+  return {name,cls,key,buildName:build?.name||'',spec:key?{...(FLEET_BASELINE_SPECS[key]||{}),...(fleetSpecs[key]||{}),...(build?.stats||{})}:{}};
  });
 }
 function fleetPowerMath(rows){
@@ -3854,6 +3857,7 @@ function renderMapFleetPower(){
  }
  metric('DD conceal',stats.dd.filter(x=>Number.isFinite(x.spec.conceal)).length+'/'+stats.dd.length,'Destroyer concealment values verified');
  body.append(statsList);
+ const activeBuilds=rows.filter(x=>x.buildName);if(activeBuilds.length)body.append(dbEl('p','help','🛠️ Active Ship Builder loadouts: '+activeBuilds.map(x=>x.name+' ('+x.buildName+')').join(' · ')+'. Only manually entered stat overrides affect Fleet Power.'));
  const missingRows=rows.map(x=>({name:x.name,fields:['hp','he','ap','speed','radar','hydro','smoke'].filter(f=>!Number.isFinite(x.spec[f]))})).filter(x=>x.fields.length);
  if(missingRows.length){const detail=document.createElement('details');detail.className='fleet-missing-breakdown';const sum=document.createElement('summary');sum.textContent='⚠ Missing ship base statistics ('+missingRows.length+')';detail.append(sum);for(const item of missingRows)detail.append(dbEl('p','help',item.name+': '+item.fields.join(', ')));body.append(detail);}
  else body.append(dbEl('p','help','✓ All seven core base-stat fields available for '+n+'/'+n+' ships. Advanced armour, heal, salvo penetration and torpedo modelling remain incomplete.'));
@@ -4335,6 +4339,7 @@ function sbCollect(){
 }
 function sbSave(){
  if(!sbSelectedShip)return;
+ if(Array.from($('sbStatsFields').querySelectorAll('input')).some(x=>!x.checkValidity())){sbStatus('Correct invalid statistic values before saving.',true);sbShowPane('statistics');return;}
  const draft=sbCollect();if(!draft.name){sbStatus('Build name required.',true);return;}
  const pts=draft.skills.reduce((n,s)=>n+s.points,0);
  if(pts>21){sbStatus('Commander skills use '+pts+' points. Maximum is 21.',true);sbShowPane('commander');return;}
