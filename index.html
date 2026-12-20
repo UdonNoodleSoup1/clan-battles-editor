@@ -2106,7 +2106,7 @@ function allSeasonsData(){
 /* v1.12.28 — Cross-Season Strategy Effectiveness.
    Historical screenshot season totals are contextual ONLY. No per-strategy WR
    is fabricated from archived aggregates or matching fleet compositions. */
-let asoStrategySeasonFilter='all',asoStrategyTagPage=0,asoStrategyTagOpen=false,asoStrategyShowTagged=false;
+let asoStrategySeasonFilter='all',asoStrategyTagPage=0,asoStrategyTagOpen=false,asoStrategyShowTagged=false,asoSelectedStrategyTrend='';
 function asoSafeMapKey(v){return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 function asoSafeShipKey(v){const match=catalogMatch(String(v||''));const name=match?.ships?.length===1?match.ships[0].name:String(v||'');return asoSafeMapKey(name);}
 function asoFleetSignature(names){return names.map(asoSafeShipKey).sort().join('|');}
@@ -2225,6 +2225,50 @@ function asoStrategyEffectiveness(parent,seasonRows){
  archivePanel.append(dbEl('p','aso-effect-mini','Screenshot-derived full-season outcomes. Not strategy-specific; do not add archived snapshots to saved battle rows.'));
  recordPanel.append(dbEl('p','aso-effect-mini','Only explicitly attributed decided battles. Sample sizes vary; the two panels are different evidence populations.'));
  comparison.append(archivePanel,recordPanel);section.append(comparison);
+
+ // Battle-by-battle trend: a chosen strategy’s cumulative verified W/R in played order.
+ const trendBox=dbEl('div','aso-effect-graph');
+ trendBox.append(dbEl('h4','','📉 Strategy win rate over time'));
+ const trendControl=dbEl('div','aso-effect-toolbar'),trendSelect=document.createElement('select');
+ trendSelect.setAttribute('aria-label','Select a strategy to track its win rate over time');
+ const withTags=filtered.filter(c=>c.wins+c.losses>0).sort((a,b)=>(b.wins+b.losses)-(a.wins+a.losses)||a.name.localeCompare(b.name));
+ if(withTags.length){
+  for(const row of withTags)trendSelect.add(new Option(row.season+' · '+row.name+' · '+(row.wins+row.losses)+' battles',row.key));
+  if(!withTags.some(c=>c.key===asoSelectedStrategyTrend))asoSelectedStrategyTrend=withTags[0].key;
+  trendSelect.value=asoSelectedStrategyTrend;
+  trendSelect.onchange=()=>{asoSelectedStrategyTrend=trendSelect.value;renderAllSeasonsOverview();};
+  trendControl.append(dbEl('label','','Strategy:'),trendSelect);trendBox.append(trendControl);
+  const selectedStrategy=withTags.find(c=>c.key===asoSelectedStrategyTrend)||withTags[0];
+  const timeline=scopeBattles.filter(b=>b.season===selectedStrategy.season&&asoSafeMapKey(b.strategyRef||'')===asoSafeMapKey(selectedStrategy.name))
+   .sort((a,b)=>a.date.localeCompare(b.date));
+  const ns='http://www.w3.org/2000/svg',width=720,height=200;
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  svg.style.width='100%';svg.style.height='auto';svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Cumulative recorded win rate of '+selectedStrategy.name+' over '+timeline.length+' decided tagged battles.');
+  const svgElem=(name,attrs={})=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;};
+  const left=38,right=width-15,top=15,bottom=height-34;
+  const x=n=>left+(right-left)*(timeline.length===1?0.5:(n/(timeline.length-1)));
+  const y=rate=>bottom-(bottom-top)*rate/100;
+  for(const lineValue of [0,25,50,75,100]){
+   const rule=svgElem('line',{x1:left,x2:right,y1:y(lineValue),y2:y(lineValue),stroke:lineValue===50?'#a5b4c2':'#38576a','stroke-dasharray':lineValue===50?'6 4':'2 4','stroke-width':lineValue===50?1.4:0.7});
+   svg.append(rule);const label=svgElem('text',{x:2,y:y(lineValue)+4,fill:'#aec4d1','font-size':11});
+   label.textContent=lineValue+'%';svg.append(label);
+  }
+  const series=[],rolling=[];let victories=0;
+  timeline.forEach((b,i)=>{if(b.result==='win')victories++;series.push({x:x(i),y:y(100*victories/(i+1)),wr:100*victories/(i+1),b});});
+  const polyline=svgElem('polyline',{points:series.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#67c6bc','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'});
+  svg.append(polyline);
+  for(const p of series){
+   const dot=svgElem('circle',{cx:p.x,cy:p.y,r:timeline.length>40?2.4:4,fill:p.b.result==='win'?'#78e3b8':'#f7a3aa',stroke:'#0b1c2b','stroke-width':1});
+   const tip=svgElem('title');tip.textContent=p.b.date.slice(0,10)+' · '+p.b.result.toUpperCase()+' · cumulative WR '+p.wr.toFixed(1)+'%';dot.append(tip);svg.append(dot);
+  }
+  for(const [pos,labelValue] of [[left,'1'],[right,String(timeline.length)]]){
+   const text=svgElem('text',{x:pos,y:height-12,fill:'#aec4d1','font-size':11,'text-anchor':pos===left?'start':'end'});
+   text.textContent='Battle '+labelValue;svg.append(text);
+  }
+  trendBox.append(svg,dbEl('p','aso-effect-mini',timeline.length+' verified battles · '+(timeline.filter(b=>b.result==='win').length)+' wins · '+(100*timeline.filter(b=>b.result==='win').length/timeline.length).toFixed(1)+'% cumulative WR. The line is chronological by saved battle time; individual points are wins (green) and losses (red). Historical archives without battle rows cannot be plotted.'));
+ }else trendBox.append(dbEl('p','aso-effect-warn','No confirmed strategy-linked battles to plot yet. Add verified links below to build the chronological strategy chart.'));
+ section.append(trendBox);
  const bySeason=dbEl('div','aso-effect-graph');bySeason.append(dbEl('h4','','🚢 Planned fleet evolution by season'));
  const evoWrap=dbEl('div','aso-table-wrap'),evo=dbEl('table',''),eh=evo.createTHead().insertRow();
  for(const col of ['Season','Saved strategies','Dominant planned composition','1 DD plans','2 DD plans','Other / mixed','Confirmed W–L'])eh.append(dbEl('th','',col));
