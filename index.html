@@ -3399,6 +3399,112 @@ function cbHistoricalMetricCard(card,label,rank){if(label.toLowerCase().includes
 function cbSeasonRankLabel(rank){return rank.league+' '+rank.division+' · '+rank.points+'/'+rank.maxPoints+' points';}
 function cbSeasonRankExplanation(){return 'League order: Squall → Gale → Storm → Typhoon → Hurricane. Divisions advance III → II → I with 0–100 points. At I / 100 points, enter the promotion struggle; dropping below III / 0 points triggers a relegation match.';}
 
+
+/* v1.12.20 — CB31 aggregate evidence, NOT synthetic battle records. */
+const CB31_HISTORICAL_RANK={league:'Gale',division:'I',points:99,maxPoints:100,
+ evidence:'CB31 screenshot silver league emblem with Roman I and 99 points'};
+function cb31HistoricalData(){return {
+ schema:'vkngs-historical-season-summary-v1',season:'CB31',seasonName:'Mahi-Mahi',team:'Alpha',
+ status:'historical aggregate only — individual CB31 battle results unavailable',
+ recordSource:'User-provided CB31 Alpha screenshot and seven screenshot strategies',
+ period:{start:'2025-09-10',end:'2025-10-27',update:'14.8'},
+ results:{battles:64,wins:33,losses:31,winRatePercent:51.56,winStreakSnapshot:6,
+  seasonRecordDisplayed:99,seasonRank:{...CB31_HISTORICAL_RANK},clanMembers:42,clanCapacity:50},
+ format:{playersPerTeam:7,tier:10,maxBattleships:1,classes:['BB','CA','DD'],banned:[...CB31_BANNED],
+  limits:CB31_LIMIT_GROUPS.map(ships=>({max:2,ships:[...ships]})),
+  discrepancy:'User supplied only TWO total for each of three restricted ship groups, while publicly archived initial season restrictions say only ONE per group. Confirm before reusing these as legal restrictions.'},
+ maps:[...CB31_MAP_ORDER],
+ screenshotFleet:{ships:CB31_FLEET.map(([name,cls,role])=>({name,cls,role})),composition:'1 BB / 4 CA / 2 DD',
+  positions:'Approximate transcriptions of red/green deployment screenshots on seven maps.'},
+ mapObservations:[
+  {map:'The Faroe Islands',note:'Svea is isolated far northwest on the red side; Sibir and Moskva anchor centre, with Marseille, Henri IV and Khabarovsk toward the southeastern approach. Cassard screens mid-east.'},
+  {map:'Sleeping Giant',note:'Marseille, Henri IV and Khabarovsk push or contest the western island bowl; Moskva supports the centre, while Sibir, Svea and Cassard cover the eastern side.'},
+  {map:'North',note:'Svea and Khabarovsk screen western islands; Sibir, Moskva and Cassard work centre/east, while Marseille and Henri IV pressure the eastern outer lane.'},
+  {map:'Islands of Ice',note:'Marseille/Moskva initiate a western grouping, with Svea and Cassard contesting the centre; Sibir anchors the eastern ice cluster with Henri IV and Khabarovsk in between.'},
+  {map:'Crash Zone Alpha',note:'Svea, Sibir and Marseille protect the southwestern side; Moskva, Cassard, Khabarovsk and Henri IV form eastern contest/crossfire positions. The map labels explicitly differentiate defend and contest.'},
+  {map:'Warrior’s Path',note:'Svea and Moskva protect the western approach, Sibir anchors the centre/east, and Marseille, Henri IV, Cassard and Khabarovsk form the eastern push.'},
+  {map:'Trident',note:'Marseille and Cassard work the western lane; Sibir and Moskva hold central islands while Svea, Henri IV and Khabarovsk pressure the east.'}
+ ],
+ playerSnapshot:{
+  description:'Additional screenshot shows player cumulative statistics at that capture point. These figures are NOT verified CB31-only contributions and must not be imported into player CB records.',
+  fields:['player','battlesShown','winRatePercent'],
+  rows:[
+   ['Crystalken',28,67.86],['DrakeQuinz',15,60],['jordysiu915',60,58.33],
+   ['_Ducky_',176,57.39],['si3epwalka',60,55],['UdonNoodleSoup',81,54.32],
+   ['The_Crynek',86,53.49],['Retchy82',153,52.94],['Wolfcain',42,50],
+   ['Ozdude182',192,50],['kies0999',16,50],['niklausmaximus',11,45.45],['Chimpso',42,45.24]
+  ]
+ },
+ limitations:[
+  '33 wins and 31 losses are derived from 64 battles at 51.56% win rate.',
+  'Gale I at 99/100 is the displayed rank standing; it is not season rating won/lost.',
+  'The final game-by-game history, per-map win rate, duration, spawn outcomes, player assignments and timing of kills are not provided.',
+  'The screenshots show planned red and green deployments; colours do not indicate wins and losses.',
+  'Historical lineup screenshots have estimated positions and cannot establish which approach won more often.',
+  'Player table battles and win rates are separate cumulative profile figures, not the clan’s 64-game season statistics.',
+  'Published initial limit is one ship from each specified group, whereas user-provided rules use two; both are documented without guessing why.'
+ ],
+ sources:[CB31_SOURCE,'https://worldofwarships.com/en/news/game-updates/update-14-8-a-decade-at-sea/','User CB31 map, season and player screenshots']
+};}
+function cb31HistoricalSummaryPanel(){
+ const data=cb31HistoricalData(),root=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ root.id='cb31ArchiveSummary';
+ const header=dbEl('div','cb34-archive-header'),info=dbEl('div','');
+ info.append(dbEl('h2','','📜 CB31 · Mahi-Mahi — Season Summary'),
+  dbEl('p','help','Alpha · Update 14.8 · 10 Sep–27 Oct 2025 · Tier X'));
+ const downloadBtn=dbButton('↓ Export summary JSON',()=>
+  download(new Blob([JSON.stringify(cb31HistoricalData(),null,2)],{type:'application/json'}),'VKNGS_CB31_Mahi-Mahi_Season_Summary.json'),'');
+ downloadBtn.type='button';header.append(info,downloadBtn);root.append(header);
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [value,label] of [
+  ['64','Battles'],['51.56%','Win rate'],['33–31','Wins / losses'],
+  ['6','Win streak shown'],[cbSeasonRankLabel(CB31_HISTORICAL_RANK),'League standing'],
+  ['42 / 50','Members']
+ ]){const card=dbEl('div','');card.append(dbEl('strong','',value),dbEl('small','',label));
+  cbHistoricalMetricCard(card,label,CB31_HISTORICAL_RANK);metrics.append(card);}
+ root.append(metrics);
+ const bar=dbEl('div','cb34-wl-bar'),w=dbEl('div','cb34-wl-win'),l=dbEl('div','cb34-wl-loss');
+ w.style.width=(100*data.results.wins/data.results.battles)+'%';
+ l.style.width=(100*data.results.losses/data.results.battles)+'%';bar.append(w,l);root.append(bar);
+ root.append(dbEl('p','help','33 wins, 31 losses · 51.56% WR · 1.56 percentage points above 50%. Gale I at 99/100 points is just one point below the promotion-struggle threshold (not proof a promotion match occurred).'));
+ const grid=dbEl('div','cb34-archive-grid');
+ const fleet=dbEl('section','cb34-archive-section');
+ fleet.append(dbEl('h3','','🚢 Historical fleet — 1 BB / 4 CA / 2 DD'));
+ fleet.append(dbEl('p','','Sibir · Moskva · Svea · Marseille · Henri IV · Cassard · Khabarovsk'));
+ fleet.append(dbEl('p','help','The seven maps include separate red and green spawn deployments. They are historical screenshot references, not replay telemetry.'));
+ grid.append(fleet);
+ const rules=dbEl('section','cb34-archive-section');
+ rules.append(dbEl('h3','','⚓ 7v7 Tier X restrictions'));
+ rules.append(dbEl('p','help','Maximum one battleship. Banned: '+data.format.banned.join(', ')+'.'));
+ for(const r of data.format.limits)rules.append(dbEl('p','help','User-supplied maximum '+r.max+' total: '+r.ships.join(', ')+'.'));
+ rules.append(dbEl('p','help','⚠ Published initial restrictions specify a maximum of ONE per group, not TWO. The user-provided limits have been retained for the historical record.'));
+ grid.append(rules);
+ const mapBox=dbEl('section','cb34-archive-section');
+ mapBox.append(dbEl('h3','','🗺️ Seven-map rotation'),dbEl('p','',data.maps.join(' · ')));
+ mapBox.append(dbEl('p','help','The Faroe Islands, Sleeping Giant, North, Islands of Ice, Crash Zone Alpha, Warrior’s Path and Trident all have editable historical placements.'));
+ grid.append(mapBox);
+ const analysis=dbEl('section','cb34-archive-section');
+ analysis.append(dbEl('h3','','📈 Historical interpretation'));
+ analysis.append(dbEl('p','','CB31 played a distributed 1 BB / 4 CA / 2 DD fleet: Sibir anchored, Moskva supplied long-range radar, Svea controlled lanes, Marseille and Henri IV created cruiser crossfires, while Cassard and Khabarovsk pressured separate destroyer/flank routes.'));
+ analysis.append(dbEl('p','help','The 51.56% aggregate is above CB32 (51.52%) and CB34 (47.32%), but cannot be attributed to any one deployment or ship.'));
+ grid.append(analysis);root.append(grid);
+ const mapsNote=dbEl('details','cb34-archive-details');mapsNote.append(dbEl('summary','','📍 Map-specific deployments and objectives'));
+ for(const v of data.mapObservations)mapsNote.append(dbEl('p','',v.map+' — '+v.note));
+ root.append(mapsNote);
+ const player=dbEl('details','cb34-archive-details');player.append(dbEl('summary','','👥 Historical player-statistics screenshot (cumulative, not CB31-only)'));
+ player.append(dbEl('p','help',data.playerSnapshot.description));
+ const table=dbEl('table','');const thead=dbEl('thead',''),hr=dbEl('tr','');
+ for(const h of ['Player','Battles shown','Win rate shown'])hr.append(dbEl('th','',h));
+ thead.append(hr);table.append(thead);const tbody=dbEl('tbody','');
+ for(const [name,games,wr] of data.playerSnapshot.rows){const tr=dbEl('tr','');
+  tr.append(dbEl('td','',name),dbEl('td','',String(games)),dbEl('td','',wr.toFixed(2)+'%'));tbody.append(tr);}
+ table.append(tbody);player.append(table);root.append(player);
+ const limits=dbEl('details','cb34-archive-details');limits.append(dbEl('summary','','🔎 Evidence limitations and sources'));
+ for(const note of data.limitations)limits.append(dbEl('p','help',note));
+ const link=document.createElement('a');link.href=CB31_SOURCE;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View archived official season rules';limits.append(link);
+ root.append(limits);return root;
+}
+
 /* CB32 Pelican screenshot-derived season summary, separate from individual records. */
 function cb32HistoricalData(){return {
  schema:'vkngs-historical-season-summary-v1',season:'CB32',seasonName:'Pelican',team:'Alpha',
@@ -3589,6 +3695,7 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  });
  root.append(analysisPage,dataPage);
  if(activeSeason==='CB34')analysisPage.append(cb34HistoricalSummaryPanel());
+ if(activeSeason==='CB31')analysisPage.append(cb31HistoricalSummaryPanel());
  if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
