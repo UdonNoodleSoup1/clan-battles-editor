@@ -6431,6 +6431,38 @@ function upgradeCB28DuckyThreeA(){
  }
  return changed;
 }
+
+/* CB28 Ducky 4 Svea deployments from seven reference maps. */
+const CB28_DUCKY_FOUR_NAME='Ducky 4 Svea';
+const CB28_DUCKY_FOUR_ROSTER=[["Novo","CA","Novosibirsk supership cruiser"],["Novo","CA","Novosibirsk supership cruiser"],["Conde","CA","Condé supership cruiser"],["Henri","CA","Henri IV cruiser"],["Wisconsin","BB","Wisconsin battleship"],["Svea","CA","Svea cruiser"],["Cassard","DD","Destroyer"]];
+const CB28_DUCKY_FOUR_GRID={"North":{"red":[[5,4.65],[7.8,4.05],[10.1,4.35],[10,3.85],[5.8,4.05],[4.1,4.05],[8.2,4.9]],"green":[[5,6.45],[7.8,6.3],[10.1,6.8],[10,7.35],[5.8,6.7],[4,6.7],[8.2,5.8]]},"Land of Fire":{"red":[[4.4,3.65],[7,4.15],[1.6,4.45],[1.5,5.05],[5.5,4.45],[8.5,4.5],[3.4,4.45]],"green":[[4.4,7],[7,6.4],[1.6,6.6],[1.5,6.05],[5.5,6.45],[8.5,6.05],[3.4,5.9]]},"Islands of Ice":{"red":[[1.7,4.6],[7.1,4.1],[10.1,5],[10,4.35],[5.2,3.9],[4.1,4.6],[8.4,4.8]],"green":[[1.8,5.9],[7.1,6.4],[10,5.8],[9.9,6.4],[5.2,6.6],[4.1,5.9],[8.4,5.7]]},"Hotspot":{"red":[[4.3,4.55],[7.1,4.7],[1.7,3.55],[1.6,4.25],[5.2,3.55],[6,4.05],[1.5,5.05]],"green":[[4.3,6.3],[7.1,6.5],[1.9,7.4],[1.6,6.75],[5,7.2],[6,6.7],[1.5,6]]},"Tears of the Desert":{"red":[[5,3.7],[7.6,5.2],[3,2.05],[3.7,1.7],[6,3.95],[8.8,6.7],[3.5,3.15]],"green":[[3.7,4.9],[5.3,7.4],[1.5,3.3],[1.5,3.9],[4,6],[7,8.5],[2.7,3.9]]},"Shatter":{"red":[[4.2,4.5],[5.7,4.55],[10,4.55],[9.8,3.85],[6.9,4.7],[2.6,4.4],[8.9,4.85]],"green":[[3.9,6],[5.5,5.7],[10,6.1],[9.8,6.75],[6.9,5.9],[2.6,5.6],[8.9,5.4]]},"Northern Waters":{"red":[[3.2,4.35],[6.5,4.1],[10.2,4.9],[10,4.25],[7.8,3.5],[4.4,4.65],[9,4.45]],"green":[[3.3,6.55],[6.6,6.4],[10.2,6.6],[10,7.2],[7.9,7.3],[4.4,6.1],[9,6.6]]}};
+function cb28DuckyFourShips(mapName){
+ const pos=CB28_DUCKY_FOUR_GRID[mapName];if(!pos)throw Error('Missing Ducky 4 map '+mapName);
+ return ['red','green'].flatMap(team=>CB28_DUCKY_FOUR_ROSTER.map(([name,cls,role],j)=>{
+  const [col,row]=pos[team][j];return {id:team+j,team,name,cls,role,
+  x:Math.max(33,Math.min(941,Math.round(38+(col-1)*99))),
+  y:Math.max(106,Math.min(995,Math.round(115+(row-1)*95))),angle:180};
+ }));
+}
+function upgradeCB28DuckyFour(){
+ const z=seasons.CB28;if(!z)return false;
+ const ids=CB28_ORCA_MAPS.map(n=>maps.findIndex(m=>m.name===n));
+ if(ids.some(i=>i<0))return false;
+ let changed=false;
+ if(!Array.isArray(z.strategySets))z.strategySets=[];
+ if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ for(const i of ids){
+  if(!z.strategySets[i]){const existing=z.maps?.[i]||fresh(i,z.roster);
+   z.strategySets[i]={active:'main',items:[{id:'main',name:'Original CB28 planning',ships:clone(existing),arrows:[]}]};changed=true;}
+  if(!z.strategySets[i].items.some(v=>v.name===CB28_DUCKY_FOUR_NAME)){
+   z.strategySets[i].items.push({id:'cb28-ducky-4-svea',name:CB28_DUCKY_FOUR_NAME,ships:cb28DuckyFourShips(maps[i].name),arrows:[]});changed=true;
+  }
+ }
+ if(!z.strategyFleetData.some(v=>v.name===CB28_DUCKY_FOUR_NAME)){
+  z.strategyFleetData.push({name:CB28_DUCKY_FOUR_NAME,lineup:Array(7).fill(null),groups:[]});changed=true;
+ }
+ return changed;
+}
 function ensureCB28Orca(){
  if(Object.hasOwn(seasons,'CB28'))return false;
  const ids=CB28_ORCA_MAPS.map(n=>maps.findIndex(m=>m.name===n));
@@ -6508,12 +6540,12 @@ function cb29SmokingHistoricalSummary(){
   caveats:['Red positions are anonymous tactical roles, not actual enemy ships','Green positions are planning references, not actual replays','Grid positions approximate','Haven variants represent separate saved tactical layouts','Alternatives Libertad / Kremlin are mutually exclusive','Rules changed during season']};
 }
 
-ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();upgradeCB28DuckyFour();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateImport').onclick=()=>$('load').click();
 $('gateBlank').onclick=()=>{try{savedRaw=readLocal(SAVE_KEY);if(savedRaw!==null){saveBlocked=true;saveStatus('warn','Blank workspace in memory. Existing local save is protected. Export your new work or use Save now to replace it.');}else{saveBlocked=false;saveStatus('warn','Blank workspace. No clan data imported.');}unlockWorkspace();if(!saveBlocked)autosave();}catch(e){saveBlocked=true;unlockWorkspace();saveStatus('error','Browser storage unavailable; export JSON to preserve work.');}};
-$('gateResume').onclick=async()=>{let raw=null;try{raw=readLocal(SAVE_KEY);if(raw===null){gateError('No saved project in this public edition. Import a private JSON to begin.');return;}let decoded=decodeSave(raw);let a=null;try{a=await readPrivateLibrary();}catch(e){}restoreSnapshot(decoded.project);const priorSeedPayload=JSON.stringify(pack()),cb34Added=ensureCB34Seed()||upgradeCB34References(),cb32Seeded=ensureCB32HistoricalSeasons(),cb32Upgraded=upgradeCB32References(),cb31Seeded=ensureCB31HistoricalSeason(),cb31Upgraded=upgradeCB31References(),cb30Seeded=ensureCB30HistoricalSeason(),cb30Upgraded=upgradeCB30References(),cb29Added=ensureCB29SmokingKillz(),cb29RagnarAdded=ensureCB29RagnarHitsquad(),cb29KhabaAdded=ensureCB29KhabaHitsquad(),cb29XAdded=ensureCB29XStrat(),cb29WSAdded=ensureCB29WorcesterSvea(),cb28Added=ensureCB28Orca(),cb28DuckyAdded=upgradeCB28Ducky(),cb28DuckyTwoAdded=upgradeCB28DuckyTwo(),cb28DuckyThreeAdded=upgradeCB28DuckyThree(),cb28DuckyThreeAAdded=upgradeCB28DuckyThreeA(),historicalAdded=cb34Added||cb32Seeded||cb32Upgraded||cb31Seeded||cb31Upgraded||cb30Seeded||cb30Upgraded||cb29Added||cb29RagnarAdded||cb29KhabaAdded||cb29XAdded||cb29WSAdded||cb28Added||cb28DuckyAdded||cb28DuckyTwoAdded||cb28DuckyThreeAdded||cb28DuckyThreeAAdded;if(validPrivateLibrary(a)){privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;}savedRaw=raw;savedPayload=priorSeedPayload;lastSaved=decoded.date||new Date().toISOString();saveBlocked=false;if(historicalAdded)renderSeasonSelect();unlockWorkspace();saveStatus('ok','Opened local project saved at '+new Date(lastSaved).toLocaleString()+'.');restoreRefreshWorkspace();if(historicalAdded)autosave();void applyPlayerFlagLink();}catch(e){try{importProject(clone(cleanStartup));}catch(_){}gateError('Could not open local project: '+e.message+'. Import a JSON backup instead.');}};
+$('gateResume').onclick=async()=>{let raw=null;try{raw=readLocal(SAVE_KEY);if(raw===null){gateError('No saved project in this public edition. Import a private JSON to begin.');return;}let decoded=decodeSave(raw);let a=null;try{a=await readPrivateLibrary();}catch(e){}restoreSnapshot(decoded.project);const priorSeedPayload=JSON.stringify(pack()),cb34Added=ensureCB34Seed()||upgradeCB34References(),cb32Seeded=ensureCB32HistoricalSeasons(),cb32Upgraded=upgradeCB32References(),cb31Seeded=ensureCB31HistoricalSeason(),cb31Upgraded=upgradeCB31References(),cb30Seeded=ensureCB30HistoricalSeason(),cb30Upgraded=upgradeCB30References(),cb29Added=ensureCB29SmokingKillz(),cb29RagnarAdded=ensureCB29RagnarHitsquad(),cb29KhabaAdded=ensureCB29KhabaHitsquad(),cb29XAdded=ensureCB29XStrat(),cb29WSAdded=ensureCB29WorcesterSvea(),cb28Added=ensureCB28Orca(),cb28DuckyAdded=upgradeCB28Ducky(),cb28DuckyTwoAdded=upgradeCB28DuckyTwo(),cb28DuckyThreeAdded=upgradeCB28DuckyThree(),cb28DuckyThreeAAdded=upgradeCB28DuckyThreeA(),cb28DuckyFourAdded=upgradeCB28DuckyFour(),historicalAdded=cb34Added||cb32Seeded||cb32Upgraded||cb31Seeded||cb31Upgraded||cb30Seeded||cb30Upgraded||cb29Added||cb29RagnarAdded||cb29KhabaAdded||cb29XAdded||cb29WSAdded||cb28Added||cb28DuckyAdded||cb28DuckyTwoAdded||cb28DuckyThreeAdded||cb28DuckyThreeAAdded||cb28DuckyFourAdded;if(validPrivateLibrary(a)){privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;}savedRaw=raw;savedPayload=priorSeedPayload;lastSaved=decoded.date||new Date().toISOString();saveBlocked=false;if(historicalAdded)renderSeasonSelect();unlockWorkspace();saveStatus('ok','Opened local project saved at '+new Date(lastSaved).toLocaleString()+'.');restoreRefreshWorkspace();if(historicalAdded)autosave();void applyPlayerFlagLink();}catch(e){try{importProject(clone(cleanStartup));}catch(_){}gateError('Could not open local project: '+e.message+'. Import a JSON backup instead.');}};
 $('upgradeImport').onclick=()=>$('load').click();$('upgradeDismiss').onclick=()=>$('upgradeNotice').hidden=true;
 function eligibleSeasonTiers(r=seasonRules){return !r?[]:r.tier!=null?[r.tier]:Array.isArray(r.archiveTiers)?[...new Set(r.archiveTiers.filter(t=>Number.isInteger(t)&&t>=1&&t<=11))]:[];}
 function tierLabel(tiers=eligibleSeasonTiers()){return tiers.map(t=>'T'+t).join(' / ');}
