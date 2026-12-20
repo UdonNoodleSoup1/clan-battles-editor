@@ -3401,6 +3401,115 @@ function cbSeasonRankLabel(rank){return rank.league+' '+rank.division+' · '+ran
 function cbSeasonRankExplanation(){return 'League order: Squall → Gale → Storm → Typhoon → Hurricane. Divisions advance III → II → I with 0–100 points. At I / 100 points, enter the promotion struggle; dropping below III / 0 points triggers a relegation match.';}
 
 
+
+/* CB30 Man o' War summary. Aggregate history only: no per-battle results invented. */
+const CB30_HISTORICAL_RANK={league:'Gale',division:'I',points:68,maxPoints:100,
+ evidence:'CB30 Alpha screenshot: silver Gale emblem, I and 68'};
+function cb30HistoricalData(){return {
+ schema:'vkngs-historical-season-summary-v1',season:'CB30',seasonName:'Man o’ War',team:'Alpha',
+ status:'historical aggregate; individual battles unavailable',
+ recordSource:'User-provided CB30 season, player, Classified Documents and map screenshots',
+ period:{start:'2025-06-16',end:'2025-08-04',update:'14.5'},
+ results:{battles:59,wins:32,losses:27,winRatePercent:54.24,winStreakSnapshot:4,
+  seasonRecordDisplayed:68,seasonRank:{...CB30_HISTORICAL_RANK},clanMembers:42,clanCapacity:50},
+ format:{playersPerTeam:7,tier:10,maxBattleships:1,classes:['BB','CA','DD'],banned:[...CB30_BANNED],limits:[]},
+ maps:[...CB30_MAP_ORDER],screenshotFleet:{ships:CB30_FLEET.map(([name,cls,role])=>({name,cls,role})),
+  composition:'1 BB / 4 CA / 2 DD',unresolvedBattleship:'Kremlin or Cristoforo Colombo — unknown which was used',
+  positions:'Estimated red/green start positions from user screenshots, not tracked replay movements'},
+ classifiedDocuments:{defaultSlots:2,oneSlotShips:[...CB30_ONE_SLOT],zeroSlotShips:[...CB30_ZERO_SLOT],
+  targetGroups:CB30_DOCUMENT_GROUPS.map(g=>({targetShips:[...g.targetShips],attack:{...g.attack},defense:{...g.defense}})),
+  selectionWindowSeconds:90,
+  notes:'Documents can be selected against specific enemy ships. Slots are determined by own ship. Slots are not ship bans.',
+  referenceFleetSlots:[['Kremlin',0],['Cristoforo Colombo',1],['Petropavlovsk',0],['Alexander Nevsky',0],['Napoli',0],['Gearing',2],['Cassard',2]]},
+ mapObservations:[
+  {map:'Hotspot',note:'Double Napoli and Cassard cover the western wing; Petro anchors a western island while Nevsky/Gearing hold central channels and the BB provides eastern support.'},
+  {map:'Land of Fire',note:'Napoli pair plays the far west; Petro and Nevsky control western-centre islands, with Cassard screening central routes and BB supporting the middle.'},
+  {map:'Sea of Fortune',note:'Napolis cover western flank; Petro/Cassard central, with Nevsky and Gearing holding eastern lanes near the battleship.'},
+  {map:'Tears of the Desert',note:'Double Napoli on the northwest wing; Petro centre and Nevsky/Gearing east; green and red deployments use different lane assignments.'},
+  {map:'Shatter',note:'Napoli pair and Cassard on eastern lanes; Nevsky, Gearing and BB operate from the western half while Petro controls central-east.'},
+  {map:'Loop',note:'Western Napoli pair, western-centre DD screen, BB and Nevsky at central island channels, Petro on the eastern approach.'},
+  {map:'Northern Waters',note:'Petro far west, Nevsky/Gearing central-west, BB central-east, two Napolis plus Cassard far east.'}
+ ],
+ playerSnapshot:{description:'The visible table shows cumulative player profile battle counts and WR at capture time; these are not proven CB30-only statistics.',
+  rows:[['niklausmaximus',26,61.54],['The_Crynek',41,58.54],['Crystalken',54,57.41],['Wolfcain',54,53.70],
+   ['jordysiu915',15,53.33],['UdonNoodleSoup',60,53.33],['Retchy82',213,52.11],['Chimpso',31,51.61],
+   ['_Ducky_',107,51.40],['kies0999',12,50],['Ozdude182',236,47.03]]},
+ limitations:[
+  '32 wins / 27 losses calculated from 59 battles at 54.24% win rate; no individual 59 battle rows were available.',
+  'Gale I 68/100 is a league point checkpoint, not a season win count.',
+  'The “Krem/Colo” screenshot cannot establish whether Kremlin or Cristoforo Colombo actually sailed.',
+  'Classified Documents are unique to CB30; do not apply these stats to other seasons.',
+  'Screenshot fleet markers are deployment illustrations rather than actual replay tracks.',
+  'Cumulative player-table data must not be merged into CB30-specific player performance.'
+ ],
+ sources:[CB30_SOURCE,'https://wiki.worldofwarships.com/Ship:Past_Clan_Battles_Seasons','User-provided screenshots']
+};}
+function cb30HistoricalSummaryPanel(){
+ const d=cb30HistoricalData(),root=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ root.id='cb30ArchiveSummary';
+ const heading=dbEl('div','cb34-archive-header'),info=dbEl('div','');
+ info.append(dbEl('h2','','📜 CB30 · Man o’ War — Season Summary'),
+  dbEl('p','help','Alpha · 16 June–4 August 2025 · 7v7 Tier X · Classified Documents'));
+ const exportButton=dbButton('↓ Export summary JSON',()=>download(
+  new Blob([JSON.stringify(cb30HistoricalData(),null,2)],{type:'application/json'}),
+  'VKNGS_CB30_Man_o_War_Season_Summary.json'),'');
+ heading.append(info,exportButton);root.append(heading);
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [value,label] of [['59','Battles'],['54.24%','Win rate'],['32–27','Wins / losses'],
+   ['4','Streak shown'],[cbSeasonRankLabel(CB30_HISTORICAL_RANK),'League standing'],['42 / 50','Members']]){
+  const card=dbEl('div','');card.append(dbEl('strong','',value),dbEl('small','',label));
+  cbHistoricalMetricCard(card,label,CB30_HISTORICAL_RANK);metrics.append(card);}
+ root.append(metrics);
+ const bar=dbEl('div','cb34-wl-bar'),wins=dbEl('div','cb34-wl-win'),losses=dbEl('div','cb34-wl-loss');
+ wins.style.width=(100*d.results.wins/d.results.battles)+'%';losses.style.width=(100*d.results.losses/d.results.battles)+'%';
+ bar.append(wins,losses);root.append(bar);
+ root.append(dbEl('p','help','32 wins / 27 losses · 54.24% win rate · Gale I 68/100. Above CB31 by 2.68 percentage points, although Classified Documents make direct fleet comparisons imperfect.'));
+ const sections=dbEl('div','cb34-archive-grid');
+ const fleet=dbEl('section','cb34-archive-section');fleet.append(dbEl('h3','','🚢 Reference fleet — 1 BB / 4 CA / 2 DD'),
+  dbEl('p','','Kremlin OR Cristoforo Colombo · Petropavlovsk · Alexander Nevsky · Napoli ×2 · Gearing · Cassard'),
+  dbEl('p','help','The screenshot writes “Krem/Colo”: do not treat this as evidence both battleships were fielded. The map editor displays it as an unresolved marker.'));
+ sections.append(fleet);
+ const rules=dbEl('section','cb34-archive-section');
+ rules.append(dbEl('h3','','⚓ Season format'),dbEl('p','','Tier X · 7v7 · at most 1 BB · 3-cap Clan Domination'),
+  dbEl('p','help','Banned: '+CB30_BANNED.join(', ')+'. All other ship balancing is through Classified Documents.'));
+ sections.append(rules);
+ const docs=dbEl('section','cb34-archive-section');
+ docs.append(dbEl('h3','','📑 Classified Documents'),dbEl('p','','Choose targeted attack/defence buffs against specific enemy ships during the first 90 seconds.'),
+ dbEl('p','help','Default 2 slots; stronger ships have 1 or 0. A zero-slot ship remains legal unless explicitly banned.'),
+ dbEl('p','help','Reference fleet: Kremlin 0 / Colombo 1; Petropavlovsk 0; Nevsky 0; both Napolis 0; Gearing 2; Cassard 2.'));
+ sections.append(docs);
+ const mapsSection=dbEl('section','cb34-archive-section');
+ mapsSection.append(dbEl('h3','','🗺️ Seven maps'),dbEl('p','',d.maps.join(' · ')),
+ dbEl('p','help','Separate red and green screenshot reference positions are saved on each map.'));
+ sections.append(mapsSection);root.append(sections);
+ const mapDetails=dbEl('details','cb34-archive-details');mapDetails.append(dbEl('summary','','📍 Map-by-map deployment observations'));
+ for(const x of d.mapObservations)mapDetails.append(dbEl('p','',x.map+' — '+x.note));root.append(mapDetails);
+ const docDetails=dbEl('details','cb34-archive-details');docDetails.append(dbEl('summary','','📑 Document slots and target modifier matrix'));
+ docDetails.append(dbEl('p','help','Zero slots: '+d.classifiedDocuments.zeroSlotShips.join(', ')));
+ docDetails.append(dbEl('p','help','One slot: '+d.classifiedDocuments.oneSlotShips.join(', ')));
+ docDetails.append(dbEl('p','help','All other ships have 2 slots by default.'));
+ const tbl=dbEl('table',''),head=dbEl('thead',''),hrow=dbEl('tr','');
+ for(const x of ['Target ship grouping','Attack modifiers','Defence modifiers'])hrow.append(dbEl('th','',x));
+ head.append(hrow);tbl.append(head);
+ const body=dbEl('tbody','');for(const group of d.classifiedDocuments.targetGroups){
+  const tr=dbEl('tr','');for(const v of [group.targetShips.join(', '),
+   Object.entries(group.attack).map(([k,v])=>k+': '+v+'%').join('; ')||'—',
+   Object.entries(group.defense).map(([k,v])=>k+': '+v+'%').join('; ')||'—'])tr.append(dbEl('td','',v));
+  body.append(tr);
+ }tbl.append(body);docDetails.append(tbl);root.append(docDetails);
+ const players=dbEl('details','cb34-archive-details');players.append(dbEl('summary','','👥 Historical player profile snapshot'));
+ players.append(dbEl('p','help',d.playerSnapshot.description));
+ const pt=dbEl('table',''),ph=dbEl('thead',''),pr=dbEl('tr','');
+ for(const h of ['Player','Battles shown','Win rate'])pr.append(dbEl('th','',h));ph.append(pr);pt.append(ph);
+ const pb=dbEl('tbody','');for(const [name,battles,wr] of d.playerSnapshot.rows){
+  const row=dbEl('tr','');for(const v of [name,String(battles),wr.toFixed(2)+'%'])row.append(dbEl('td','',v));pb.append(row);}
+ pt.append(pb);players.append(pt);root.append(players);
+ const limits=dbEl('details','cb34-archive-details');limits.append(dbEl('summary','','🔎 Evidence limitations'));
+ for(const note of d.limitations)limits.append(dbEl('p','help',note));
+ const link=document.createElement('a');link.href=CB30_SOURCE;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Official Classified Documents article';limits.append(link);root.append(limits);
+ return root;
+}
+
 /* v1.12.20 — CB31 aggregate evidence, NOT synthetic battle records. */
 const CB31_HISTORICAL_RANK={league:'Gale',division:'I',points:99,maxPoints:100,
  evidence:'CB31 screenshot silver league emblem with Roman I and 99 points'};
@@ -3697,6 +3806,7 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  root.append(analysisPage,dataPage);
  if(activeSeason==='CB34')analysisPage.append(cb34HistoricalSummaryPanel());
  if(activeSeason==='CB31')analysisPage.append(cb31HistoricalSummaryPanel());
+ if(activeSeason==='CB30')analysisPage.append(cb30HistoricalSummaryPanel());
  if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
