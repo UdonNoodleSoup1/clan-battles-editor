@@ -1996,7 +1996,7 @@ function saveCurrentStrategy(){
 }
 function renameStrategy(){if(!storageReady||saveBlocked){alert('Resolve local save warning first.');return;}const old=seasonStrategyName,name=strategyName(null,old,old);if(!name||name===old)return;for(const z of strategySets)for(const v of z?.items||[])if(strategyKey(v.name)===strategyKey(old))v.name=name;const layout=fleetLayoutEntry(old);if(layout)layout.name=name;const data=strategyFleetEntry(old);if(data)data.name=name;seasonStrategyName=name;undo=[];$('undo').disabled=true;renderStrategies();saveCurrentStrategy();}
 function deleteStrategy(){const names=seasonStrategyItems(),old=seasonStrategyName;if(names.length<=1)return;const next=names.find(n=>strategyKey(n)!==strategyKey(old));if(!confirm('Delete '+old+' from every map in the active season? Other strategies will be retained.'))return;alignSeasonStrategy(next);for(const [i,z] of strategySets.entries()){if(!z)continue;z.items=z.items.filter(v=>strategyKey(v.name)!==strategyKey(old));if(!z.items.length){strategySets[i]=null;continue;}if(!z.items.some(v=>v.id===z.active)){const v=z.items[0];z.active=v.id;state[i]=clone(v.ships);arrows[i]=clone(v.arrows);}}fleetLayouts=fleetLayouts.filter(x=>strategyKey(x.name)!==strategyKey(old));strategyFleetData=strategyFleetData.filter(x=>strategyKey(x.name)!==strategyKey(old));strategyFinish('Deleted season strategy '+old);}
-function storeSeason(){syncStrategies();saveStrategyFleetData();seasons[activeSeason]={suggestionDraft:seasons[activeSeason]?.suggestionDraft||null,activeStrategyName:seasonStrategyName,strategyFleetData:clone(strategyFleetData),fleetLayouts:clone(fleetLayouts),strategySets:clone(strategySets),lineup:clone(lineup),competencyTier:activeTier,roster:clone(roster),rotation:[...rotation],maps:clone(state),arrows:clone(arrows),restrictions:clone(seasonRules),index:idx,groups:clone(groups),groupMove};}
+function storeSeason(){syncStrategies();saveStrategyFleetData();seasons[activeSeason]={playerSnapshotRows:clone(seasons[activeSeason]?.playerSnapshotRows||[]),suggestionDraft:seasons[activeSeason]?.suggestionDraft||null,activeStrategyName:seasonStrategyName,strategyFleetData:clone(strategyFleetData),fleetLayouts:clone(fleetLayouts),strategySets:clone(strategySets),lineup:clone(lineup),competencyTier:activeTier,roster:clone(roster),rotation:[...rotation],maps:clone(state),arrows:clone(arrows),restrictions:clone(seasonRules),index:idx,groups:clone(groups),groupMove};}
 function pack(){storeSeason();return {version:7,fleetSpecs:clone(fleetSpecs),shipBuilds:clone(shipBuilds),shipPublicProfiles:clone(shipPublicProfiles),accountOrigins:clone(playerAccountOrigins),accountNicknames:clone(playerWgNicknames),pfrSnapshots:cbExportPfrSnapshots(),cbRecords:clone(cbRecords||[]),players:clone(players),playerLabels:showPlayers,activeSeason,seasons,customMaps:maps.slice(builtinCount).map(m=>({name:m.name,image:m.image})),sourceArchive:clone(sourceNotes)};}
 function deploymentSummary(p){let all=Object.values(p.seasons||{}),maps=0,markers=0,active=0,missing=0;for(let z of all){for(let f of z.maps||[]){if(Array.isArray(f)){maps++;markers+=f.filter(s=>Number.isFinite(s.x)&&Number.isFinite(s.y)).length;}}for(let i of z.rotation||[]){if(Array.isArray(z.maps?.[i]))active++;else missing++;}}let variants=all.reduce((n,z)=>n+(z.strategySets||[]).reduce((a,v)=>a+(v?Math.max(0,v.items.length-1):0),0),0);return all.length+' season(s) · '+variants+' additional saved strategies · '+active+' rotation map deployments · '+maps+' total map deployments · '+markers+' ship markers with coordinates'+(missing?' · WARNING: '+missing+' rotation map(s) have no saved deployment':'')+' · '+(p.privateLibrary?'Private map artwork included':'Map artwork missing');}
 function portablePack(){let p=clone(pack());if(privateLibrary)p.privateLibrary=clone(privateLibrary);return p;}
@@ -2212,6 +2212,7 @@ function seasonValidationIssue(n,z,count){
  if(!validGroups(z.groups,z.roster))return 'fleet pairing groups';
  if(!(z.arrows===undefined||validArrows(z.arrows,count)))return 'tactical arrows';
  if(!(z.restrictions===undefined||validRules(z.restrictions)))return 'season restrictions';
+ if(z.playerSnapshotRows!==undefined&&(!Array.isArray(z.playerSnapshotRows)||z.playerSnapshotRows.length>150||z.playerSnapshotRows.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||p.name.length>70||!Number.isInteger(p.battles)||p.battles<0||p.battles>100000||typeof p.wr!=='number'||!Number.isFinite(p.wr)||p.wr<0||p.wr>100)))return 'player snapshots';
  if(!validStrategies(z.strategySets,z.roster,count)){
   if(!Array.isArray(z.strategySets)||z.strategySets.length>count)return 'strategy collection size';
   for(let i=0;i<z.strategySets.length;i++){
@@ -4138,7 +4139,7 @@ window.cbPlayerTopScrollObserver=playerTopObserver;
 playerTopObserver.observe(playerTableScroll);
 playerTopObserver.observe(tbl);
 requestAnimationFrame(sizePlayerTopScrollbar);
-playerCard.append(dbEl('h3','','🏅 Player CB performance'),playerTableTopScroll,playerTableScroll,dbEl('p','help',(['CB28','CB29','CB30','CB31','CB32','CB32 · Tier IX','CB34'].includes(activeSeason)?'ARCHIVE rows show historical screenshot battle counts and win rates; screenshot scope is unverified, so these are reference figures rather than proven season-only results. For CB32, the screenshots do not identify Tier IX versus Tier X. VCR, survival, eliminations and totals remain based on individually recorded battles. They cannot be summed across seasons. ':'')+'PFR is the overall player flexibility rating, independent of the selected period. VCR: 100 = clan benchmark; * provisional. Click ⓘ for details or hover over a rating for its calculation. Best ship = highest ship VCR; ties favour more decisive battles. Expand players for ship statistics. CB WR excludes draws and unknown results. Aliases grouped; mercenaries and unmatched names excluded. Totals count distinct clan battles; survival pools '+cbTotals(stats).n+' player appearances. Small samples are not evidence of individual fault.'));
+playerCard.append(dbEl('h3','','🏅 Player CB performance'),cbPlayerSnapshotEditor(),playerTableTopScroll,playerTableScroll,dbEl('p','help',(cbSeasonProfileSnapshots(activeSeason).length?'ARCHIVE rows show historical screenshot battle counts and win rates; screenshot scope is unverified, so these are reference figures rather than proven season-only results. For CB32, the screenshots do not identify Tier IX versus Tier X. VCR, survival, eliminations and totals remain based on individually recorded battles. They cannot be summed across seasons. ':'')+'PFR is the overall player flexibility rating, independent of the selected period. VCR: 100 = clan benchmark; * provisional. Click ⓘ for details or hover over a rating for its calculation. Best ship = highest ship VCR; ties favour more decisive battles. Expand players for ship statistics. CB WR excludes draws and unknown results. Aliases grouped; mercenaries and unmatched names excluded. Totals count distinct clan battles; survival pools '+cbTotals(stats).n+' player appearances. Small samples are not evidence of individual fault.'));
 if(cbTotals(stats).unknown)playerCard.append(dbEl('p','help',cbTotals(stats).unknown+' player appearances with unconfirmed survival excluded from survival rates.'));
 const enemySurvivalSection=dbEl('div','cb-enemy-survival-first');
 const enemyStats=cbEnemyStats(records),oldEnemyStats=new Map(cbEnemyStats(priorRecords).map(x=>[x.cls,x])),et=dbEl('table','cb-analysis-table cb-result-colours'),eh=et.createTHead().insertRow();for(const h of ['Enemy class','Games','Survived','Eliminated','Survival','Ships in wins','Ships in losses']){const th=dbEl('th','',h);if(h==='Games')th.title='Unique battles with this class present';if(h.startsWith('Ships in'))th.title='Surviving ships / ships with known outcomes in those battles, not a count of battles';eh.append(th);}const eb=et.createTBody();for(const x of enemyStats){const tr=eb.insertRow(),classCell=tr.insertCell(),classLabel=dbEl('span','cb-enemy-class');if(Object.hasOwn(classShapes,x.cls)){const shipIcon=dbEl('span','cb-enemy-class-icon');shipIcon.innerHTML=iconSvg(x.cls,'#fa7774');classLabel.append(shipIcon);}classLabel.append(document.createTextNode(x.cls));classLabel.title=({BB:'Battleship',CA:'Cruiser',DD:'Destroyer',CV:'Aircraft carrier',SS:'Submarine',Unknown:'Unknown class'})[x.cls]||x.cls;classCell.append(classLabel);for(const v of [x.games,x.alive,x.dead,pct(x.alive,x.alive+x.dead),pct(x.wAlive,x.wKnown)+' ('+x.wAlive+'/'+x.wKnown+')',pct(x.lAlive,x.lKnown)+' ('+x.lAlive+'/'+x.lKnown+')'])tr.append(dbEl('td','',String(v)));cbClassTrends(tr,x,oldEnemyStats.get(x.cls),false,trendContext);}{const x=cbTotals(enemyStats),tr=et.createTFoot().insertRow(),label=dbEl('th','','Total');label.scope='row';tr.append(label);const enemyGames=records.filter(b=>(b.enemy||[]).some(p=>enemyStats.some(e=>e.cls===p.cls))).length;for(const v of [enemyGames,x.alive,x.dead,pct(x.alive,x.alive+x.dead),pct(x.wAlive,x.wKnown)+' ('+x.wAlive+'/'+x.wKnown+')',pct(x.lAlive,x.lKnown)+' ('+x.lAlive+'/'+x.lKnown+')'])tr.append(dbEl('td','',String(v)));}enemySurvivalSection.append(dbEl('h3','','⚔️ Enemy survivorship by class'),et,dbEl('p','help','Games = battles with the class present (total: distinct battles with enemy records). Survival fractions count individual ships, not games; multiple ships of one class may appear in a battle. Association is not causation.'));if(cbTotals(enemyStats).unknown)enemySurvivalSection.append(dbEl('p','help',cbTotals(enemyStats).unknown+' enemy ship appearances with unconfirmed survival excluded from survival rates.'));const friendlySurvivalSection=cbFriendlySurvivalCard(records,priorRecords,trendContext);friendlySurvivalSection.classList.add('cb-enemy-outcomes');enemyCard.append(enemySurvivalSection,friendlySurvivalSection);const chosen=new Set(),checks=[],bulk=dbEl('div','cb-bulk-actions'),countLabel=dbEl('span','muted','0 selected'),remove=dbButton('Delete selected',()=>cbDeleteBattles([...chosen]),'cb-delete-battle'),allCheck=document.createElement('input');allCheck.type='checkbox';allCheck.setAttribute('aria-label','Select all displayed battles');const refreshSelection=()=>{countLabel.textContent=chosen.size+' selected';remove.disabled=!chosen.size;allCheck.checked=checks.length>0&&chosen.size===checks.length;allCheck.indeterminate=chosen.size>0&&chosen.size<checks.length;};allCheck.onchange=()=>{for(const [b,el] of checks){el.checked=allCheck.checked;if(el.checked)chosen.add(b);else chosen.delete(b);}refreshSelection();};bulk.append(countLabel,remove,dbButton('Clear selection',()=>{chosen.clear();for(const [,el] of checks)el.checked=false;refreshSelection();}));const hist=dbEl('table','cb-analysis-table'),hh=hist.createTHead().insertRow();hh.append(dbEl('th',''));hh.firstChild.append(allCheck);for(const h of ['Time','Map','Opponent','Result','Survived','Action','Rating'])hh.append(dbEl('th','',h));const hb=hist.createTBody();for(const b of [...records].sort((a,b)=>b.date.localeCompare(a.date))){const tr=hb.insertRow(),check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Select '+b.map+' '+b.date);checks.push([b,check]);tr.insertCell().append(check);check.onchange=()=>{if(check.checked)chosen.add(b);else chosen.delete(b);refreshSelection();};for(const v of [b.date.replace('T',' '),b.map])tr.append(dbEl('td','',String(v)));const opponentCell=tr.insertCell(),opponentTag=dbEl('span','cb-history-opponent',b.opponent);opponentTag.style.color=cbLeagueColors[b.opponentLeague]||'';opponentTag.title=b.opponentLeague?b.opponent+' · '+b.opponentLeague+' League':b.opponent+' · League not recorded';opponentCell.append(opponentTag);const resultCell=tr.insertCell(),outcome=b.result==='win'?['▲','#86d5a7']:b.result==='loss'?['▼','#f09a9e']:['—','#9fb9cb'],fullResult=b.result+(b.battleType&&b.battleType!=='regular'?' · '+b.battleType:''),symbol=dbEl('span','cb-history-result',outcome[0]);symbol.style.color=outcome[1];symbol.title=fullResult;symbol.setAttribute('role','img');symbol.setAttribute('aria-label',fullResult);resultCell.append(symbol);if(b.battleType&&b.battleType!=='regular'){const kind=dbEl('small','cb-history-kind',({promotion:'P',struggle:'S'})[b.battleType]||'·');kind.title=b.battleType;kind.setAttribute('aria-label',b.battleType);resultCell.append(kind);}tr.append(dbEl('td','',b.fleet.filter(p=>p.survived===true).length+'/'+b.fleet.filter(p=>p.survived!==null).length));const td=tr.insertCell();td.append(dbButton('Edit',()=>cbReviewImage(null,null,b)),dbButton('Delete',()=>cbDeleteBattle(b),'cb-delete-battle'));const ratingCell=dbEl('td','',String(b.rating??'—'));if(Number.isFinite(b.rating)&&b.rating!==0)ratingCell.style.color=b.rating>0?'#86d5a7':'#f09a9e';tr.append(ratingCell);}const historyScroll=dbEl('div','cb-history-scroll');historyScroll.tabIndex=0;historyScroll.setAttribute('role','region');historyScroll.setAttribute('aria-label','Scrollable battle history');historyScroll.append(hist);const historyTabs=dbEl('div','cb-history-tabs'),historyContent=dbEl('div','cb-history-content'),compositionContent=dbEl('div','cb-history-content');
@@ -4923,25 +4924,51 @@ function renderPfrSeasonHistory(root,p){
 /* v1.12.23 Historical screenshot-only rows in Player CB Performance.
    A capture-time profile table is not a game-by-game CB history. Never inject
    these values into cbRecords, VCR, survival, or season win/loss totals. */
-function cbHistoricalSeasonPerformanceRows(season,recordedRows){
- if(!['CB28','CB29','CB30','CB31','CB32','CB32 · Tier IX','CB34'].includes(season))return [];
+function cbSeasonProfileSnapshots(season){
  const sourceSeason=season==='CB32 · Tier IX'?'CB32':season;
- const snapshots=historicalCBPlayerSnapshots().filter(x=>x.season===sourceSeason);
+ const archived=historicalCBPlayerSnapshots().filter(x=>x.season===sourceSeason);
+ const keyed=new Map(archived.map(x=>[historicalCBNameKey(x.name),x]));
+ for(const p of seasons[season]?.playerSnapshotRows||[])keyed.set(historicalCBNameKey(p.name),{
+ name:p.name,battles:p.battles,wr:p.wr,season,source:'Manually entered season player snapshot',manual:true,seasonOnly:false});
+ return [...keyed.values()];
+}
+function cbHistoricalSeasonPerformanceRows(season,recordedRows){
+ const snapshots=cbSeasonProfileSnapshots(season);
  const recorded=new Set(recordedRows.map(x=>historicalCBNameKey(x.name)));
  const existing=new Set(),result=[];
  for(const item of snapshots){
-  const candidates=players.filter(p=>historicalCBPlayerRows(p).some(x=>x.season===sourceSeason&&historicalCBNameKey(x.name)===historicalCBNameKey(item.name)));
-  const player=candidates.length===1?candidates[0]:null;
-  const name=player?.name||item.name,key=historicalCBNameKey(name);
+  const name=item.name,key=historicalCBNameKey(name);
   if(existing.has(key)||recorded.has(key))continue;
   existing.add(key);
   result.push({name,n:item.battles,wins:0,losses:0,alive:0,dead:0,unknown:0,wAlive:0,wKnown:0,lAlive:0,lKnown:0,
-   historicalSnapshot:true,historicalWr:item.wr,historicalSeason:season,historicalName:item.name,
-   historicalSource:item.source});
+   historicalSnapshot:true,historicalWr:item.wr,historicalSeason:season,historicalName:name,historicalSource:item.source});
  }
  return result;
 }
-
+function cbPlayerSnapshotEditor(){
+ const panel=dbEl('details','cb-player-snapshot-editor');
+ panel.append(dbEl('summary','','✎ Add season player battles and win rates'));
+ panel.append(dbEl('p','help','Paste Player, Battles, WR% (one player per line). Snapshots appear in this table as ARCHIVE rows, separate from recorded battles. Saved in your private project JSON.'));
+ const field=dbEl('textarea','');field.rows=5;field.style.width='100%';
+ field.placeholder='PlayerOne, 42, 55.56%\nPlayerTwo, 28, 60.71%';
+ field.value=(seasons[activeSeason]?.playerSnapshotRows||[]).map(p=>p.name+', '+p.battles+', '+p.wr+'%').join('\n');
+ const status=dbEl('p','help','');
+ const save=dbButton('Save player snapshots',()=>{
+  const rows=[],seen=new Set();
+  for(const [i,line] of field.value.split(/\r?\n/).entries()){
+   if(!line.trim())continue;
+   const parts=line.split(/[\t,;]/).map(x=>x.trim());
+   const name=parts[0]||'',b=Number(parts[1]),wr=Number((parts[2]||'').replace('%',''));
+   const key=historicalCBNameKey(name);
+   if(parts.length!==3||!name||name.length>70||!/^\d+$/.test(parts[1]||'')||b>100000||!Number.isFinite(wr)||wr<0||wr>100||seen.has(key)||rows.length>=150){
+    status.textContent='Invalid/duplicate entry at line '+(i+1)+'. Use Player, Battles, WR%. No changes saved.';return;}
+   seen.add(key);rows.push({name,battles:b,wr});
+  }
+  seasons[activeSeason].playerSnapshotRows=rows;autosave();renderCB();
+ },'primary');
+ panel.append(field,save,status);
+ return panel;
+}
 function historicalCBPlayerSnapshots(){
  const sources=[cb26VultureHistoricalData(),cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];
  return sources.flatMap(d=>(d.playerSnapshot?.rows||[]).map(row=>{
