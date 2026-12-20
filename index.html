@@ -5296,7 +5296,105 @@ function upgradeCB34References(){
 }
 function renderCB34History(){const el=$('cb34HistoryPanel');if(el)el.hidden=activeSeason!=='CB34';}
 
-ensureDatabase();seasons=Object.create(null);storeSeason();ensureCB34Seed();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+
+/* v1.12.16 — CB32 Pelican historical seasons. User screenshots show the Tier X
+   phase ONLY. These 7-map locations are grid estimates, not replay coordinates.
+   Aggregate screenshot statistics are kept separate from cbRecords. */
+const CB32_FLEET=[
+ ['Sibir','BB','Battleship anchor'],['Petropavlovsk','CA','Radar cruiser'],['Bremen','CA','German light cruiser'],
+ ['Napoli','CA','Flank cruiser A'],['Napoli','CA','Flank cruiser B'],
+ ['Shimakaze','DD','Torpedo destroyer'],['Yueyang','DD','Utility destroyer']
+];
+const CB32_MAP_ORDER=['Hotspot','Trap','Land of Fire','Sea of Fortune','Warrior’s Path','Haven','Northern Waters'];
+// Pairs of mirrored-start alternatives: [seven red grid locations, seven green].
+// Ship order matches CB32_FLEET; numbers correspond to A–J / 1–10 image grid.
+// These are screenshot transcriptions, NOT recorded ship tracks.
+const CB32_GRID={
+ 'Hotspot':[
+ [[8,4],[8.8,5],[7.4,4],[4,4],[9.7,4],[5.7,5],[9.8,5]],
+ [[7.5,7],[8.7,6],[7,7],[4.1,7],[9.8,7],[5.7,6],[9.8,6]]
+ ],
+ 'Trap':[
+ [[5.9,4],[4.1,5],[7.2,2],[2.2,6],[7.8,2.4],[7.8,3],[3.1,6]],
+ [[7.4,5.2],[6.8,7],[9.2,5],[5.8,8],[9.2,4.1],[8.4,4],[5.1,8]]
+ ],
+ 'Land of Fire':[
+ [[7.3,4],[6.5,5],[9.3,4],[4,3.1],[9.7,4.5],[7.2,5],[3.2,5]],
+ [[7.2,8],[6.5,7],[9.2,7],[3.6,8],[9.7,7],[7.2,6],[3.2,6]]
+ ],
+ 'Sea of Fortune':[
+ [[5,4.1],[6.2,5],[8.6,4],[1.9,5],[8.8,4.5],[5.2,5],[7.2,5]],
+ [[5.2,7],[6.6,7],[8.6,7],[2,7],[9,6.5],[5.2,6],[7.2,6]]
+ ],
+ 'Warrior’s Path':[
+ [[7.2,4],[4.5,4],[3.2,4],[1.2,4.1],[1.7,4],[8.8,5],[2.1,5]],
+ [[7.2,7],[3.6,7],[3.3,8],[1.3,7],[1.8,7],[8.7,6],[2.1,6]]
+ ],
+ 'Haven':[
+ [[6.2,3],[3.2,6],[6.7,2],[2.1,6],[1.6,6.3],[7.5,3],[2.1,8]],
+ [[8.2,5],[5,8],[8.9,5],[3.2,9.7],[3.6,9.8],[8.6,4],[2.7,9]]
+ ],
+ 'Northern Waters':[
+ [[6.3,4],[3.1,5],[1.3,3],[2.1,4],[2.6,3.3],[5.2,5],[2.3,5]],
+ [[6.3,7],[3.1,7],[1.3,8],[2.2,8],[2.7,7],[5.2,6],[2.3,6]]
+ ]
+};
+const CB32_NINTH_RESTRICTED=['Delaware','Kearsarge','Black','Benham','Chikuma II','Halford'];
+const CB32_NINTH_COMBINED=['Valparaíso','Los Andes','Musashi','Georgia','Dmitri Donskoi','Kronshtadt','Riga','Kozma Minin','Manteuffel','Schröder','Lambros Katsonis','Kitakaze','Alaska'];
+const CB32_TENTH_RESTRICTED=['Libertad','Vermont','Louisiana','Amiral Lartigue','Alexander Nevsky','Hildebrand','Komissar','Småland','Aki'];
+const CB32_TENTH_COMBINED=['Ohio','St. Vincent','Cristoforo Colombo','Wisconsin','Brisbane','Svea','Petropavlovsk','Gdańsk','Marceau'];
+const CB32_SOURCE='https://wiki.worldofwarships.com/Ship:Clan_Battles';
+function cb32Rules(phase='tier10'){
+ const ix=phase==='tier9';return {
+ size:7,tier:ix?9:10,maxBB:1,classes:['BB','CA','DD'],
+ banned:clone(ix?CB32_NINTH_RESTRICTED:CB32_TENTH_RESTRICTED),
+ limits:[{max:ix?3:1,ships:clone(ix?CB32_NINTH_COMBINED:CB32_TENTH_COMBINED)}],
+ sourceNote:'CB32 Pelican · '+(ix?'14.11 Tier IX':'15.0 Tier X')+' · '+CB32_SOURCE,
+ archiveNote:ix?'No Tier IX fleet screenshot was supplied. These seven maps have editable, unassigned Tier IX placeholders; do not interpret them as historic deployments.':'Seven historical Tier X screenshots transcribed to approximate grid coordinates; aggregate record covers both phases. Official 15.0 restriction list also includes Aki.'
+ };}
+function cb32Ships(mapName){const grid=CB32_GRID[mapName];if(!grid)throw Error('Unknown CB32 map '+mapName);return ['red','green'].flatMap((team,t)=>CB32_FLEET.map(([name,cls,role],j)=>{
+ const [col,row]=grid[t][j];return {id:team+j,team,name,cls,role,x:Math.max(33,Math.min(941,Math.round(38+(col-1)*99))),y:Math.max(106,Math.min(995,Math.round(115+(row-1)*95))),angle:180};
+}));}
+function cb32IxRoster(){return [['Tier IX BB slot','BB','Unverified historical ship'],['Tier IX CA slot 1','CA','Unverified'],['Tier IX CA slot 2','CA','Unverified'],['Tier IX CA slot 3','CA','Unverified'],['Tier IX CA slot 4','CA','Unverified'],['Tier IX DD slot 1','DD','Unverified'],['Tier IX DD slot 2','DD','Unverified']];}
+function cb32SeasonSeed(phase='tier10'){
+ const ix=phase==='tier9',name=ix?'CB32 · Tier IX':'CB32';if(Object.hasOwn(seasons,name))return false;
+ const ids=CB32_MAP_ORDER.map(n=>maps.findIndex(m=>m.name===n));if(ids.some(i=>i<0))throw Error('Missing a CB32 map from library');
+ const roster=ix?cb32IxRoster():clone(CB32_FLEET),nameOfStrategy=ix?'Tier IX · Unverified fleet':'Tier X · Screenshot reference';
+ const positions=maps.map((m,i)=>ix?fresh(i,roster):ids.includes(i)?cb32Ships(m.name):fresh(i,roster));
+ const sets=maps.map((m,i)=>ids.includes(i)?{active:'cb32-historical',items:[{id:'cb32-historical',name:nameOfStrategy,ships:clone(positions[i]),arrows:[]}]}:null);
+ seasons[name]={roster,rotation:ids,maps:positions,arrows:maps.map(()=>[]),strategySets:sets,
+  activeStrategyName:nameOfStrategy,strategyFleetData:[{name:nameOfStrategy,lineup:Array(7).fill(null),groups:[]}],
+  restrictions:cb32Rules(phase),index:ids[0],groups:[],groupMove:true,lineup:Array(7).fill(null),competencyTier:'Main Sheet',fleetLayouts:[]};
+ return true;
+}
+function ensureCB32HistoricalSeasons(){let changed=false;for(const phase of ['tier10','tier9'])if(cb32SeasonSeed(phase))changed=true;return changed;}
+function upgradeCB32References(){
+ let changed=false;const ids=CB32_MAP_ORDER.map(n=>maps.findIndex(m=>m.name===n));
+ if(ids.some(i=>i<0))return false;
+ for(const [key,phase] of [['CB32','tier10'],['CB32 · Tier IX','tier9']]){
+ const z=seasons[key];if(!z)continue;
+ if(!Array.isArray(z.rotation))z.rotation=[];
+ if(!Array.isArray(z.strategySets))z.strategySets=[];
+ if(!Array.isArray(z.maps))z.maps=[];
+ if(!Array.isArray(z.arrows))z.arrows=[];
+ if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ const refName=phase==='tier9'?'Tier IX · Unverified fleet':'Tier X · Screenshot reference';
+ for(const i of ids){
+  if(!z.rotation.includes(i)){z.rotation.push(i);changed=true;}
+  if(!z.maps[i]){z.maps[i]=phase==='tier9'?fresh(i,z.roster):cb32Ships(maps[i].name);changed=true;}
+  if(!z.strategySets[i]){z.strategySets[i]={active:'main',items:[{id:'main',name:'Existing layout',ships:clone(z.maps[i]),arrows:clone(z.arrows[i]||[])}]};changed=true;}
+  const set=z.strategySets[i];
+  if(!set.items.some(x=>strategyKey(x.name)===strategyKey(refName))&&set.items.length<40){
+   set.items.push({id:'cb32-historical',name:refName,ships:phase==='tier9'?clone(z.maps[i]):cb32Ships(maps[i].name),arrows:[]});changed=true;
+  }
+ }
+ if(!z.strategyFleetData.some(x=>strategyKey(x.name)===strategyKey(refName))){z.strategyFleetData.push({name:refName,lineup:Array(7).fill(null),groups:[]});changed=true;}
+ if(z.restrictions==null||!z.restrictions.banned?.length&&!z.restrictions.limits?.length){z.restrictions=cb32Rules(phase);changed=true;}
+ }
+ return changed;
+}
+
+ensureDatabase();seasons=Object.create(null);storeSeason();ensureCB34Seed();ensureCB32HistoricalSeasons();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateImport').onclick=()=>$('load').click();
