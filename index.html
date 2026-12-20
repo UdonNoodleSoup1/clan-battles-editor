@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.19</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.20</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -5485,7 +5485,121 @@ function upgradeCB32References(){
  return changed;
 }
 
-ensureDatabase();seasons=Object.create(null);storeSeason();ensureCB34Seed();ensureCB32HistoricalSeasons();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+
+/* v1.12.20 — CB31 Mahi-Mahi historical Tier X map references.
+   Positions are approximate transcriptions of seven uploaded red/green deployments,
+   never actual replay tracks. Aggregate snapshot is kept out of battle-history rows. */
+const CB31_MAP_ORDER=['The Faroe Islands','Sleeping Giant','North','Islands of Ice','Crash Zone Alpha','Warrior’s Path','Trident'];
+const CB31_FLEET=[
+ ['Sibir','BB','Battleship anchor'],
+ ['Moskva','CA','Long-range radar and crossfire'],
+ ['Svea','CA','Smoke and radar cruiser'],
+ ['Marseille','CA','Fast flank cruiser'],
+ ['Henri IV','CA','Long-range cruiser pressure'],
+ ['Cassard','DD','Destroyer screening'],
+ ['Khabarovsk','DD','Flank and area pressure']
+];
+// Coordinates [grid column 1–10, row A–J as 1–10], in roster order;
+// each pair of arrays represents separate red and green start layouts.
+const CB31_GRID={
+ 'The Faroe Islands':[
+  [[6.4,4.2],[6.9,5.1],[5.4,2.5],[9.2,5.8],[9.6,6.5],[7.7,6.4],[9.4,7.5]],
+  [[4.3,6.2],[5.1,6.9],[1.9,4.8],[6.4,9.1],[6.9,9.5],[7.2,7.4],[8.5,9.2]]
+ ],
+ 'Sleeping Giant':[
+  [[7.6,3.5],[4.7,3.5],[9.3,4.1],[3.1,4],[2.7,4.6],[9.6,4.7],[1.5,5.1]],
+  [[7.6,7.8],[5.1,7.2],[9.3,6.9],[3.1,6.9],[2.7,6.2],[9.5,6.2],[1.5,5.8]]
+ ],
+ 'North':[
+  [[7.2,4.2],[7.3,4.6],[4.5,4.7],[8.2,3.8],[10,4.3],[8,4.9],[3.2,4.9]],
+  [[7,7.6],[7.3,7],[4.5,7.3],[8.5,7.8],[10,7.1],[8,6.5],[3.2,7.1]]
+ ],
+ 'Islands of Ice':[
+  [[8,4.1],[2.3,3.8],[4.2,4.6],[2.1,3.3],[5.2,4.1],[3.8,5.1],[5.8,5]],
+  [[8,7.4],[2.2,8],[4.2,7.2],[1.9,8.5],[5,7.6],[3.9,6],[5.8,6]]
+ ],
+ 'Crash Zone Alpha':[
+  [[3.8,6.3],[5.3,3.6],[2.2,7.1],[1.3,8.3],[8.3,1.8],[7.1,3.4],[7.3,2.8]],
+  [[5,8.4],[7.8,6.1],[4.6,9.4],[3.2,9.6],[9.9,4.4],[8,4.8],[8.7,4.4]]
+ ],
+ 'Warrior’s Path':[
+  [[7.2,4.2],[4.3,4.5],[2,4.7],[9.4,4],[9.8,3.6],[9.1,5.1],[9.8,4.6]],
+  [[7.2,7],[3.8,7],[2.1,6.2],[9.1,7],[8.8,7.5],[9.3,6.2],[9.9,6.5]]
+ ],
+ 'Trident':[
+  [[4.8,5.5],[6.2,5.1],[9,4.7],[3,4],[9.7,4.2],[3.3,5.1],[7.3,5.3]],
+  [[4.8,6.3],[5.8,6.8],[8.8,6.6],[2.6,8.2],[9.4,7.3],[3.5,6.4],[7.2,6]]
+ ]
+};
+const CB31_BANNED=['Napoli','Petropavlovsk','Alexander Nevsky','Louisiana','Komissar','Cristoforo Colombo','Amiral Lartigue','Hildebrand'];
+const CB31_LIMIT_GROUPS=[
+ ['Kléber','Marceau','Marseille'],
+ ['Moskva','Stalingrad','Des Moines'],
+ ['Svea','Småland','Gdańsk']
+];
+const CB31_SOURCE='https://wiki.worldofwarships.com/Ship:Past_Clan_Battles_Seasons';
+function cb31Rules(){
+ return {size:7,tier:10,maxBB:1,classes:['BB','CA','DD'],banned:clone(CB31_BANNED),
+ limits:CB31_LIMIT_GROUPS.map(ships=>({max:2,ships:clone(ships)})),
+ sourceNote:'CB31 · Mahi-Mahi · update 14.8 · '+CB31_SOURCE,
+ archiveNote:'Seven map screenshots transcribed at approximate positions. User supplied group limits of TWO, but published initial season rules state ONE per listed group; confirm which applied to these particular screenshots before using the fleet as a current legal template.'};
+}
+function cb31Ships(mapName){
+ const grid=CB31_GRID[mapName];if(!grid)throw Error('Missing CB31 map '+mapName);
+ return ['red','green'].flatMap((team,t)=>CB31_FLEET.map(([name,cls,role],j)=>{
+  const [col,row]=grid[t][j];
+  return {id:team+j,team,name,cls,role,
+   x:Math.max(33,Math.min(941,Math.round(38+(col-1)*99))),
+   y:Math.max(106,Math.min(995,Math.round(115+(row-1)*95))),angle:180};
+ }));
+}
+function ensureCB31HistoricalSeason(){
+ if(Object.hasOwn(seasons,'CB31'))return false;
+ const ids=CB31_MAP_ORDER.map(n=>maps.findIndex(m=>m.name===n));
+ if(ids.some(i=>i<0))throw Error('CB31 map background missing');
+ const roster=clone(CB31_FLEET),name='Tier X · Historical reference';
+ const positions=maps.map((m,i)=>ids.includes(i)?cb31Ships(m.name):fresh(i,roster));
+ const strategySets=maps.map((m,i)=>ids.includes(i)?{
+  active:'cb31-historical',items:[{id:'cb31-historical',name,ships:clone(positions[i]),arrows:[]}]
+ }:null);
+ seasons.CB31={roster,rotation:ids,maps:positions,arrows:maps.map(()=>[]),
+  strategySets,activeStrategyName:name,strategyFleetData:[{name,lineup:Array(7).fill(null),groups:[]}],
+  fleetLayouts:[],restrictions:cb31Rules(),index:ids[0],groups:[],groupMove:true,
+  lineup:Array(7).fill(null),competencyTier:'Main Sheet'};
+ return true;
+}
+function upgradeCB31References(){
+ const z=seasons.CB31;if(!z)return false;
+ const ids=CB31_MAP_ORDER.map(n=>maps.findIndex(m=>m.name===n));if(ids.some(i=>i<0))return false;
+ let changed=false;
+ if(!Array.isArray(z.rotation))z.rotation=[];
+ if(!Array.isArray(z.maps))z.maps=[];
+ if(!Array.isArray(z.arrows))z.arrows=[];
+ if(!Array.isArray(z.strategySets))z.strategySets=[];
+ if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ const name='Tier X · Historical reference';
+ for(const i of ids){
+  if(!z.rotation.includes(i)){z.rotation.push(i);changed=true;}
+  if(!z.maps[i]){z.maps[i]=cb31Ships(maps[i].name);changed=true;}
+  if(!z.strategySets[i]){
+   z.strategySets[i]={active:'main',items:[{id:'main',name:'Existing layout',
+    ships:clone(z.maps[i]),arrows:clone(z.arrows[i]||[])}]};changed=true;
+  }
+  if(!z.strategySets[i].items.some(v=>strategyKey(v.name)===strategyKey(name))&&z.strategySets[i].items.length<40){
+   z.strategySets[i].items.push({id:'cb31-historical',name,
+    ships:cb31Ships(maps[i].name),arrows:[]});changed=true;
+  }
+ }
+ if(!z.strategyFleetData.some(v=>strategyKey(v.name)===strategyKey(name))){
+  z.strategyFleetData.push({name,lineup:Array(7).fill(null),groups:[]});changed=true;
+ }
+ if(z.restrictions==null||!z.restrictions.banned?.length&&!z.restrictions.limits?.length){
+  z.restrictions=cb31Rules();changed=true;
+ }
+ return changed;
+}
+
+ensureDatabase();seasons=Object.create(null);storeSeason();ensureCB34Seed();ensureCB32HistoricalSeasons();ensureCB31HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateImport').onclick=()=>$('load').click();
