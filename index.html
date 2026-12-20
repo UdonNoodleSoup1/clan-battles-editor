@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.25</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.26</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -6087,12 +6087,146 @@ function upgradeCB30References(){
  return changed;
 }
 
-ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+
+/* v1.12.26 · CB29 Sea Lion / Smoking Killz. User screenshot historical reference.
+   Green = named proposed fleet; red = generic deployment ROLES, not enemy ships.
+   Snapshot player W/R is cumulative at capture, NOT verified CB29-only. */
+const CB29_SMOKING_MAPS=['Crash Zone Alpha','Sleeping Giant','Warrior’s Path','Haven','Islands of Ice','The Atlantic','Trap'];
+const CB29_SMOKING_FLEET=[
+ ['Libertad / Kremlin','BB','Historical alternative; select only one battleship'],
+ ['Moskva','CA','Radar cruiser'],['Brisbane','CA','Radar and smoke utility'],
+ ['Marseille','CA','Flank cruiser'],['Henri IV','CA','Flank cruiser'],
+ ['Småland','DD','Destroyer screening'],['Gearing','DD','Smoke destroyer']
+];
+const CB29_SMOKING_ROLES=[
+ ['BB','BB'],['RADAR CA 1','CA'],['RADAR CA 2','CA'],['FLANK CA 1','CA'],
+ ['FLANK CA 2','CA'],['DD 1','DD'],['DD 2','DD']
+];
+const CB29_SMOKING_POS={
+ 'Crash Zone Alpha':{
+  red:['F2','F3','C6','I1','B8','G3','C7'],
+  green:['H4','H4','E8','I3','I3','H3','E8']},
+ 'Sleeping Giant':{
+  red:['D6','E4','D7','D2','E10','E5','E8'],
+  green:['H7','G4','G6','F3','F1','F5','G6']},
+ 'Warrior’s Path':{
+  red:['D3','D4','D7','D1','D10','E3','E9'],
+  green:['F7','F7','G6','G9','G10','F10','F6']},
+ 'Haven':{
+  red:['E9','F8','G6','E10','I5','D9','G5'],
+  green:['C8','D7','C8','B10','B9','C9','D8']},
+ 'Islands of Ice':{
+  red:['D5','D3','D7','D1','D10','E4','E9'],
+  green:['F8','F7','G6','F10','F10','F9','F5']},
+ 'The Atlantic':{
+  red:['D5','D4','C7','E2','A8','F4','D7'],
+  green:['G4','F6','F6','H2','I3','H2','E6']},
+ 'Trap':{
+  red:['F7','E7','G6','D9','I5','E7','H5'],
+  green:['E7','F3','C7','H3','I3','G4','C8']}
+};
+const CB29_SMOKING_HAVEN_B={
+ red:['C4','C6','F3','B8','H2','C7','E5'],
+ green:['G6','G6','F7','I4','D10','G5','E7']
+};
+const CB29_RULE_HISTORY=[
+ {effective:'2025-03-12 (preliminary dev blog)',banned:['Napoli','Petropavlovsk','Louisiana','Alexander Nevsky','Hildebrand','Komissar'],
+ groups:[['Kléber','Marceau','Marseille'],['Moskva','Stalingrad','Des Moines'],['Småland','Gdańsk']]},
+ {effective:'2025-03-26',banned:['Petropavlovsk','Alexander Nevsky','Louisiana','Hildebrand','Komissar','Libertad','Cristoforo Colombo','Småland'],
+ groups:[['Kléber','Marceau','Marseille','Napoli'],['Moskva','Stalingrad','Des Moines','Svea','Brisbane','Minotaur','Worcester','Gearing','Somers','Harugumo','Yueyang','Gdańsk']]},
+ {effective:'Later update (date not shown)',banned:['Petropavlovsk','Alexander Nevsky','Louisiana','Hildebrand','Komissar','Cristoforo Colombo','Libertad','Småland','Napoli'],
+ groups:[['Montana','Ohio','Vermont','Wisconsin','Kremlin','Schlieffen','St. Vincent','Ruggiero di Lauria','Gearing','Somers','Harugumo','Yueyang'],['Moskva','Stalingrad','Des Moines','Minotaur','Brisbane','Ragnar','Gdańsk','Khabarovsk','Marceau'],['Kléber','Marseille','San Martín','Svea']]}
+];
+const CB29_PROFILE_SNAPSHOT=[
+ ['Retchy82',261,53.64],['_Ducky_',194,53.61],['sl3epwalka',58,53.45],['Ozdude182',298,52.68],
+ ['Crystalken',38,52.63],['Wolfcain',82,52.44],['UdonNoodleSoup',99,50.51],
+ ['DrakeQuinz',40,50],['The_Crynek',106,49.06],['niklausmaximus',23,47.83],
+ ['Chimpso',46,45.65],['jordysiu915',27,40.74]
+];
+function cb29SmokingRules(){let initial=CB29_RULE_HISTORY[0];return {
+ size:7,tier:10,maxBB:1,classes:['BB','CA','DD'],banned:[...initial.banned],
+ limits:initial.groups.map(ships=>({max:1,ships:[...ships]})),
+ sourceNote:'CB29 Sea Lion · 20 February 2025 development blog (preliminary) · 12 March–12 May 2025',
+ archiveNote:'Historical Smoking Killz strategy. Later restrictions changed on 26 March and again at an unknown date. Do not assume this historical fleet is legal under later restrictions. Named green fleet and generic red role markers are proposed deployments, not confirmed played battles. The Libertad/Kremlin marker is an alternative, not two BBs.'
+};}
+function cb29GridXY(grid){const m=/^([A-J])(10|[1-9])$/.exec(grid);if(!m)throw Error('Invalid CB29 coordinate '+grid);
+ const col=+m[2],row=m[1].charCodeAt(0)-64;
+ return {x:Math.max(33,Math.min(941,Math.round(38+(col-1)*99))),
+ y:Math.max(106,Math.min(995,Math.round(115+(row-1)*95)))};
+}
+function cb29SmokingShips(mapName,variant='A'){
+ const pos=mapName==='Haven'&&variant==='B'?CB29_SMOKING_HAVEN_B:CB29_SMOKING_POS[mapName];
+ if(!pos)throw Error('Missing CB29 positions '+mapName);
+ return ['red','green'].flatMap(team=>pos[team].map((grid,j)=>{
+  const [name,cls,role]=team==='red'
+   ?[...CB29_SMOKING_ROLES[j], 'Generic red-side tactical role — not identified enemy']
+   :CB29_SMOKING_FLEET[j];
+  return {id:team+j,team,name,cls,role,...cb29GridXY(grid),angle:180};
+ }));
+}
+function ensureCB29SmokingKillz(){
+ const ids=CB29_SMOKING_MAPS.map(n=>maps.findIndex(m=>m.name===n ||
+   m.name.replace(/[’']/g,'')===n.replace(/[’']/g,'')));
+ if(ids.some(i=>i<0)){console.warn('CB29 historical map missing',CB29_SMOKING_MAPS.filter((_,j)=>ids[j]<0));return false;}
+ const name='Smoking Killz · Historical reference';
+ if(!Object.hasOwn(seasons,'CB29')){
+  const roster=clone(CB29_SMOKING_FLEET);
+  const positions=maps.map((m,i)=>ids.includes(i)?cb29SmokingShips(CB29_SMOKING_MAPS[ids.indexOf(i)]):fresh(i,roster));
+  const strategySets=maps.map((m,i)=>ids.includes(i)?{active:'cb29-smoking-a',
+   items:[{id:'cb29-smoking-a',name,ships:clone(positions[i]),arrows:[]},
+    ...(CB29_SMOKING_MAPS[ids.indexOf(i)]==='Haven'?[{id:'cb29-smoking-b',name:'Smoking Killz · Haven Variant B',ships:cb29SmokingShips('Haven','B'),arrows:[]}]:[])]}:null);
+  seasons.CB29={roster,rotation:ids,maps:positions,arrows:maps.map(()=>[]),strategySets,
+   activeStrategyName:name,strategyFleetData:[{name,lineup:Array(7).fill(null),groups:[]},
+   {name:'Smoking Killz · Haven Variant B',lineup:Array(7).fill(null),groups:[]}],
+   fleetLayouts:[],restrictions:cb29SmokingRules(),index:ids[0],groups:[],groupMove:true,
+   lineup:Array(7).fill(null),competencyTier:'Main Sheet'};
+  return true;
+ }
+ const z=seasons.CB29;let changed=false;
+ if(!Array.isArray(z.rotation))z.rotation=[];
+ if(!Array.isArray(z.strategySets))z.strategySets=[];
+ if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ if(!Array.isArray(z.maps))z.maps=[];
+ if(!Array.isArray(z.arrows))z.arrows=[];
+ for(let j=0;j<ids.length;j++){
+  const i=ids[j],mapName=CB29_SMOKING_MAPS[j];
+  if(!z.rotation.includes(i)){z.rotation.push(i);changed=true;}
+  if(!z.strategySets[i]){
+   z.strategySets[i]={active:'main',items:[{id:'main',name:'Existing layout',ships:clone(z.maps[i]||cb29SmokingShips(mapName)),arrows:clone(z.arrows[i]||[])}]};changed=true;
+  }
+  for(const v of [{id:'cb29-smoking-a',name,ships:cb29SmokingShips(mapName)},
+   ...(mapName==='Haven'?[{id:'cb29-smoking-b',name:'Smoking Killz · Haven Variant B',ships:cb29SmokingShips('Haven','B')}]:[])]){
+   if(!z.strategySets[i].items.some(x=>strategyKey(x.name)===strategyKey(v.name))&&z.strategySets[i].items.length<40){
+    z.strategySets[i].items.push({...v,arrows:[]});changed=true;
+   }
+  }
+ }
+ for(const entryName of [name,'Smoking Killz · Haven Variant B']){
+  if(!z.strategyFleetData.some(x=>strategyKey(x.name)===strategyKey(entryName))){
+   z.strategyFleetData.push({name:entryName,lineup:Array(7).fill(null),groups:[]});changed=true;
+  }
+ }
+ if(!z.restrictions||!z.restrictions.banned?.length&&!z.restrictions.limits?.length){z.restrictions=cb29SmokingRules();changed=true;}
+ return changed;
+}
+function cb29SmokingHistoricalSummary(){
+ return {season:'CB29',codename:'Sea Lion',strategy:'Smoking Killz',
+  source:'User-supplied development blog, restrictions, strategy screenshots and clan screenshot',
+  period:'2025-03-12 to 2025-05-12 (initial announcement)',
+  clanSnapshot:{battles:92,winRatePercent:50,estimatedWins:46,estimatedLosses:46,members:42,capacity:50,streak:5,seasonRecordDisplay:'99 (meaning not confirmed)'},
+  mapLayouts:CB29_SMOKING_MAPS.map(map=>({map,variants:map==='Haven'?['A','B']:['A']})),
+  ruleHistory:clone(CB29_RULE_HISTORY),
+  playerSnapshot:{scope:'Cumulative profile stats as shown at capture; NOT proven season-only; do not add to career totals without deduplication',
+   rows:CB29_PROFILE_SNAPSHOT.map(([name,battles,winRatePercent])=>({name,battles,winRatePercent}))},
+  caveats:['Red positions are anonymous tactical roles, not actual enemy ships','Green positions are planning references, not actual replays','Grid positions approximate','Haven variants represent separate saved tactical layouts','Alternatives Libertad / Kremlin are mutually exclusive','Rules changed during season']};
+}
+
+ensureCB29SmokingKillz();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateImport').onclick=()=>$('load').click();
 $('gateBlank').onclick=()=>{try{savedRaw=readLocal(SAVE_KEY);if(savedRaw!==null){saveBlocked=true;saveStatus('warn','Blank workspace in memory. Existing local save is protected. Export your new work or use Save now to replace it.');}else{saveBlocked=false;saveStatus('warn','Blank workspace. No clan data imported.');}unlockWorkspace();if(!saveBlocked)autosave();}catch(e){saveBlocked=true;unlockWorkspace();saveStatus('error','Browser storage unavailable; export JSON to preserve work.');}};
-$('gateResume').onclick=async()=>{let raw=null;try{raw=readLocal(SAVE_KEY);if(raw===null){gateError('No saved project in this public edition. Import a private JSON to begin.');return;}let decoded=decodeSave(raw);let a=null;try{a=await readPrivateLibrary();}catch(e){}restoreSnapshot(decoded.project);const priorSeedPayload=JSON.stringify(pack()),cb34Added=ensureCB34Seed()||upgradeCB34References(),cb32Seeded=ensureCB32HistoricalSeasons(),cb32Upgraded=upgradeCB32References(),cb31Seeded=ensureCB31HistoricalSeason(),cb31Upgraded=upgradeCB31References(),cb30Seeded=ensureCB30HistoricalSeason(),cb30Upgraded=upgradeCB30References(),historicalAdded=cb34Added||cb32Seeded||cb32Upgraded||cb31Seeded||cb31Upgraded||cb30Seeded||cb30Upgraded;if(validPrivateLibrary(a)){privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;}savedRaw=raw;savedPayload=priorSeedPayload;lastSaved=decoded.date||new Date().toISOString();saveBlocked=false;if(historicalAdded)renderSeasonSelect();unlockWorkspace();saveStatus('ok','Opened local project saved at '+new Date(lastSaved).toLocaleString()+'.');restoreRefreshWorkspace();if(historicalAdded)autosave();void applyPlayerFlagLink();}catch(e){try{importProject(clone(cleanStartup));}catch(_){}gateError('Could not open local project: '+e.message+'. Import a JSON backup instead.');}};
+$('gateResume').onclick=async()=>{let raw=null;try{raw=readLocal(SAVE_KEY);if(raw===null){gateError('No saved project in this public edition. Import a private JSON to begin.');return;}let decoded=decodeSave(raw);let a=null;try{a=await readPrivateLibrary();}catch(e){}restoreSnapshot(decoded.project);const priorSeedPayload=JSON.stringify(pack()),cb34Added=ensureCB34Seed()||upgradeCB34References(),cb32Seeded=ensureCB32HistoricalSeasons(),cb32Upgraded=upgradeCB32References(),cb31Seeded=ensureCB31HistoricalSeason(),cb31Upgraded=upgradeCB31References(),cb30Seeded=ensureCB30HistoricalSeason(),cb30Upgraded=upgradeCB30References(),cb29Added=ensureCB29SmokingKillz(),historicalAdded=cb34Added||cb32Seeded||cb32Upgraded||cb31Seeded||cb31Upgraded||cb30Seeded||cb30Upgraded||cb29Added;if(validPrivateLibrary(a)){privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;}savedRaw=raw;savedPayload=priorSeedPayload;lastSaved=decoded.date||new Date().toISOString();saveBlocked=false;if(historicalAdded)renderSeasonSelect();unlockWorkspace();saveStatus('ok','Opened local project saved at '+new Date(lastSaved).toLocaleString()+'.');restoreRefreshWorkspace();if(historicalAdded)autosave();void applyPlayerFlagLink();}catch(e){try{importProject(clone(cleanStartup));}catch(_){}gateError('Could not open local project: '+e.message+'. Import a JSON backup instead.');}};
 $('upgradeImport').onclick=()=>$('load').click();$('upgradeDismiss').onclick=()=>$('upgradeNotice').hidden=true;
 function eligibleSeasonTiers(r=seasonRules){return !r?[]:r.tier!=null?[r.tier]:Array.isArray(r.archiveTiers)?[...new Set(r.archiveTiers.filter(t=>Number.isInteger(t)&&t>=1&&t<=11))]:[];}
 function tierLabel(tiers=eligibleSeasonTiers()){return tiers.map(t=>'T'+t).join(' / ');}
