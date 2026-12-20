@@ -6574,6 +6574,76 @@ function ensureCB26Vulture(){
  lineup:Array(7).fill(null),competencyTier:'Main Sheet'};
  return true;
 }
+/* CB26 screenshot transcription: seven-map tactical deployment, user label "strat".
+   Screenshot pixels are mapped from the visible 10x10 map grid to editor coordinates.
+   This is a user-supplied reference strategy, not replay-confirmed battle positions. */
+const CB26_STRAT_SHIPS=[
+ ['Kremlin','BB'],['Brisbane','CA'],['Venezia','CA'],['Colombo','CA'],['Henri','CA'],['Gearing','DD'],['Daring','DD']
+];
+const CB26_STRAT_COORDS={
+ 'Crash Zone Alpha':{
+ red:[[226,570],[132,618],[74,716],[42,750],[463,243],[140,660],[191,641]],
+ green:[[352,677],[287,737],[206,803],[186,838],[662,441],[230,728],[260,695]]},
+ 'Hotspot':{
+ red:[[645,410],[768,423],[320,380],[545,421],[819,401],[766,458],[578,448]],
+ green:[[631,557],[766,579],[332,591],[548,561],[822,579],[768,545],[598,544]]},
+ 'Islands of Ice':{
+ red:[[242,320],[283,403],[65,390],[492,418],[650,320],[269,432],[320,465]],
+ green:[[153,574],[269,584],[92,588],[495,545],[656,650],[260,541],[201,523]]},
+ 'North':{
+ red:[[354,418],[239,415],[153,433],[481,397],[760,408],[213,452],[335,459]],
+ green:[[366,568],[242,562],[140,546],[483,542],[762,538],[214,524],[336,533]]},
+ 'Northern Waters':{
+ red:[[226,361],[147,381],[52,404],[400,413],[672,323],[128,418],[640,408]],
+ green:[[226,598],[145,605],[57,607],[399,574],[689,643],[130,573],[639,591]]},
+ 'Sleeping Giant':{
+ red:[[475,333],[416,373],[761,374],[186,400],[70,420],[400,410],[340,428]],
+ green:[[489,643],[405,585],[761,596],[189,582],[70,576],[403,551],[344,548]]},
+ 'Warrior’s Path':{
+ red:[[280,382],[136,407],[63,404],[443,385],[690,374],[127,447],[258,428]],
+ green:[[272,555],[156,555],[61,568],[435,571],[689,573],[140,531],[270,523]]}
+};
+function cb26StratGridPoint(point){
+ return [13+(point[0]-15)*947/825,82+(point[1]-80)*947/820];
+}
+function installCB26Strat(){
+ if(activeSeason!=='CB26'){alert('Select CB26 first.');return;}
+ if(roster.length!==7){alert('CB26 strat requires seven ship slots. Existing roster was not changed.');return;}
+ if(seasonStrategyItems().some(n=>strategyKey(n)===strategyKey('strat'))){
+  alert('A strategy named strat already exists. No existing deployments were overwritten.');return;
+ }
+ const missing=Object.keys(CB26_STRAT_COORDS).filter(n=>resolveSetupMap(n)<0);
+ if(missing.length){alert('Missing maps: '+missing.join(', '));return;}
+ if(!confirm('Add the screenshot-based CB26 strategy "strat" across all seven maps? Your existing strategies will be preserved.'))return;
+ storeSeason();
+ const previousName=seasonStrategyName;
+ const target=CB26_STRAT_SHIPS.map(([name,cls])=>[name,cls,'CB26 screenshot']);
+ const targetIndices=Object.keys(CB26_STRAT_COORDS).map(resolveSetupMap);
+ const saved=seasons[activeSeason];
+ // Keep original roster and existing strategies intact; the new strategy stores its own fleet.
+ for(const mapName of Object.keys(CB26_STRAT_COORDS)){
+  const i=resolveSetupMap(mapName),coord=CB26_STRAT_COORDS[mapName];
+  const ships=['red','green'].flatMap(team=>target.map(([name,cls,role],j)=>{
+   const [x,y]=cb26StratGridPoint(coord[team][j]);
+   return {id:team+j,team,name,cls,role,x,y,angle:180};
+  }));
+  const z=ensureMapStrategy(i);
+  z.items.push({id:'cb26-strat-'+i,name:'strat',ships,arrows:[]});
+ }
+ for(const i of targetIndices)if(!rotation.includes(i))rotation.push(i);
+ alignSeasonStrategy('strat');
+ // Ensure the screenshot lineup is associated with the strategy, not the original main fleet.
+ for(const i of targetIndices){
+  const z=strategySets[i],item=z.items.find(x=>x.id==='cb26-strat-'+i);
+  if(item){item.ships=['red','green'].flatMap(team=>target.map(([name,cls,role],j)=>{
+   const [x,y]=cb26StratGridPoint(CB26_STRAT_COORDS[maps[i].name][team][j]);
+   return {id:team+j,team,name,cls,role,x,y,angle:180};
+  }));z.active=item.id;state[i]=clone(item.ships);}
+ }
+ seasonStrategyName='strat';idx=targetIndices[0];
+ saveStrategyFleetData();storeSeason();renderMapSelect();refresh();autosave();
+ $('seasonStatus').textContent='CB26 strategy "strat" added to all seven maps. Original strategies preserved. Export your private project JSON to back it up.';
+}
 function cb26VultureSummaryPanel(){
  const d=cb26VultureHistoricalData(),root=dbEl('section','cb-dashboard-card cb34-archive-summary');
  root.id='cb26VultureSummary';
@@ -6592,8 +6662,8 @@ function cb26VultureSummaryPanel(){
  for(const p of d.playerSnapshot.rows){const row=body.insertRow();
   for(const v of [p.name,String(p.battles),p.winRatePercent.toFixed(2)+'%'])row.append(dbEl('td','',v));}
  const wrap=dbEl('div','aso-table-wrap');wrap.append(table);
- root.append(dbEl('h3','','Player profile snapshot'),dbEl('p','help',d.playerSnapshot.description),wrap,
- dbEl('p','help','No historical deployments were supplied. All tactical markers are unassigned planning placeholders.'));
+ root.append(dbEl('h3','','Screenshot deployment · strat'),dbEl('p','help','Seven supplied map screenshots: Kremlin, Brisbane, Venezia, Colombo, Henri, Gearing and Daring. Add as a separate editable strategy without replacing existing strategies.'),dbButton('Add CB26 strategy “strat”',installCB26Strat,'primary'),dbEl('h3','','Player profile snapshot'),dbEl('p','help',d.playerSnapshot.description),wrap,
+ dbEl('p','help','Screenshot deployments are available through the “strat” import button above. Positions are approximate transcriptions and can be adjusted in the map editor.'));
  return root;
 }
 function renderCB26VultureHistory(){
