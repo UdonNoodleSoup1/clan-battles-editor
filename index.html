@@ -2056,7 +2056,7 @@ function seasonTierDisplay(name){const rules=seasons[name]?.restrictions||defaul
    are deliberately separate from replay-derived battle records. */
 const ALL_SEASONS_VALUE='__ALL_SEASONS_OVERVIEW__';
 function allSeasonsData(){
- const archives=[cb26VultureHistoricalData(),cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];
+ const archives=[cb25SupportHistoricalData(),cb26VultureHistoricalData(),cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];
  return archives.map(d=>{
   const season=d.season,clan=d.results||d.clanSnapshot||{};
   const battles=Number(clan.battles)||0;
@@ -2238,7 +2238,7 @@ function importProject(p){p=normalizeLegacyCruiserClass(p);const importedCB=vali
  if(p.fleetSpecs!==undefined){fleetSpecs=fleetValidate(p.fleetSpecs);try{localStorage.setItem(FLEET_SPEC_KEY,JSON.stringify(fleetSpecs));}catch(e){}}
  if(p.shipBuilds!==undefined)shipBuilds=cleanShipBuilds(p.shipBuilds);
  shipPublicProfiles=sbCleanWGDatabase(p.shipPublicProfiles||{});
- cbImportPfrSnapshots(p.pfrSnapshots);ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB26Vulture();ensureCB26Crystal();ensureCB26Crystal2();loadSeason(p.activeSeason);}
+ cbImportPfrSnapshots(p.pfrSnapshots);ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB25Support();ensureCB26Vulture();ensureCB26Crystal();ensureCB26Crystal2();loadSeason(p.activeSeason);}
 function importLegacy(p){if(!valid(p.maps))throw Error('Not a valid editor save.');if(p.groups!==undefined&&!validGroups(p.groups,initialRoster))throw Error('Invalid pairings in save.');let n='CB36';if(Object.hasOwn(seasons,n)){let k=2;while(Object.hasOwn(seasons,'CB36 import '+k))k++;n='CB36 import '+k;}let r=p.maps[0].slice(0,7).map(s=>[s.name,s.cls,s.role||'Unassigned role']);seasons[n]={roster:r,rotation:[0,1,2,3,4,5,6],maps:clone(p.maps),arrows:maps.map(()=>[]),index:Math.max(0,Math.min(6,p.index|0)),groups:p.groups?clone(p.groups):defaultGroups(),groupMove:p.groupMove!==false};loadSeason(n);}
 function record(seasonSlot=null){let snapshot={idx,ships:clone(ships()),arrows:clone(arrows[idx]||[])};if(seasonSlot!==null){syncStrategies();snapshot.strategySets=clone(strategySets);snapshot.slot=seasonSlot;snapshot.roster=clone(roster[seasonSlot]);snapshot.identities=state.map(f=>f.filter(t=>slotOf(t)===seasonSlot).map(t=>({id:t.id,name:t.name,cls:t.cls})));}undo.push(snapshot);if(undo.length>80)undo.shift();$('undo').disabled=false;}
 // Flat tactical symbols reconstructed from the official WoWS class emblems
@@ -2478,7 +2478,7 @@ pc.addEventListener('pointerdown',e=>{let g=selectedGroup();if(!g)return;let p=p
 $('editGroup').onchange=()=>{groupEdit=$('editGroup').value;renderPairs();};$('groupName').onchange=()=>{let g=selectedGroup(),n=$('groupName').value.trim();if(g&&n)g.name=n;renderPairs();autosave();};$('newGroup').onclick=()=>{if(groups.length>=Math.max(7,roster.length))return;let id='g'+Date.now();groups.push({id,name:'Group '+(groups.length+1),slots:[],offsets:{}});groupEdit=id;renderPairs();autosave();};$('deleteGroup').onclick=()=>{let g=selectedGroup();if(!g||!confirm('Delete '+g.name+'? Its ships will become independent.'))return;groups=groups.filter(t=>t!==g);renderPairs();autosave();};$('arrangePair').onclick=()=>{let g=selectedGroup();if(g){arrange(g);normalize(g);drawPreview();autosave();}};$('resetPairs').onclick=()=>{if(confirm('Reset pairings? The original roster gets the suggested groups; custom rosters get independent ships. Existing map positions will not change.')){groups=roster.length===7&&roster.every((r,j)=>r[0]===initialRoster[j][0])?defaultGroups():[];groupEdit='g1';renderPairs();autosave();}};
 function showSeasons(){const overview=$('allSeasonsOverview');if(overview)overview.hidden=true;$('seasonPage').dataset.overview='false';hideLibrary();hidePlayers();syncTacticalTabs(null);setTool('ships');$('mapPage').hidden=true;$('pairPage').hidden=true;$('seasonPage').hidden=false;$('mapTab').classList.remove('active');$('seasonTab').classList.add('active');renderSeasons();}
 function renderSeasonDashboard(){const r=seasonRules,tiers=eligibleSeasonTiers(),roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];$('seasonDashName').textContent=activeSeason;const k=$('seasonDashKpis');k.replaceChildren();for(const [value,label] of [[r?.size?r.size+' vs '+r.size:'Not set','Battle format'],[tiers.length?tiers.map(t=>'Tier '+roman[t]).join(' / '):'Not set','Eligible tiers'],[rotation.length+' maps','Map rotation']]){const item=dbEl('div','season-kpi');item.append(dbEl('strong','',value),dbEl('small','muted',label));k.append(item);}const root=$('seasonRuleSummary');root.replaceChildren();if(!r){root.append(dbEl('p','help','No rules configured. Edit season rules to begin.'));return;}for(const [label,value] of [['Maximum battleships',r.maxBB],['Maximum cruisers',r.maxCA],['Maximum destroyers',r.maxDD],['Permitted classes',r.classes.join(' · ')]]){const row=dbEl('div','season-rule-row');row.append(dbEl('span','muted',label),dbEl('strong','',value==null?'No separate cap':String(value)));root.append(row);}root.append(dbEl('h3','season-ban-title','🚫 Banned ships ('+r.banned.length+')'));const bans=dbEl('div','season-ban-list');for(const name of r.banned)bans.append(dbEl('span','season-ban',name));if(!r.banned.length)bans.append(dbEl('span','muted','None configured'));root.append(bans,dbEl('h3','season-limit-title','⚠️ Combination restrictions'));for(const g of r.limits){const row=dbEl('div','season-limit');row.append(dbEl('strong','','Max '+g.max),dbEl('span','',g.ships.join(' · ')));root.append(row);}if(!r.limits.length)root.append(dbEl('p','help','None configured'));if(r.archiveNote)root.append(dbEl('p','setup-warning',r.archiveNote));}
-function renderSeasons(){renderCB26VultureHistory();renderCB34History();renderCB32History();renderCB31History();renderCB30History(); $('seasonSourceNote').textContent=seasonRules?.sourceNote?'Source: '+seasonRules.sourceNote:'';$('seasonSourceNote').hidden=!seasonRules?.sourceNote;$('seasonName').value=activeSeason;$('deleteSeason').disabled=Object.keys(seasons).length<=1;$('seasonInfo').textContent=rotation.length+' active maps · '+roster.length+' ships per side · '+groups.length+' groups';const pool=$('mapPool'),other=$('seasonOtherPool');pool.replaceChildren();other.replaceChildren();$('seasonMapCount').textContent=rotation.length+' of '+maps.length+' maps selected';$('seasonOtherCount').textContent='Other available maps ('+(maps.length-rotation.length)+')';$('seasonOtherMaps').hidden=rotation.length===maps.length;maps.forEach((m,i)=>{let label=dbEl('label','check'),input=dbEl('input');input.type='checkbox';input.checked=rotation.includes(i);input.onchange=()=>{if(!input.checked&&rotation.length===1){input.checked=true;$('seasonStatus').textContent='Keep at least one map in the rotation.';return;}if(input.checked)rotation.push(i);else rotation=rotation.filter(j=>j!==i);rotation.sort((a,b)=>a-b);if(!rotation.includes(idx)){idx=rotation[0];selected=null;}undo=[];$('undo').disabled=true;renderMapSelect();autosave();renderSeasons();};label.append(input,document.createTextNode(m.name));(input.checked?pool:other).append(label);});renderSeasonDashboard();refreshSeasonRules();paintArchive();}
+function renderSeasons(){renderCB25SupportHistory();renderCB26VultureHistory();renderCB34History();renderCB32History();renderCB31History();renderCB30History(); $('seasonSourceNote').textContent=seasonRules?.sourceNote?'Source: '+seasonRules.sourceNote:'';$('seasonSourceNote').hidden=!seasonRules?.sourceNote;$('seasonName').value=activeSeason;$('deleteSeason').disabled=Object.keys(seasons).length<=1;$('seasonInfo').textContent=rotation.length+' active maps · '+roster.length+' ships per side · '+groups.length+' groups';const pool=$('mapPool'),other=$('seasonOtherPool');pool.replaceChildren();other.replaceChildren();$('seasonMapCount').textContent=rotation.length+' of '+maps.length+' maps selected';$('seasonOtherCount').textContent='Other available maps ('+(maps.length-rotation.length)+')';$('seasonOtherMaps').hidden=rotation.length===maps.length;maps.forEach((m,i)=>{let label=dbEl('label','check'),input=dbEl('input');input.type='checkbox';input.checked=rotation.includes(i);input.onchange=()=>{if(!input.checked&&rotation.length===1){input.checked=true;$('seasonStatus').textContent='Keep at least one map in the rotation.';return;}if(input.checked)rotation.push(i);else rotation=rotation.filter(j=>j!==i);rotation.sort((a,b)=>a-b);if(!rotation.includes(idx)){idx=rotation[0];selected=null;}undo=[];$('undo').disabled=true;renderMapSelect();autosave();renderSeasons();};label.append(input,document.createTextNode(m.name));(input.checked?pool:other).append(label);});renderSeasonDashboard();refreshSeasonRules();paintArchive();}
 function uniqueSeasonName(){let n=prompt('Season name (e.g. CB37)');if(n===null)return null;n=n.trim();if(!n||n.length>60||Object.hasOwn(seasons,n)||['__proto__','constructor','prototype'].includes(n)){alert('Enter a unique season name (1–60 characters).');return null;}return n;}
 $('newSeason').onclick=()=>openSeasonSetup();
 $('cb34ReferenceImport').onclick=()=>{storeSeason();const added=ensureCB34Seed()||upgradeCB34References();if(activeSeason!=='CB34')loadSeason('CB34');else if(added)loadSeason('CB34');autosave();showSeasons();$('seasonStatus').textContent=added?'CB34 historical reference strategies added, without overwriting existing strategies.':'CB34 is already available. Existing strategies were preserved.';};
@@ -4048,9 +4048,11 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  if(activeSeason==='CB31')analysisPage.append(cb31HistoricalSummaryPanel());
  if(activeSeason==='CB30')analysisPage.append(cb30HistoricalSummaryPanel());
  if(activeSeason==='CB29')analysisPage.append(cb29HistoricalSummaryPanel());
+ if(activeSeason==='CB25')analysisPage.append(cb25SupportPanel());
  if(activeSeason==='CB26')analysisPage.append(cb26ClanResultsPanel());
  if(activeSeason==='CB28')analysisPage.append(cb28OrcaSummaryPanel());
  if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
+ if(activeSeason==='CB25')dataPage.prepend(cb25SupportPanel());
  if(activeSeason==='CB26')dataPage.prepend(cb26ClanResultsPanel());
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
@@ -4972,7 +4974,7 @@ function cbPlayerSnapshotEditor(){
  return panel;
 }
 function historicalCBPlayerSnapshots(){
- const sources=[cb26VultureHistoricalData(),cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];
+ const sources=[cb25SupportHistoricalData(),cb26VultureHistoricalData(),cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];
  return sources.flatMap(d=>(d.playerSnapshot?.rows||[]).map(row=>{
   const name=Array.isArray(row)?row[0]:row.name,battles=Array.isArray(row)?row[1]:row.battles,wr=Array.isArray(row)?row[2]:(row.winRatePercent??row.wr);
   return {
@@ -6508,6 +6510,99 @@ function ensureCB29WorcesterSvea(){
 
 
 /* CB26 King Vulture (2024) — historical clan snapshot, separate from replay data. */
+
+/* CB25 — official in-game clan screenshot transcribed directly. The player
+   panel is a CAPTURE-TIME profile snapshot, not 30-season-only player battles.
+   No battle/replay rows or map strategy positions are invented. */
+const CB25_SUPPORT_PLAYERS=[
+ ['Retchy82',59,45.76],['_Ducky_',35,57.14],['The_Crynek',32,56.25],
+ ['Wolfcain',28,50],['UdonNoodleSoup',25,56],['Ozdude182',25,52],
+ ['Crystalken',24,58.33],['Chimpso',21,52.38],['niklausmaximus',21,61.90],
+ ['DrakeQuinz',13,61.54],['sl3epwalka',12,50],['jordysiu915',11,63.64]
+];
+const CB25_SUPPORT_CONSUMABLES=[
+ {name:'Coordinated Emergency Repairs',classes:['CA','BB'],maxTeam:7,charges:2,cooldown:180,action:10,
+  effect:'1% maximum HP per second and Damage Control Party effect to all allies; simultaneous activations do not stack.'},
+ {name:'Call Smoke Curtain',classes:['BB'],maxTeam:1,charges:2,cooldown:180,action:15,preparation:60,duration:60,rangeKm:15,
+  effect:'Deploy aircraft smoke at selected area; aircraft cannot spot enemy ships.'},
+ {name:'Forced Stalemate',classes:['CA','BB'],maxTeam:4,charges:1,cooldown:120,action:20,
+  effect:'Prevents own team losing points and opponents gaining points for the action duration.'},
+ {name:'Drop Minefield',classes:['DD','CA'],maxTeam:3,charges:2,cooldown:200,action:5,preparation:60,activation:40,duration:200,rangeKm:14,radiusKm:2.5,mineDamage:6000,
+  effect:'Airdrops minefield at selected area; mines cause damage and may cause flooding; aircraft cannot spot.'},
+ {name:'Joint Fleet Maneuvers',classes:['DD','BB'],maxTeam:2,charges:1,cooldown:180,action:40,preparation:120,
+  effect:'All allies +12% speed, +15% acceleration, -15% turning radius; simultaneous activations do not stack.'},
+ {name:'Coordinated Fire',classes:['DD','CA'],maxTeam:2,charges:1,cooldown:180,action:20,preparation:60,rangeKm:14,
+  effect:'Allied main-battery dispersion against selected enemy ship -15%.'}
+];
+function cb25SupportRules(){return {
+ size:7,tier:10,maxBB:2,classes:['BB','CA','DD'],banned:[],limits:[],
+ sourceNote:'CB25 support-consumables season: user supplied official rules screenshot, 22 May–10 June 2024.',
+ archiveNote:'7v7 Tier X, no aircraft carriers or submarines, max two battleships. Additional six support consumables governed by class and per-team limits. Ship-specific bans not shown in evidence.'
+};}
+function cb25SupportHistoricalData(){return {
+ schema:'vkngs-historical-season-summary-v1',season:'CB25',seasonName:'Support Consumables',team:'Alpha',
+ status:'historical clan aggregate and separate capture-time player profile snapshot',
+ recordSource:'User-supplied official in-game CB25 Alpha statistics screenshot and support consumables rules screenshots',
+ period:{start:'2024-05-22',end:'2024-06-10'},
+ results:{battles:30,wins:16,losses:14,winRatePercent:53.33,winStreakSnapshot:2,
+ seasonRecordDisplayed:99,seasonRank:{division:'III',points:99,league:'Unverified',maxPoints:100},
+ clanMembers:42,clanCapacity:50},
+ format:{size:7,tier:10,maxBattleships:2,classes:['BB','CA','DD'],banned:[],limits:[]},
+ maps:[],mapEvidence:'No map rotation screenshot supplied. Workspace map is a placeholder, not a historical map.',
+ supportConsumables:CB25_SUPPORT_CONSUMABLES.map(c=>({...c})),
+ unavailableSupportConsumables:['Iron Curtain','Call Patrol Bombers'],
+ playerSnapshot:{description:'Exact in-game player rows at capture. These may be lifetime/cumulative CB profile statistics and must not be misrepresented as season-only.',
+  rows:CB25_SUPPORT_PLAYERS.map(([name,battles,winRatePercent])=>({name,battles,winRatePercent}))},
+ caveats:['Clan wins/losses 16–14 derived from 30 battles at 53.33%.',
+ 'III and 99 transcribed from displayed Season Record; league name is unverified.',
+ 'Player battle counts are not season-only (e.g. Retchy82 displays 59 vs 30 clan battles).',
+ 'No ship-specific bans or CB25 map rotation are inferred from these screenshots.',
+ 'Support consumables were a one-season experiment and should not appear in other seasons.']
+};}
+function ensureCB25Support(){
+ if(Object.hasOwn(seasons,'CB25'))return false;
+ const roster=clone(initialRoster),mapIndex=0;
+ const positions=maps.map((_,i)=>fresh(i,roster));
+ seasons.CB25={roster,rotation:[mapIndex],maps:positions,arrows:maps.map(()=>[]),
+ strategySets:maps.map(()=>null),activeStrategyName:'',strategyFleetData:[],
+ fleetLayouts:[],restrictions:cb25SupportRules(),index:mapIndex,groups:[],groupMove:true,
+ lineup:Array(7).fill(null),competencyTier:'Main Sheet'};
+ return true;
+}
+function cb25SupportPanel(){
+ const d=cb25SupportHistoricalData(),root=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ root.id='cb25SupportPanel';
+ root.append(dbEl('h2','','📜 CB25 · Support Consumables — official screenshot archive'));
+ root.append(dbEl('p','help','Alpha · 22 May–10 June 2024 · 7v7 Tier X · max 2 BB · no CV or submarines.'));
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [value,label] of [['30','Clan battles'],['53.33%','Victories'],['16–14','Inferred wins–losses'],['42 / 50','Clan members'],['III · 99','Season record displayed (league unverified)'],['2','Winning streak']]){
+  const tile=dbEl('div','');tile.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(tile);
+ }root.append(metrics);
+ root.append(dbEl('p','help','These totals are from the actual in-game clan screenshot, not the tactical planner. No individual battles have been invented.'));
+ const snapshot=dbEl('details','cb34-archive-details');snapshot.open=true;snapshot.append(dbEl('summary','','👥 Player profile screenshot · 12 rows'));
+ snapshot.append(dbEl('p','help',d.playerSnapshot.description));
+ const table=dbEl('table','cb-history-player-table');const h=table.createTHead().insertRow();
+ for(const col of ['Player','Battles on screenshot','WR on screenshot'])h.append(dbEl('th','',col));
+ const tbody=table.createTBody();
+ for(const p of d.playerSnapshot.rows){const tr=tbody.insertRow();for(const v of [p.name,String(p.battles),p.winRatePercent.toFixed(2)+'%'])tr.append(dbEl('td','',v));}
+ const wrap=dbEl('div','aso-table-wrap');wrap.append(table);snapshot.append(wrap);root.append(snapshot);
+ const support=dbEl('details','cb34-archive-details');support.append(dbEl('summary','','🛠 Six support consumables · effects and usage limits'));
+ const ct=dbEl('table','cb-history-player-table');const ch=ct.createTHead().insertRow();
+ for(const col of ['Consumable','Eligible classes','Per-team limit','Charges / cooldown','Effect'])ch.append(dbEl('th','',col));
+ const cb=ct.createTBody();
+ for(const c of d.supportConsumables){const tr=cb.insertRow();for(const value of [c.name,c.classes.join(', '),String(c.maxTeam),c.charges+' / '+c.cooldown+'s',c.effect])tr.append(dbEl('td','',value));}
+ const cw=dbEl('div','aso-table-wrap');cw.append(ct);support.append(cw);
+ support.append(dbEl('p','help','Available consumables are class-restricted; the listed maximum is the total across a division. Iron Curtain and Call Patrol Bombers were unavailable.'));
+ root.append(support,dbEl('p','help',d.mapEvidence));
+ root.append(dbButton('↓ Export CB25 official screenshot transcription',()=>download(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),'CB25_Support_Consumables_Archive.json'),'primary'));
+ return root;
+}
+function renderCB25SupportHistory(){
+ let panel=$('cb25SupportHistoryPanel');
+ if(!panel){panel=dbEl('section','panel');panel.id='cb25SupportHistoryPanel';panel.append(cb25SupportPanel());$('seasonPage').append(panel);}
+ panel.hidden=activeSeason!=='CB25';
+}
+
 const CB26_VULTURE_MAPS=['North','Hotspot','Islands of Ice','Warrior’s Path','Sleeping Giant','Crash Zone Alpha','Northern Waters'];
 const CB26_VULTURE_PLAYERS=[
  ['DrakeQuinz',12,66.67,68950,1301,'Recruiter'],
@@ -7023,7 +7118,7 @@ function cb29SmokingHistoricalSummary(){
   caveats:['Red positions are anonymous tactical roles, not actual enemy ships','Green positions are planning references, not actual replays','Grid positions approximate','Haven variants represent separate saved tactical layouts','Alternatives Libertad / Kremlin are mutually exclusive','Rules changed during season']};
 }
 
-ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();ensureCB26Vulture();ensureCB26Crystal();ensureCB26Crystal2();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();upgradeCB28DuckyFour();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();ensureCB25Support();ensureCB26Vulture();ensureCB26Crystal();ensureCB26Crystal2();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();upgradeCB28DuckyFour();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateRecoveryExport').onclick=()=>{try{
@@ -7035,7 +7130,7 @@ $('gateRecoveryExport').onclick=()=>{try{
  }catch(e){gateError('Could not export recovery backup: '+e.message);}};
 $('gateImport').onclick=()=>$('load').click();
 $('gateBlank').onclick=()=>{try{savedRaw=readLocal(SAVE_KEY);if(savedRaw!==null){saveBlocked=true;saveStatus('warn','Blank workspace in memory. Existing local save is protected. Export your new work or use Save now to replace it.');}else{saveBlocked=false;saveStatus('warn','Blank workspace. No clan data imported.');}unlockWorkspace();if(!saveBlocked)autosave();}catch(e){saveBlocked=true;unlockWorkspace();saveStatus('error','Browser storage unavailable; export JSON to preserve work.');}};
-$('gateResume').onclick=async()=>{let raw=null;try{raw=readLocal(SAVE_KEY);if(raw===null){gateError('No saved project in this public edition. Import a private JSON to begin.');return;}let decoded=decodeSave(raw);let a=null;try{a=await readPrivateLibrary();}catch(e){}restoreSnapshot(decoded.project);const priorSeedPayload=JSON.stringify(pack()),cb34Added=ensureCB34Seed()||upgradeCB34References(),cb32Seeded=ensureCB32HistoricalSeasons(),cb32Upgraded=upgradeCB32References(),cb31Seeded=ensureCB31HistoricalSeason(),cb31Upgraded=upgradeCB31References(),cb30Seeded=ensureCB30HistoricalSeason(),cb30Upgraded=upgradeCB30References(),cb29Added=ensureCB29SmokingKillz(),cb29RagnarAdded=ensureCB29RagnarHitsquad(),cb29KhabaAdded=ensureCB29KhabaHitsquad(),cb29XAdded=ensureCB29XStrat(),cb29WSAdded=ensureCB29WorcesterSvea(),cb28Added=ensureCB28Orca(),cb28DuckyAdded=upgradeCB28Ducky(),cb28DuckyTwoAdded=upgradeCB28DuckyTwo(),cb28DuckyThreeAdded=upgradeCB28DuckyThree(),cb28DuckyThreeAAdded=upgradeCB28DuckyThreeA(),cb28DuckyFourAdded=upgradeCB28DuckyFour(),historicalAdded=cb34Added||cb32Seeded||cb32Upgraded||cb31Seeded||cb31Upgraded||cb30Seeded||cb30Upgraded||cb29Added||cb29RagnarAdded||cb29KhabaAdded||cb29XAdded||cb29WSAdded||cb28Added||cb28DuckyAdded||cb28DuckyTwoAdded||cb28DuckyThreeAdded||cb28DuckyThreeAAdded||cb28DuckyFourAdded;if(validPrivateLibrary(a)){privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;}savedRaw=raw;savedPayload=priorSeedPayload;lastSaved=decoded.date||new Date().toISOString();saveBlocked=false;if(historicalAdded)renderSeasonSelect();unlockWorkspace();saveStatus('ok','Opened local project saved at '+new Date(lastSaved).toLocaleString()+'.');restoreRefreshWorkspace();if(historicalAdded)autosave();void applyPlayerFlagLink();}catch(e){try{importProject(clone(cleanStartup));}catch(_){}gateError('Could not open local project: '+e.message+'. Import a JSON backup instead.');}};
+$('gateResume').onclick=async()=>{let raw=null;try{raw=readLocal(SAVE_KEY);if(raw===null){gateError('No saved project in this public edition. Import a private JSON to begin.');return;}let decoded=decodeSave(raw);let a=null;try{a=await readPrivateLibrary();}catch(e){}restoreSnapshot(decoded.project);const priorSeedPayload=JSON.stringify(pack()),cb34Added=ensureCB34Seed()||upgradeCB34References(),cb32Seeded=ensureCB32HistoricalSeasons(),cb32Upgraded=upgradeCB32References(),cb31Seeded=ensureCB31HistoricalSeason(),cb31Upgraded=upgradeCB31References(),cb30Seeded=ensureCB30HistoricalSeason(),cb30Upgraded=upgradeCB30References(),cb29Added=ensureCB29SmokingKillz(),cb29RagnarAdded=ensureCB29RagnarHitsquad(),cb29KhabaAdded=ensureCB29KhabaHitsquad(),cb29XAdded=ensureCB29XStrat(),cb29WSAdded=ensureCB29WorcesterSvea(),cb28Added=ensureCB28Orca(),cb25Added=ensureCB25Support(),cb28DuckyAdded=upgradeCB28Ducky(),cb28DuckyTwoAdded=upgradeCB28DuckyTwo(),cb28DuckyThreeAdded=upgradeCB28DuckyThree(),cb28DuckyThreeAAdded=upgradeCB28DuckyThreeA(),cb28DuckyFourAdded=upgradeCB28DuckyFour(),historicalAdded=cb25Added||cb34Added||cb32Seeded||cb32Upgraded||cb31Seeded||cb31Upgraded||cb30Seeded||cb30Upgraded||cb29Added||cb29RagnarAdded||cb29KhabaAdded||cb29XAdded||cb29WSAdded||cb28Added||cb28DuckyAdded||cb28DuckyTwoAdded||cb28DuckyThreeAdded||cb28DuckyThreeAAdded||cb28DuckyFourAdded;if(validPrivateLibrary(a)){privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;}savedRaw=raw;savedPayload=priorSeedPayload;lastSaved=decoded.date||new Date().toISOString();saveBlocked=false;if(historicalAdded)renderSeasonSelect();unlockWorkspace();saveStatus('ok','Opened local project saved at '+new Date(lastSaved).toLocaleString()+'.');restoreRefreshWorkspace();if(historicalAdded)autosave();void applyPlayerFlagLink();}catch(e){try{importProject(clone(cleanStartup));}catch(_){}gateError('Could not open local project: '+e.message+'. Import a JSON backup instead.');}};
 $('upgradeImport').onclick=()=>$('load').click();$('upgradeDismiss').onclick=()=>$('upgradeNotice').hidden=true;
 function eligibleSeasonTiers(r=seasonRules){return !r?[]:r.tier!=null?[r.tier]:Array.isArray(r.archiveTiers)?[...new Set(r.archiveTiers.filter(t=>Number.isInteger(t)&&t>=1&&t<=11))]:[];}
 function tierLabel(tiers=eligibleSeasonTiers()){return tiers.map(t=>'T'+t).join(' / ');}
