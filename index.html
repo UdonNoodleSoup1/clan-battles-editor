@@ -6551,7 +6551,7 @@ function cb26VultureHistoricalData(){return {
  recordSource:'User-supplied CB26 Alpha clan and rules screenshots; Update 13.5 published season details',
  period:{start:'2024-06-17',end:'2024-08-05',update:'13.5'},
  results:{battles:53,wins:28,losses:25,winRatePercent:52.83,winStreakSnapshot:6,
- seasonRecordDisplayed:94,clanMembers:42,clanCapacity:50},
+ seasonRecordDisplayed:94,seasonRank:{league:'Gale',division:'I',points:94,maxPoints:100},clanMembers:42,clanCapacity:50},
  maps:[...CB26_VULTURE_MAPS],format:{size:7,tier:10,maxBattleships:2,classes:['BB','CA','DD'],
  banned:[...cb26VultureRules().banned],limits:clone(cb26VultureRules().limits)},
  playerSnapshot:{description:'Cumulative CB profile figures shown at capture, not necessarily CB26-only results.',
@@ -6656,7 +6656,7 @@ function cb26ClanResultsPanel(){
   [String(r.battles),'Number of Battles'],
   [r.winRatePercent.toFixed(2)+'%','Victories'],
   [r.clanMembers+' / '+r.clanCapacity,'Players in the Clan'],
-  [String(r.seasonRecordDisplayed),'Season Record'],
+  [r.seasonRank.league+' '+r.seasonRank.division+' · '+r.seasonRank.points+'/'+r.seasonRank.maxPoints,'League standing'],
   [String(r.winStreakSnapshot),'Winning Streak'],
   [r.wins+'–'+r.losses,'Inferred wins–losses']
  ]){
@@ -6665,7 +6665,7 @@ function cb26ClanResultsPanel(){
   metrics.append(tile);
  }
  root.append(metrics,dbEl('p','help',
-  'Source: supplied Season 26 Alpha results screenshot. These are historical clan-wide totals, NOT individual battle records. The 94 Season Record figure is reproduced as displayed; its exact meaning is unverified. 28 wins / 25 losses are inferred from 53 battles and 52.83% victories. Replay-only analytics remain separate.'));
+  'Source: supplied Season 26 Alpha results screenshot. These are historical clan-wide totals, NOT individual battle records. Gale I at 94/100 is the displayed league standing, not a season win count. 28 wins / 25 losses are inferred from 53 battles and 52.83% victories. Replay-only analytics remain separate.'));
  return root;
 }
 function cb26VultureSummaryPanel(){
