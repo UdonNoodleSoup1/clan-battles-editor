@@ -4701,10 +4701,25 @@ function historicalCBPlayerEvidence(p){
  return {rows,mostRecent,maxSample,hasConflictingCounts:rows.some(x=>x.battles!==mostRecent.battles),
   safeToSum:false,verification:'Historical source snapshots, overlapping or unknown scope. Separate from verified recorded Clan Battles.'};
 }
+function verifiedCBPlayerCareer(p){
+ const names=new Set([p?.name,...(typeof recognitionKeys==='function'?recognitionKeys(p):[])].filter(Boolean).map(historicalCBNameKey));
+ const bySeason=new Map();
+ for(const b of cbRecords||[]){
+  if(!['win','loss'].includes(b.result)||!Array.isArray(b.fleet))continue;
+  const isPlayer=cbRosterRows(b).some(row=>names.has(historicalCBNameKey(row.name)));
+  if(!isPlayer)continue;
+  const season=String(b.season||'Unknown');
+  const item=bySeason.get(season)||{season,wins:0,losses:0};
+  item[b.result==='win'?'wins':'losses']++;bySeason.set(season,item);
+ }
+ const rows=[...bySeason.values()].sort((a,b)=>b.season.localeCompare(a.season));
+ const wins=rows.reduce((n,x)=>n+x.wins,0),losses=rows.reduce((n,x)=>n+x.losses,0);
+ return {wins,losses,battles:wins+losses,wr:wins+losses?100*wins/(wins+losses):null,rows};
+}
 function renderHistoricalCBProfile(root,p){
- const evidence=historicalCBPlayerEvidence(p),section=dbEl('section','cb-historical-player-section');
+ const evidence=historicalCBPlayerEvidence(p),verified=verifiedCBPlayerCareer(p),section=dbEl('section','cb-historical-player-section');
  section.append(dbEl('h3','','📜 Historical Clan Battles record'));
- if(!evidence){section.append(dbEl('p','help','No historical player-table snapshot found for this player in CB30 or CB31.'));root.append(section);return;}
+ if(verified.battles){const block=dbEl('div','cb-history-player-verified');block.append(dbEl('h4','','Verified saved CB record · all seasons'));const metrics=dbEl('div','cb-history-player-kpis');for(const [value,label] of [[String(verified.battles),'Decided battles'],[verified.wr.toFixed(2)+'%','Verified win rate'],[verified.wins+'–'+verified.losses,'Wins / losses']]){const tile=dbEl('div','cb-history-player-kpi');tile.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(tile);}block.append(metrics);const bySeason=dbEl('p','help',verified.rows.map(x=>x.season+': '+x.wins+'W/'+x.losses+'L').join(' · '));block.append(bySeason,dbEl('p','help','Summed from distinct saved decisive battle rows across all seasons. Historical screenshots below are excluded to prevent double counting.'));section.append(block);}else section.append(dbEl('p','help','No verified saved per-battle CB record is available for this player across the imported seasons.'));if(!evidence){section.append(dbEl('p','help','No historical player-table snapshot found for this player in CB30 or CB31.'));root.append(section);return;}
  const stats=dbEl('div','cb-history-player-kpis');
  const recent=evidence.mostRecent;
  for(const [value,label] of [
@@ -4712,7 +4727,7 @@ function renderHistoricalCBProfile(root,p){
   [recent.wr.toFixed(2)+'%','WR in latest screenshot'],
   [evidence.rows.length+' capture'+(evidence.rows.length===1?'':'s'),'Historical sources']
  ]){const box=dbEl('div','cb-history-player-kpi');box.append(dbEl('strong','',value),dbEl('small','',label));stats.append(box);}
- section.append(stats);
+ section.append(dbEl('h4','','Archived player statistics · screenshot evidence'),stats);
  const detail=dbEl('details','cb34-archive-details');detail.open=true;
  detail.append(dbEl('summary','','View CB history snapshots'));
  const table=dbEl('table','cb-history-player-table'),thead=dbEl('thead',''),head=dbEl('tr','');
