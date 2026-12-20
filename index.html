@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.15</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.16</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -3384,6 +3384,81 @@ function cbEnemyCompositionView(records){
  return root;
 }
 
+
+/* CB32 Pelican screenshot-derived season summary, separate from individual records. */
+const CB32_HISTORICAL_SUMMARY={
+ schema:'vkngs-historical-season-summary-v1',season:'CB32',seasonName:'Pelican',team:'Alpha',
+ status:'historical aggregate — no battle-level rows',recordSource:'User-supplied Season 32: Pelican / Alpha statistics screenshot',
+ period:{start:'2025-12-03',end:'2026-02-09',tier9:'2025-12-03 to 2026-01-14',tier10:'2026-01-15 to 2026-02-09'},
+ results:{battles:66,wins:34,losses:32,winRatePercent:51.52,winStreakSnapshot:5,seasonRecordDisplayed:26,clanMembers:42,clanCapacity:50},
+ maps:['Hotspot','Trap','Land of Fire','Sea of Fortune','Warrior’s Path','Haven','Northern Waters'],
+ phaseRules:{
+  tier9:{title:'14.11 · Tier IX',size:7,tier:9,maxBB:1,banned:clone(CB32_NINTH_RESTRICTED),limits:[{max:3,ships:clone(CB32_NINTH_COMBINED)}]},
+  tier10:{title:'15.0 · Tier X',size:7,tier:10,maxBB:1,banned:clone(CB32_TENTH_RESTRICTED),limits:[{max:1,ships:clone(CB32_TENTH_COMBINED)}]}
+ },
+ screenshotFleet:{phase:'tier10',ships:CB32_FLEET.map(([name,cls,role])=>({name,cls,role})),composition:'1 BB / 4 CA / 2 DD',positions:'approximate red and green screenshot transcriptions, not replay-derived'},
+ mapObservations:[
+  {map:'Warrior’s Path',note:'Western Napoli pair supports Bremen/Petropavlovsk; Yueyang screens west, Shimakaze works the east; Sibir anchors the eastern-central cap approach.'},
+  {map:'Haven',note:'Two Napolis plus Petropavlovsk and Yueyang emphasize the west/south; Sibir, Bremen and Shimakaze operate from the central/northeastern zone.'},
+  {map:'Sea of Fortune',note:'One Napoli flanks far west and the other supports the east; Sibir and Petropavlovsk anchor the centre, with two destroyers covering different lanes.'},
+  {map:'Trap',note:'Fleet spreads from west Napoli/Yueyang to centre Petro/Sibir and far northeast Bremen/Napoli/Shimakaze; cap triangles differ between spawn sides.'},
+  {map:'Northern Waters',note:'West-heavy cruiser group with Bremen and two Napolis; Petropavlovsk/Yueyang cover western islands while Sibir anchors the east.'},
+  {map:'Land of Fire',note:'Napoli/Yueyang occupy the western side; Sibir/Petropavlovsk and Bremen/Napoli hold the centre and eastern passages; Shimakaze works central islands.'},
+  {map:'Hotspot',note:'One Napoli covers western islands and the second is far east; Sibir, Bremen and Petropavlovsk form eastern fire-support layers with both DDs screening.'}
+ ],
+ interpretation:[
+  'The seven screenshots reflect the Tier X phase; the Tier IX phase has no proven ship assignments or deployment screenshots.',
+  'A battleship plus four cruisers and two destroyers provides distributed map control, with a recurring double-Napoli side pressure package.',
+  'Actual win rates by map, phase, ship, spawn, or lineup are not identifiable from these images.',
+  'The screenshot value “Season Record 26” is preserved without guessing its underlying league meaning.',
+  'The historical screenshot depicts 66 battles and 34 wins; no 66 individual battle records have been fabricated.'
+ ],
+ sources:[CB32_SOURCE,'User-provided CB32 rules, seven historical deployment screenshots and Alpha record']
+};
+function cb32HistoricalSummaryPanel(){
+ const data=CB32_HISTORICAL_SUMMARY,root=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ root.id='cb32ArchiveSummary';
+ const header=dbEl('div','cb34-archive-header'),info=dbEl('div','');
+ info.append(dbEl('h2','','📜 CB32 · Pelican — Season Summary'),dbEl('p','help','Alpha · 3 Dec 2025–9 Feb 2026 · Tier IX and Tier X historical phases'));
+ const exportButton=dbButton('↓ Export summary JSON',()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'VKNGS_CB32_Pelican_Season_Summary.json'),'');
+ exportButton.type='button';header.append(info,exportButton);root.append(header);
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [num,label] of [['66','Battles'],['51.52%','Win rate'],['34–32','Wins / losses'],['5','Streak shown'],['26','Season record shown'],['42 / 50','Members']]){
+ const card=dbEl('div','');card.append(dbEl('strong','',num),dbEl('small','',label));metrics.append(card);
+ }root.append(metrics);
+ const bar=dbEl('div','cb34-wl-bar'),won=dbEl('div','cb34-wl-win'),lost=dbEl('div','cb34-wl-loss');
+ won.style.width=(100*data.results.wins/data.results.battles)+'%';lost.style.width=(100*data.results.losses/data.results.battles)+'%';bar.append(won,lost);root.append(bar);
+ root.append(dbEl('p','help','34 wins / 32 losses — 2 more wins than losses. +4.20 percentage points compared with CB34 (47.32%, 53–59). Different seasons and sample sizes; this does not establish which fleet was stronger.'));
+ const grid=dbEl('div','cb34-archive-grid');
+ const p1=dbEl('section','cb34-archive-section');p1.append(dbEl('h3','','⚓ Update 14.11 · Tier IX'));
+ p1.append(dbEl('p','','7 vs 7 · maximum 1 battleship · cruisers and destroyers permitted'));
+ p1.append(dbEl('p','help','Banned: '+data.phaseRules.tier9.banned.join(', ')));
+ p1.append(dbEl('p','help','Maximum 3 total from: '+data.phaseRules.tier9.limits[0].ships.join(', ')));
+ p1.append(dbEl('p','help','3 Dec 2025–14 Jan 2026. No Tier IX screenshots supplied; the dedicated Tier IX map workspace contains placeholders only.'));
+ grid.append(p1);
+ const p2=dbEl('section','cb34-archive-section');p2.append(dbEl('h3','','⚓ Update 15.0 · Tier X'));
+ p2.append(dbEl('p','','7 vs 7 · maximum 1 battleship · cruisers and destroyers permitted'));
+ p2.append(dbEl('p','help','Banned: '+data.phaseRules.tier10.banned.join(', ')));
+ p2.append(dbEl('p','help','Maximum 1 total from: '+data.phaseRules.tier10.limits[0].ships.join(', ')));
+ p2.append(dbEl('p','help','15 Jan–9 Feb 2026. Historical screenshots apply to this phase. Official restriction listing also mentions Aki.'));
+ grid.append(p2);
+ const p3=dbEl('section','cb34-archive-section');p3.append(dbEl('h3','','🚢 Screenshot fleet · 1 BB / 4 CA / 2 DD'));
+ p3.append(dbEl('p','','Sibir (BB) · Petropavlovsk · Bremen · Napoli ×2 · Shimakaze · Yueyang'));
+ p3.append(dbEl('p','help','Two separate Napoli slots. Red and green represent opposite spawn deployments, not wins/losses.'));
+ p3.append(dbEl('p','help','The Tier X maps are editable in CB32. Tier IX templates are under CB32 · Tier IX.'));
+ grid.append(p3);
+ const p4=dbEl('section','cb34-archive-section');p4.append(dbEl('h3','','🗺️ Seven-map pool'));
+ p4.append(dbEl('p','',data.maps.join(' · ')));
+ p4.append(dbEl('p','help','All seven supplied Tier X maps have red and green screenshot-derived ship positions. Coordinates are estimates.'));
+ grid.append(p4);root.append(grid);
+ const obs=dbEl('details','cb34-archive-details'),sum=dbEl('summary','','📍 Map-by-map strategy observations');obs.append(sum);
+ for(const entry of data.mapObservations)obs.append(dbEl('p','',''+entry.map+' — '+entry.note));root.append(obs);
+ const limits=dbEl('details','cb34-archive-details');limits.append(dbEl('summary','','🔎 Scope, sources and interpretation'));
+ for(const note of data.interpretation)limits.append(dbEl('p','help',note));
+ const link=document.createElement('a');link.href=CB32_SOURCE;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View historical Clan Battles rules';limits.append(link);root.append(limits);
+ return root;
+}
+
 /* v1.12.10 — historical CB34 season archive. Aggregate data must NEVER be
    inserted into cbRecords: no individual battle results were provided. */
 const CB34_HISTORICAL_SUMMARY={
@@ -3500,6 +3575,7 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  });
  root.append(analysisPage,dataPage);
  if(activeSeason==='CB34')analysisPage.append(cb34HistoricalSummaryPanel());
+ if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
 file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>5000000)throw Error('File too large');const p=JSON.parse(await f.text()),incoming=validateCB(p.battles||p),existing=cbRecords||[],fresh=[];for(const b of incoming){if(![...existing,...fresh].some(x=>cbDuplicate(x,b)))fresh.push(b);}if(!confirm('Import '+fresh.length+' new battles? '+(incoming.length-fresh.length)+' duplicates skipped.'))return;cbRecords=[...existing,...fresh];const saved=autosave();renderCB();alert(saved?'Battle records saved locally.':'Records in memory only — export private JSON before closing.');}catch(e){alert('Import failed: '+e.message);}};
