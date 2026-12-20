@@ -6344,7 +6344,7 @@ function cb28OrcaSummaryPanel(){
  root.append(dbEl('p','help','No CB28 ship deployment screenshots were supplied, so the maps contain editable, clearly unassigned fleet placeholders. The three-supership limit is documented, but not automatically enforced.'));
  const table=dbEl('table','cb-history-player-table'),head=table.createTHead().insertRow();
  for(const title of ['Player','Rank','Battles','WR','Oil','Calendar stat'])head.append(dbEl('th','',title));
- for(const [name,battles,wr,oil,cal,rank] of CB28_ORCA_PLAYERS){const tr=table.createTBody().insertRow();
+ const tbody=table.createTBody();for(const [name,battles,wr,oil,cal,rank] of CB28_ORCA_PLAYERS){const tr=tbody.insertRow();
   for(const value of [name,rank,String(battles),wr.toFixed(2)+'%',oil.toLocaleString(),cal.toLocaleString()])tr.append(dbEl('td','',value));
  }
  const wrap=dbEl('div','');wrap.style.overflowX='auto';wrap.append(table);root.append(wrap);
