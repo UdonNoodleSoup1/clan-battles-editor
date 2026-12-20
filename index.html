@@ -4048,8 +4048,10 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  if(activeSeason==='CB31')analysisPage.append(cb31HistoricalSummaryPanel());
  if(activeSeason==='CB30')analysisPage.append(cb30HistoricalSummaryPanel());
  if(activeSeason==='CB29')analysisPage.append(cb29HistoricalSummaryPanel());
+ if(activeSeason==='CB26')analysisPage.append(cb26ClanResultsPanel());
  if(activeSeason==='CB28')analysisPage.append(cb28OrcaSummaryPanel());
  if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
+ if(activeSeason==='CB26')dataPage.prepend(cb26ClanResultsPanel());
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
 file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>5000000)throw Error('File too large');const p=JSON.parse(await f.text()),incoming=validateCB(p.battles||p),existing=cbRecords||[],fresh=[];for(const b of incoming){if(![...existing,...fresh].some(x=>cbDuplicate(x,b)))fresh.push(b);}if(!confirm('Import '+fresh.length+' new battles? '+(incoming.length-fresh.length)+' duplicates skipped.'))return;cbRecords=[...existing,...fresh];const saved=autosave();renderCB();alert(saved?'Battle records saved locally.':'Records in memory only — export private JSON before closing.');}catch(e){alert('Import failed: '+e.message);}};
@@ -6643,6 +6645,28 @@ function installCB26Strat(){
  seasonStrategyName='strat';idx=targetIndices[0];
  saveStrategyFleetData();storeSeason();renderMapSelect();refresh();autosave();
  $('seasonStatus').textContent='CB26 strategy "strat" added to all seven maps. Original strategies preserved. Export your private project JSON to back it up.';
+}
+function cb26ClanResultsPanel(){
+ const d=cb26VultureHistoricalData(),r=d.results;
+ const root=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ root.id='cb26ClanResultsDashboard';
+ root.append(dbEl('h2','','⚓ CB26 · King Vulture — Clan season results'));
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [value,label] of [
+  [String(r.battles),'Number of Battles'],
+  [r.winRatePercent.toFixed(2)+'%','Victories'],
+  [r.clanMembers+' / '+r.clanCapacity,'Players in the Clan'],
+  [String(r.seasonRecordDisplayed),'Season Record'],
+  [String(r.winStreakSnapshot),'Winning Streak'],
+  [r.wins+'–'+r.losses,'Inferred wins–losses']
+ ]){
+  const tile=dbEl('div','');
+  tile.append(dbEl('strong','',value),dbEl('small','',label));
+  metrics.append(tile);
+ }
+ root.append(metrics,dbEl('p','help',
+  'Source: supplied Season 26 Alpha results screenshot. These are historical clan-wide totals, NOT individual battle records. The 94 Season Record figure is reproduced as displayed; its exact meaning is unverified. 28 wins / 25 losses are inferred from 53 battles and 52.83% victories. Replay-only analytics remain separate.'));
+ return root;
 }
 function cb26VultureSummaryPanel(){
  const d=cb26VultureHistoricalData(),root=dbEl('section','cb-dashboard-card cb34-archive-summary');
