@@ -3845,6 +3845,7 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  if(activeSeason==='CB34')analysisPage.append(cb34HistoricalSummaryPanel());
  if(activeSeason==='CB31')analysisPage.append(cb31HistoricalSummaryPanel());
  if(activeSeason==='CB30')analysisPage.append(cb30HistoricalSummaryPanel());
+ if(activeSeason==='CB29')analysisPage.append(cb29HistoricalSummaryPanel());
  if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
@@ -6138,10 +6139,10 @@ const CB29_RULE_HISTORY=[
  groups:[['Montana','Ohio','Vermont','Wisconsin','Kremlin','Schlieffen','St. Vincent','Ruggiero di Lauria','Gearing','Somers','Harugumo','Yueyang'],['Moskva','Stalingrad','Des Moines','Minotaur','Brisbane','Ragnar','Gdańsk','Khabarovsk','Marceau'],['Kléber','Marseille','San Martín','Svea']]}
 ];
 const CB29_PROFILE_SNAPSHOT=[
- ['Retchy82',261,53.64],['_Ducky_',194,53.61],['sl3epwalka',58,53.45],['Ozdude182',298,52.68],
- ['Crystalken',38,52.63],['Wolfcain',82,52.44],['UdonNoodleSoup',99,50.51],
- ['DrakeQuinz',40,50],['The_Crynek',106,49.06],['niklausmaximus',23,47.83],
- ['Chimpso',46,45.65],['jordysiu915',27,40.74]
+ ['Retchy82',261,53.64,17455,138,'Recruiter'],['_Ducky_',194,53.61,17940,204,'Deputy Commander'],['sl3epwalka',58,53.45,84060,1795,'Recruiter'],['Ozdude182',298,52.68,18585,138,'Recruiter'],
+ ['Crystalken',38,52.63,71225,1492,'Recruiter'],['Wolfcain',82,52.44,38495,624,'Deputy Commander'],['UdonNoodleSoup',99,50.51,96035,1804,'Commander'],
+ ['DrakeQuinz',40,50,68950,1301,'Recruiter'],['The_Crynek',106,49.06,75340,939,'Recruiter'],['niklausmaximus',23,47.83,100385,1801,'Recruiter'],
+ ['Chimpso',46,45.65,45350,1247,'Recruiter'],['jordysiu915',27,40.74,72945,1801,'Recruiter']
 ];
 function cb29SmokingRules(){let initial=CB29_RULE_HISTORY[0];return {
  size:7,tier:10,maxBB:1,classes:['BB','CA','DD'],banned:[...initial.banned],
@@ -6270,6 +6271,18 @@ function ensureCB29WorcesterSvea(){
  for(const name of ['Worcester–Svea Strat A','Worcester–Svea Strat B'])if(!z.strategyFleetData.some(v=>strategyKey(v.name)===strategyKey(name))){z.strategyFleetData.push({name,lineup:Array(7).fill(null),groups:[]});changed=true;}
  return changed;
 }
+function cb29HistoricalSummaryPanel(){
+ const d=cb29SmokingHistoricalSummary(),root=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ root.id='cb29ArchiveSummary';root.append(dbEl('h2','','📜 CB29 · Sea Lion — Clan & Player Snapshot'));
+ root.append(dbEl('p','help','Alpha league · Screenshot archive · Player figures are cumulative profile statistics at capture, not verified CB29-only results.'));
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [v,l] of [['92','Clan battles'],['50%','Victories'],['42 / 50','Members'],['99','Season record (unverified meaning)'],['5','Winning streak']]){const c=dbEl('div','');c.append(dbEl('strong','',v),dbEl('small','',l));metrics.append(c);}root.append(metrics);
+ const table=document.createElement('table');table.style.cssText='width:100%;font-size:12px;border-collapse:collapse';
+ const head=document.createElement('tr');for(const label of ['Player','Rank','Oil','Battles','Win rate','Calendar stat']){const th=document.createElement('th');th.textContent=label;th.style.cssText='text-align:left;padding:7px 5px;border-bottom:1px solid #64748b';head.append(th);}table.append(head);
+ for(const [name,battles,wr,oil,calendarStat,rank] of CB29_PROFILE_SNAPSHOT){const tr=document.createElement('tr');for(const value of [name,rank,oil.toLocaleString(),battles,wr.toFixed(2)+'%',calendarStat.toLocaleString()]){const td=document.createElement('td');td.textContent=value;td.style.cssText='padding:7px 5px;border-bottom:1px solid #334155';tr.append(td);}table.append(tr);}const wrap=document.createElement('div');wrap.style.overflowX='auto';wrap.append(table);root.append(wrap);
+ root.append(dbEl('p','help','Oil and calendar-icon figures are transcribed as displayed; the calendar column’s exact meaning is not established. Last-active dates were omitted because they are relative to screenshot capture.'));
+ root.append(dbButton('↓ Export CB29 snapshot JSON',()=>download(new Blob([JSON.stringify(cb29SmokingHistoricalSummary(),null,2)],{type:'application/json'}),'VKNGS_CB29_Sea_Lion_Player_Snapshot.json'),''));return root;
+}
 function cb29SmokingHistoricalSummary(){
  return {season:'CB29',codename:'Sea Lion',strategy:'Smoking Killz',
   source:'User-supplied development blog, restrictions, strategy screenshots and clan screenshot',
@@ -6278,7 +6291,7 @@ function cb29SmokingHistoricalSummary(){
   mapLayouts:CB29_SMOKING_MAPS.map(map=>({map,variants:map==='Haven'?['A','B']:['A']})),
   ruleHistory:clone(CB29_RULE_HISTORY),
   playerSnapshot:{scope:'Cumulative profile stats as shown at capture; NOT proven season-only; do not add to career totals without deduplication',
-   rows:CB29_PROFILE_SNAPSHOT.map(([name,battles,winRatePercent])=>({name,battles,winRatePercent}))},
+   rows:CB29_PROFILE_SNAPSHOT.map(([name,battles,winRatePercent,oil,calendarStat,rank])=>({name,battles,winRatePercent,oil,calendarStat,rank}))},
   caveats:['Red positions are anonymous tactical roles, not actual enemy ships','Green positions are planning references, not actual replays','Grid positions approximate','Haven variants represent separate saved tactical layouts','Alternatives Libertad / Kremlin are mutually exclusive','Rules changed during season']};
 }
 
