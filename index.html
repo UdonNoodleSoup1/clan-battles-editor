@@ -2083,7 +2083,7 @@ function renderAllSeasonsOverview(){
  const root=allSeasonsView();root.replaceChildren();
  const data=allSeasonsData(),byName=new Map(data.map(d=>[d.season,d]));
  const workspaceNames=Object.keys(seasons).sort((a,b)=>{
-  const num=v=>Number((v.match(/^CB(\\d+)/)||[])[1])||0;
+  const num=v=>Number((v.match(/^CB(\d+)/)||[])[1])||0;
   return num(a)-num(b)||a.localeCompare(b);
  });
  const extra=workspaceNames.filter(n=>!byName.has(n)).map(season=>({
@@ -2092,7 +2092,7 @@ function renderAllSeasonsOverview(){
   strategies:new Set((seasons[season]?.strategySets||[]).flatMap(set=>(set?.items||[]).map(item=>item.name))).size,
   players:0,archive:false
  }));
- const rows=[...data,...extra].sort((a,b)=>(Number((a.season.match(/^CB(\\d+)/)||[])[1])||0)-(Number((b.season.match(/^CB(\\d+)/)||[])[1])||0)||a.season.localeCompare(b.season));
+ const rows=[...data,...extra].sort((a,b)=>(Number((a.season.match(/^CB(\d+)/)||[])[1])||0)-(Number((b.season.match(/^CB(\d+)/)||[])[1])||0)||a.season.localeCompare(b.season));
  const known=data.filter(d=>d.battles>0&&d.wins!=null&&d.losses!=null);
  const battles=known.reduce((a,d)=>a+d.battles,0),wins=known.reduce((a,d)=>a+d.wins,0),losses=known.reduce((a,d)=>a+d.losses,0);
  const best=[...known].sort((a,b)=>b.winRate-a.winRate)[0],worst=[...known].sort((a,b)=>a.winRate-b.winRate)[0];
@@ -2425,7 +2425,7 @@ $('seasonCopyRules').onclick=()=>{openSeasonSetup();if(!seasonRules){$('setupImp
 $('duplicateSeason').onclick=()=>{let n=uniqueSeasonName();if(!n)return;storeSeason();seasons[n]=clone(seasons[activeSeason]);loadSeason(n);autosave();showSeasons();$('seasonStatus').textContent='Season duplicated, including all ship positions.';};
 $('renameSeason').onclick=()=>{let n=$('seasonName').value.trim();if(n===activeSeason)return;if(!n||n.length>60||Object.hasOwn(seasons,n)||['__proto__','constructor','prototype'].includes(n)){$('seasonStatus').textContent='Enter a unique season name.';return;}storeSeason();seasons[n]=seasons[activeSeason];delete seasons[activeSeason];activeSeason=n;renderSeasonSelect();autosave();renderSeasons();};
 $('deleteSeason').onclick=()=>{if(Object.keys(seasons).length<=1||!confirm('Permanently delete '+activeSeason+' and its strategies?'))return;delete seasons[activeSeason];loadSeason(Object.keys(seasons)[0]);autosave();showSeasons();};
-$('seasonSelect').onchange=()=>{let name=$('seasonSelect').value;if(name===ALL_SEASONS_VALUE){showAllSeasonsOverview();return;}storeSeason();loadSeason(name);autosave();if(!$('seasonPage').hidden)renderSeasons();if(!$('pairPage').hidden)renderPairs();if(!$('playerPage').hidden)renderPlayers();if(!$('libraryPage').hidden)renderLibrary();};
+$('seasonSelect').onchange=()=>{let name=$('seasonSelect').value;if(name===ALL_SEASONS_VALUE){showAllSeasonsOverview();return;}if($('seasonPage').dataset.overview==='true'){const overview=$('allSeasonsOverview');if(overview)overview.hidden=true;$('seasonPage').dataset.overview='false';}storeSeason();loadSeason(name);autosave();if(!$('seasonPage').hidden)renderSeasons();if(!$('pairPage').hidden)renderPairs();if(!$('playerPage').hidden)renderPlayers();if(!$('libraryPage').hidden)renderLibrary();};
 $('seasonTab').onclick=showSeasons;$('seasonBack').onclick=()=>showPage(false);
 $('addMap').onclick=()=>$('mapFile').click();$('mapFile').onchange=async()=>{let f=$('mapFile').files[0];$('mapFile').value='';if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>12*1024*1024){$('seasonStatus').textContent='Choose a PNG, JPEG or WebP under 12 MB.';return;}let name=prompt('Map name',f.name.replace(/\.[^.]+$/,''));if(!name||!name.trim())return;try{let im=await createImageBitmap(f),c=document.createElement('canvas');c.width=973;c.height=1043;c.getContext('2d').drawImage(im,0,0,973,1043);im.close();let m={name:name.trim().slice(0,80),image:c.toDataURL('image/webp',0.85)};storeSeason();addBackground(m);let i=maps.length-1;state[i]=fresh(i);rotation.push(i);renderMapSelect();autosave();renderSeasons();$('seasonStatus').textContent='Map imported and added to '+activeSeason+'.';}catch(e){$('seasonStatus').textContent='Could not import map: '+e.message;}};
 const ratingOrder=['Unicum','Great','Good','Average','Below Average','Bad',''];
