@@ -6399,6 +6399,38 @@ function upgradeCB28DuckyThree(){
  }
  return changed;
 }
+
+/* CB28 Ducky 3a Jacksonville: Kremlin and Cassard variant. */
+const CB28_DUCKY_THREE_A_NAME='Ducky 3a Jacksonville';
+const CB28_DUCKY_THREE_A_ROSTER=[['Novo','CA','Novosibirsk supership cruiser'],['Conde','CA','Condé supership cruiser'],['Henri','CA','Henri IV cruiser'],['Kremlin','BB','Kremlin battleship'],['Jacksonville','CA','Supership cruiser'],['Gearing','DD','Destroyer'],['Cassard','DD','Destroyer']];
+const CB28_DUCKY_THREE_A_GRID={"Hotspot":{"red":[[3.6,4.6],[1.25,3.9],[1.25,4.4],[5.8,4],[5.3,4.35],[5.15,4.85],[1.8,4.9]],"green":[[3.9,6.35],[1.25,6.9],[1.25,6.35],[5.8,7.2],[5.3,6.7],[5.1,6.2],[1.7,5.8]]},"Tears of the Desert":{"red":[[4.9,3.65],[3.3,1.9],[4,1.9],[6.1,3.7],[7,5.1],[6.7,5.55],[3.5,3.1]],"green":[[3,4.7],[1.25,3.3],[1.25,3.8],[3.7,5.85],[4.7,6.8],[5.1,6.35],[2.7,3.5]]},"Shatter":{"red":[[5.7,4.9],[10.1,4.45],[10.1,4.95],[6.9,4.9],[7.8,4.95],[8.1,5.5],[10,5.45]],"green":[[5.7,6.95],[10,7.4],[10,6.85],[6.9,6.95],[7.9,6.85],[8.1,6.2],[10,6.05]]},"Northern Waters":{"red":[[1.3,3.4],[10.25,3.75],[10.25,4.3],[7.5,3.65],[5.3,4.1],[5.1,4.5],[9.1,4.85]],"green":[[3.1,7.75],[10.25,6.7],[10.25,6.1],[7.4,7.2],[5.4,7.05],[5.2,6.5],[9.1,5.95]]},"North":{"red":[[7.8,4.25],[10.1,4.3],[9.9,3.7],[7.2,3.55],[5.3,4.05],[5.1,4.45],[9.8,4.9]],"green":[[7.8,6.4],[9.9,7.25],[10.1,6.7],[7.1,6.95],[5.4,7.15],[5.2,6.6],[9.8,5.8]]},"Land of Fire":{"red":[[3,4.25],[1.55,3.6],[1.25,4.2],[5.2,3.65],[4.1,4.35],[3.65,4.75],[5.1,4.75]],"green":[[3,6.6],[1.75,6.55],[1.25,6.05],[5.2,6.7],[3.9,6.45],[3.5,5.95],[5.1,5.95]]},"Islands of Ice":{"red":[[7,4.2],[9.9,4.05],[10.2,4.55],[5,4.05],[5.8,4.55],[5.9,5.1],[8.5,5.05]],"green":[[7.2,6.2],[10,7.05],[10.2,6.4],[4.9,6.95],[5.7,6.55],[5.8,6.05],[8.5,5.85]]}};
+function cb28DuckyThreeAShips(mapName){
+ const pos=CB28_DUCKY_THREE_A_GRID[mapName];if(!pos)throw Error('Missing Ducky 3a map '+mapName);
+ return ['red','green'].flatMap(team=>CB28_DUCKY_THREE_A_ROSTER.map(([name,cls,role],j)=>{
+  const [col,row]=pos[team][j];return {id:team+j,team,name,cls,role,
+  x:Math.max(33,Math.min(941,Math.round(38+(col-1)*99))),
+  y:Math.max(106,Math.min(995,Math.round(115+(row-1)*95))),angle:180};
+ }));
+}
+function upgradeCB28DuckyThreeA(){
+ const z=seasons.CB28;if(!z)return false;
+ const ids=CB28_ORCA_MAPS.map(n=>maps.findIndex(m=>m.name===n));
+ if(ids.some(i=>i<0))return false;
+ let changed=false;
+ if(!Array.isArray(z.strategySets))z.strategySets=[];
+ if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ for(const i of ids){
+  if(!z.strategySets[i]){const existing=z.maps?.[i]||fresh(i,z.roster);
+   z.strategySets[i]={active:'main',items:[{id:'main',name:'Original CB28 planning',ships:clone(existing),arrows:[]}]};changed=true;}
+  if(!z.strategySets[i].items.some(v=>v.name===CB28_DUCKY_THREE_A_NAME)){
+   z.strategySets[i].items.push({id:'cb28-ducky-3a-jacksonville',name:CB28_DUCKY_THREE_A_NAME,ships:cb28DuckyThreeAShips(maps[i].name),arrows:[]});changed=true;
+  }
+ }
+ if(!z.strategyFleetData.some(v=>v.name===CB28_DUCKY_THREE_A_NAME)){
+  z.strategyFleetData.push({name:CB28_DUCKY_THREE_A_NAME,lineup:Array(7).fill(null),groups:[]});changed=true;
+ }
+ return changed;
+}
 function ensureCB28Orca(){
  if(Object.hasOwn(seasons,'CB28'))return false;
  const ids=CB28_ORCA_MAPS.map(n=>maps.findIndex(m=>m.name===n));
@@ -6476,7 +6508,7 @@ function cb29SmokingHistoricalSummary(){
   caveats:['Red positions are anonymous tactical roles, not actual enemy ships','Green positions are planning references, not actual replays','Grid positions approximate','Haven variants represent separate saved tactical layouts','Alternatives Libertad / Kremlin are mutually exclusive','Rules changed during season']};
 }
 
-ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateImport').onclick=()=>$('load').click();
