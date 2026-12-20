@@ -2238,7 +2238,7 @@ function importProject(p){p=normalizeLegacyCruiserClass(p);const importedCB=vali
  if(p.fleetSpecs!==undefined){fleetSpecs=fleetValidate(p.fleetSpecs);try{localStorage.setItem(FLEET_SPEC_KEY,JSON.stringify(fleetSpecs));}catch(e){}}
  if(p.shipBuilds!==undefined)shipBuilds=cleanShipBuilds(p.shipBuilds);
  shipPublicProfiles=sbCleanWGDatabase(p.shipPublicProfiles||{});
- cbImportPfrSnapshots(p.pfrSnapshots);ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB26Vulture();loadSeason(p.activeSeason);}
+ cbImportPfrSnapshots(p.pfrSnapshots);ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB26Vulture();ensureCB26Crystal();loadSeason(p.activeSeason);}
 function importLegacy(p){if(!valid(p.maps))throw Error('Not a valid editor save.');if(p.groups!==undefined&&!validGroups(p.groups,initialRoster))throw Error('Invalid pairings in save.');let n='CB36';if(Object.hasOwn(seasons,n)){let k=2;while(Object.hasOwn(seasons,'CB36 import '+k))k++;n='CB36 import '+k;}let r=p.maps[0].slice(0,7).map(s=>[s.name,s.cls,s.role||'Unassigned role']);seasons[n]={roster:r,rotation:[0,1,2,3,4,5,6],maps:clone(p.maps),arrows:maps.map(()=>[]),index:Math.max(0,Math.min(6,p.index|0)),groups:p.groups?clone(p.groups):defaultGroups(),groupMove:p.groupMove!==false};loadSeason(n);}
 function record(seasonSlot=null){let snapshot={idx,ships:clone(ships()),arrows:clone(arrows[idx]||[])};if(seasonSlot!==null){syncStrategies();snapshot.strategySets=clone(strategySets);snapshot.slot=seasonSlot;snapshot.roster=clone(roster[seasonSlot]);snapshot.identities=state.map(f=>f.filter(t=>slotOf(t)===seasonSlot).map(t=>({id:t.id,name:t.name,cls:t.cls})));}undo.push(snapshot);if(undo.length>80)undo.shift();$('undo').disabled=false;}
 // Flat tactical symbols reconstructed from the official WoWS class emblems
@@ -6646,6 +6646,33 @@ function installCB26Strat(){
  saveStrategyFleetData();storeSeason();renderMapSelect();refresh();autosave();
  $('seasonStatus').textContent='CB26 strategy "strat" added to all seven maps. Original strategies preserved. Export your private project JSON to back it up.';
 }
+
+/* CB26 Crystal: seven user-supplied tactical screenshots, not battle replays. */
+const CB26_CRYSTAL_FLEET=[['Kremlin','BB'],['Montana','BB'],['Marseille','CA'],['Brisbane','CA'],['San Martín','CA'],['Harugumo','DD'],['Ragnar','DD']];
+const CB26_CRYSTAL_COORDS={"North":{"red":[[4.7,4.1],[6.4,3.6],[1.4,4.5],[2.3,4.6],[8.9,3.7],[2.1,5.3],[3.7,5.1]],"green":[[4.7,5.9],[6.4,6.5],[1.5,7],[2.5,7],[8.9,6.7],[2.3,6.2],[3.7,6.1]]},"Crash Zone Alpha":{"red":[[4,6],[1.6,6.1],[0.8,6.4],[5.7,2.7],[7.6,1.4],[6.4,3],[2,7.3]],"green":[[4.6,6.9],[2.4,9.2],[1.4,9.2],[8.3,5.4],[9.4,4.7],[8.1,4.8],[3,7.9]]},"Islands of Ice":{"red":[[7,4.2],[5,4.2],[9.1,4.5],[7.6,3.8],[1.8,4],[8,4.2],[7.3,4.9]],"green":[[6.9,7.1],[5,6.6],[9.1,6.2],[7.9,7.1],[1.8,6.8],[8.2,6.5],[7.2,6.2]]},"Warrior’s Path":{"red":[[7.7,4.6],[4.2,3.5],[9.5,4.5],[8.4,4.4],[2.3,3.7],[8.8,4.8],[5.4,5.3]],"green":[[8.2,6.4],[4.1,7],[9.7,6.7],[8.9,6.7],[2.2,7.1],[9,6.1],[5.7,6.2]]},"Hotspot":{"red":[[8.4,4.5],[6.2,3.9],[9.5,4.4],[8.9,4.2],[3,3.6],[9,4.8],[7,4.8]],"green":[[8.3,6.2],[6.2,7],[9.7,6.2],[9,6.2],[3.2,7.2],[9,5.9],[7.2,5.9]]},"Sleeping Giant":{"red":[[6.3,4],[3.5,4.3],[9.5,4.1],[2,4.6],[2.1,3.9],[8.6,5],[8,5.3]],"green":[[6.3,7],[3.6,7],[9.7,6.9],[8,7.2],[2.2,7.4],[8.4,6.3],[7.5,6]]},"Northern Waters":{"red":[[8,4.5],[4.3,3.5],[9.5,5.1],[8.5,5],[1.6,3.9],[8.8,5.4],[8,5.3]],"green":[[7.9,6.4],[4.3,7.5],[9.4,6.1],[8.6,6.7],[1.7,7.3],[8.5,6],[8.1,6]]}};
+function cb26CrystalShips(mapName){
+ const coords=CB26_CRYSTAL_COORDS[mapName];
+ return ['red','green'].flatMap(team=>CB26_CRYSTAL_FLEET.map(([name,cls],j)=>{
+  const [col,row]=coords[team][j];
+  return {id:team+j,team,name,cls,role:'CB26 Crystal screenshot',x:Math.round(13+(col-.5)*94.7),y:Math.round(82+(row-.5)*94.7),angle:180};
+ }));
+}
+function ensureCB26Crystal(){
+ const z=seasons.CB26;if(!z)return false;
+ let changed=false;
+ for(const [mapName] of Object.entries(CB26_CRYSTAL_COORDS)){
+  const i=maps.findIndex(m=>m.name===mapName),set=z.strategySets?.[i];
+  if(i<0||!set||set.items.some(v=>strategyKey(v.name)===strategyKey('Crystal'))||set.items.length>=40)continue;
+  set.items.push({id:'cb26-crystal-'+i,name:'Crystal',ships:cb26CrystalShips(mapName),arrows:[]});
+  changed=true;
+ }
+ if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ if(!z.strategyFleetData.some(v=>strategyKey(v.name)===strategyKey('Crystal'))){
+  z.strategyFleetData.push({name:'Crystal',lineup:Array(7).fill(null),groups:[]});changed=true;
+ }
+ return changed;
+}
+
 function cb26ClanResultsPanel(){
  const d=cb26VultureHistoricalData(),r=d.results;
  const root=dbEl('section','cb-dashboard-card cb34-archive-summary');
@@ -6686,7 +6713,7 @@ function cb26VultureSummaryPanel(){
  for(const p of d.playerSnapshot.rows){const row=body.insertRow();
   for(const v of [p.name,String(p.battles),p.winRatePercent.toFixed(2)+'%'])row.append(dbEl('td','',v));}
  const wrap=dbEl('div','aso-table-wrap');wrap.append(table);
- root.append(dbEl('h3','','Screenshot deployment · strat'),dbEl('p','help','Seven supplied map screenshots: Kremlin, Brisbane, Venezia, Colombo, Henri, Gearing and Daring. Add as a separate editable strategy without replacing existing strategies.'),dbButton('Add CB26 strategy “strat”',installCB26Strat,'primary'),dbEl('h3','','Player profile snapshot'),dbEl('p','help',d.playerSnapshot.description),wrap,
+ root.append(dbEl('h3','','Screenshot deployment · strat'),dbEl('p','help','Seven supplied map screenshots: Kremlin, Brisbane, Venezia, Colombo, Henri, Gearing and Daring. Add as a separate editable strategy without replacing existing strategies.'),dbButton('Add CB26 strategy “strat”',installCB26Strat,'primary'),dbEl('p','help','Crystal is a separate seven-map deployment imported from your screenshots; original strat is preserved.'),dbEl('h3','','Player profile snapshot'),dbEl('p','help',d.playerSnapshot.description),wrap,
  dbEl('p','help','Screenshot deployments are available through the “strat” import button above. Positions are approximate transcriptions and can be adjusted in the map editor.'));
  return root;
 }
@@ -6962,7 +6989,7 @@ function cb29SmokingHistoricalSummary(){
   caveats:['Red positions are anonymous tactical roles, not actual enemy ships','Green positions are planning references, not actual replays','Grid positions approximate','Haven variants represent separate saved tactical layouts','Alternatives Libertad / Kremlin are mutually exclusive','Rules changed during season']};
 }
 
-ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();ensureCB26Vulture();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();upgradeCB28DuckyFour();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+ensureCB29SmokingKillz();ensureCB29RagnarHitsquad();ensureCB29KhabaHitsquad();ensureCB29XStrat();ensureCB29WorcesterSvea();ensureCB28Orca();ensureCB26Vulture();ensureCB26Crystal();upgradeCB28Ducky();upgradeCB28DuckyTwo();upgradeCB28DuckyThree();upgradeCB28DuckyThreeA();upgradeCB28DuckyFour();ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateRecoveryExport').onclick=()=>{try{
