@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.20</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.21</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -5708,7 +5708,127 @@ function upgradeCB31References(){
  return changed;
 }
 
-ensureDatabase();seasons=Object.create(null);storeSeason();ensureCB34Seed();ensureCB32HistoricalSeasons();ensureCB31HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
+ensureDatabase();seasons=Object.create(null);storeSeason();ensureCB34Seed();ensureCB32HistoricalSeasons();
+/* v1.12.21 — CB30 Man o' War historical reference.
+   Ship coordinates are estimated from user-supplied map screenshots. The
+   "Krem/Colo" battleship is intentionally an unresolved alternative, NOT
+   evidence both ships sailed or that either particular ship was used. */
+const CB30_MAP_ORDER=['Hotspot','Land of Fire','Sea of Fortune','Tears of the Desert','Shatter','Loop','Northern Waters'];
+const CB30_FLEET=[
+ ['Kremlin / Colombo','BB','Unresolved screenshot alternative: Kremlin OR Cristoforo Colombo'],
+ ['Petropavlovsk','CA','Radar cruiser'],
+ ['Alexander Nevsky','CA','Long-range radar cruiser'],
+ ['Napoli','CA','Napoli flank A'],
+ ['Napoli','CA','Napoli flank B'],
+ ['Gearing','DD','Spotting and smoke utility'],
+ ['Cassard','DD','Flank destroyer']
+];
+// Grid coordinates: columns 1–10, rows A–J 1–10, in CB30_FLEET order.
+// Each red and green placement is a separate spawn illustration.
+const CB30_GRID={
+ 'Hotspot':[
+  [[5.8,4.1],[3.9,4.9],[5.3,4.5],[1.8,4.2],[1.4,4.8],[5.1,4.9],[1.2,5.2]],
+  [[5.8,7.4],[4.1,6.8],[5.3,7.1],[1.5,6.8],[1.9,7.1],[5.1,6.5],[1.3,6.1]]
+ ],
+ 'Land of Fire':[
+  [[5.6,4.1],[3.3,3.3],[3.5,4.5],[1.7,4.6],[1.3,5.1],[3.2,5],[5.4,4.8]],
+  [[5.6,7.7],[3.2,6.8],[4,6.7],[1.4,6.7],[1.8,7],[3.6,6.1],[5,6.1]]
+ ],
+ 'Sea of Fortune':[
+  [[6.6,4.6],[5,4.2],[8.1,4],[2.9,4.5],[2.2,5.1],[8.1,4.6],[4.8,5.3]],
+  [[6.5,7.1],[5.2,6.9],[7.5,7.3],[2.2,6.2],[2.6,6.6],[7.6,6.7],[4.8,5.9]]
+ ],
+ 'Tears of the Desert':[
+  [[5.9,3.6],[5.1,3.4],[7.4,5],[3.1,1.7],[4.1,1.7],[7.1,5.6],[3.8,2.7]],
+  [[4.1,6.1],[3.2,4.9],[5.2,6.7],[1.1,2.9],[1.1,2.3],[5.8,6.5],[2.7,3.5]]
+ ],
+ 'Shatter':[
+  [[4.3,4.6],[7.6,5.5],[3,4.4],[9.3,3.3],[9.5,4],[2.7,5],[9.9,4.7]],
+  [[4.1,7.2],[7.6,6.1],[3,7.1],[9.4,6.5],[9.5,7],[2.6,6.5],[9.9,6]]
+ ],
+ 'Loop':[
+  [[4.9,4.6],[6.9,4.1],[4.1,4.4],[1.8,4.8],[1.3,5.3],[3.9,4.9],[2.9,5.7]],
+  [[4.9,7.2],[6.8,7.2],[4.1,7.1],[1.4,6.1],[1.7,7],[4.2,6.4],[2.9,5.9]]
+ ],
+ 'Northern Waters':[
+  [[6.9,4.7],[1.7,3.8],[5.1,4.3],[9.3,4.3],[9.8,4.9],[5.1,4.9],[9.9,5.5]],
+  [[6.9,7.3],[1.7,7.7],[5.1,6.8],[9.3,6.8],[9.7,6.3],[5.1,6.1],[9.9,6]]
+ ]
+};
+const CB30_SOURCE='https://worldofwarships.eu/en/news/general-news/classified-documents-in-clan-battles/';
+const CB30_BANNED=['Louisiana','Komissar','Hildebrand'];
+const CB30_ONE_SLOT=['Lüshun','Gdańsk','Svea','San Martin','Brisbane','Brisbane B','Stalingrad','Moskva','Bungo','Ruggiero di Lauria','Cristoforo Colombo','Marseille','Daring','Thunderer','Somers','Des Moines','Montana','BA Montana','Wisconsin','Ohio'];
+const CB30_ZERO_SLOT=['Vermont','St. Vincent','Kléber','Kléber CLR','Marceau','Napoli','Napoli B','Kremlin','Alexander Nevsky','Petropavlovsk','Libertad','Småland','Ragnar'];
+// Target categories and their buffs transcribed from supplied Classified Document table.
+const CB30_DOCUMENT_GROUPS=[
+ {targetShips:['Grosser Kurfürst','Preussen','Schlieffen','Libertad','Kremlin','Sicilia','Ohio'],attack:{allDamagePercent:12.5,fireFloodDamagePercent:25},defense:{mainBatteryDamageTakenPercent:-5,secondaryDamageTakenPercent:-10}},
+ {targetShips:['Irresistible','Bourgogne','République','Mecklenburg','St. Vincent','Incomparable','Oregon','Rhode Island','Cristoforo Colombo','Willem de Eerste','Montana','Wisconsin'],attack:{allDamagePercent:10},defense:{allDamageTakenPercent:-10}},
+ {targetShips:['Shikishima','Yamato','Vermont','Slava','Conqueror','Ruggiero di Lauria','Bungo','Thunderer'],attack:{allDamagePercent:10},defense:{allDamageTakenPercent:-10,enemyShellDispersionPercent:40}},
+ {targetShips:['Petropavlovsk','Varese','Sevastopol','Defence','Marseille','Puerto Rico','Moskva','Stalingrad'],attack:{allDamagePercent:15,fireFloodDamagePercent:25},defense:{}},
+ {targetShips:['Alexander Nevsky','Colbert','Brisbane','Smolensk','Svea','Minotaur','Plymouth','Austin','Worcester','San Martin','Des Moines'],attack:{allDamagePercent:10,ownMainShellDispersionAgainstTargetPercent:-8},defense:{enemyShellDispersionPercent:30}},
+ {targetShips:['Napoli','Cerberus','Brennus','Henri IV','Hindenburg','Venezia','Yoshino','Zaō','Prins van Oranje','Incheon','Castilla','Gibraltar','Goliath','Monmouth','Salem'],attack:{},defense:{mainBatteryDamageTakenPercent:-15,fireChanceTakenPercent:-30}},
+ {targetShips:['Kitakami','Yari','Yodo','Gouden Leeuw','Utrecht','Jinan'],attack:{},defense:{fireChanceTakenPercent:-20,floodChanceTakenPercent:-20,torpedoDamageTakenPercent:-15,bombDamageTakenPercent:-15}},
+ {targetShips:['Ragnar','Kléber','Marceau','Vampire II','Gdańsk','Elbing','Alberico da Barbiano','Attilio Regolo','Harugumo','Delny','Khabarovsk','Álvaro de Bazán','Druid','Burrows','Forrest Sherman','Hull'],attack:{},defense:{mainBatteryDamageTakenPercent:-15,fireChanceTakenPercent:-30}},
+ {targetShips:['Småland','Georg Hoffmann','Z-42','Z-52','Hayate','Tromp','Lüshun','Grozovoi','Daring'],attack:{},defense:{allDamageTakenPercent:-20}},
+ {targetShips:['Halland','Cassard','Shimakaze','La Pampa','Yueyang','Gearing','Somers'],attack:{allDamagePercent:7.5,ownMainShellDispersionAgainstTargetPercent:-4},defense:{torpedoDamageTakenPercent:-15}}
+];
+function cb30DocSlots(name){
+ if(CB30_ZERO_SLOT.some(n=>n.toLowerCase()===String(name).toLowerCase()))return 0;
+ if(CB30_ONE_SLOT.some(n=>n.toLowerCase()===String(name).toLowerCase()))return 1;
+ return 2;
+}
+function cb30Rules(){
+ return {size:7,tier:10,maxBB:1,classes:['BB','CA','DD'],banned:clone(CB30_BANNED),limits:[],
+ sourceNote:'CB30 Man o’ War · 14.5 · Classified Documents · '+CB30_SOURCE,
+ archiveNote:'The CB30 battleship marker “Kremlin / Colombo” is a screenshot alternative, not a ship in-game. Choose one before fielding the strategy. Classified Documents provide targeted attack/defense modifiers; slot counts are tracked in the historical summary, not enforced as ship bans.'};
+}
+function cb30Ships(mapName){
+ const grid=CB30_GRID[mapName];if(!grid)throw Error('Unknown CB30 map: '+mapName);
+ return ['red','green'].flatMap((team,t)=>CB30_FLEET.map(([name,cls,role],j)=>{
+  const [col,row]=grid[t][j];
+  return {id:team+j,team,name,cls,role,
+   x:Math.max(33,Math.min(941,Math.round(38+(col-1)*99))),
+   y:Math.max(106,Math.min(995,Math.round(115+(row-1)*95))),angle:180};
+ }));
+}
+function ensureCB30HistoricalSeason(){
+ if(Object.hasOwn(seasons,'CB30'))return false;
+ const ids=CB30_MAP_ORDER.map(n=>maps.findIndex(m=>m.name===n));
+ if(ids.some(i=>i<0))throw Error('CB30 map missing from map library');
+ const roster=clone(CB30_FLEET),name='Tier X · Classified Documents reference';
+ const positions=maps.map((m,i)=>ids.includes(i)?cb30Ships(m.name):fresh(i,roster));
+ const strategySets=maps.map((m,i)=>ids.includes(i)?{active:'cb30-historical',
+  items:[{id:'cb30-historical',name,ships:clone(positions[i]),arrows:[]}]}:null);
+ seasons.CB30={roster,rotation:ids,maps:positions,arrows:maps.map(()=>[]),strategySets,
+  activeStrategyName:name,strategyFleetData:[{name,lineup:Array(7).fill(null),groups:[]}],
+  fleetLayouts:[],restrictions:cb30Rules(),index:ids[0],groups:[],groupMove:true,
+  lineup:Array(7).fill(null),competencyTier:'Main Sheet'};
+ return true;
+}
+function upgradeCB30References(){
+ const z=seasons.CB30;if(!z)return false;
+ const ids=CB30_MAP_ORDER.map(n=>maps.findIndex(m=>m.name===n));if(ids.some(i=>i<0))return false;
+ let changed=false;if(!Array.isArray(z.rotation))z.rotation=[];
+ if(!Array.isArray(z.maps))z.maps=[];if(!Array.isArray(z.arrows))z.arrows=[];
+ if(!Array.isArray(z.strategySets))z.strategySets=[];if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+ const name='Tier X · Classified Documents reference';
+ for(const i of ids){
+  if(!z.rotation.includes(i)){z.rotation.push(i);changed=true;}
+  if(!z.maps[i]){z.maps[i]=cb30Ships(maps[i].name);changed=true;}
+  if(!z.strategySets[i]){z.strategySets[i]={active:'main',
+   items:[{id:'main',name:'Existing layout',ships:clone(z.maps[i]),arrows:clone(z.arrows[i]||[])}]};changed=true;}
+  if(!z.strategySets[i].items.some(v=>strategyKey(v.name)===strategyKey(name))&&z.strategySets[i].items.length<40){
+   z.strategySets[i].items.push({id:'cb30-historical',name,ships:cb30Ships(maps[i].name),arrows:[]});changed=true;
+  }
+ }
+ if(!z.strategyFleetData.some(v=>strategyKey(v.name)===strategyKey(name))){
+  z.strategyFleetData.push({name,lineup:Array(7).fill(null),groups:[]});changed=true;}
+ if(!z.restrictions||!z.restrictions.banned?.length&&!z.restrictions.limits?.length){
+  z.restrictions=cb30Rules();changed=true;}
+ return changed;
+}
+
+ensureCB31HistoricalSeason();ensureCB30HistoricalSeason();const cleanStartup=clone(pack());renderSeasonSelect();renderMapSelect();
 function unlockWorkspace(){storageReady=true;document.body.classList.remove('privacy-locked');$('privacyGate').hidden=true;$('upgradeNotice').hidden=true;refresh();}
 function gateError(msg){$('gateStatus').textContent=msg;}
 $('gateImport').onclick=()=>$('load').click();
