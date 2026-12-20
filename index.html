@@ -6534,6 +6534,36 @@ const CB25_SUPPORT_CONSUMABLES=[
  {name:'Coordinated Fire',classes:['DD','CA'],maxTeam:2,charges:1,cooldown:180,action:20,preparation:60,rangeKm:14,
   effect:'Allied main-battery dispersion against selected enemy ship -15%.'}
 ];
+/* CB25 user-supplied strategy slides. A proposal, not verified match fleet or positions. */
+const CB25_BIG_LITTLE_STRATEGY={
+ name:'big LITTLE battlegroups',
+ source:'User-provided CB25 Strategy Concept and Strategy Details slides',
+ status:'Historical planning concept; not replay-confirmed, no deployment coordinates',
+ concept:[
+  'Overwhelm the enemy team with a greater HP pool and firepower.',
+  'Stay mobile with faster ships (except enemy destroyers).',
+  'Enemy DDs are not our concern (original strategic assumption, not an established tactical fact).'
+ ],
+ groups:[
+  {name:'Pushing Group',purpose:'Push towards the main objective and overwhelm enemy forces',slots:[
+   {class:'BB',ships:['Schlieffen'],consumable:'Coordinated Emergency Repairs'},
+   {class:'DD',ships:['Yueyang','Gearing','Shimakaze'],consumable:'Drop Minefield',sourceLabel:'YY/Gearing/Shima'},
+   {class:'CA',ships:['Napoli','Marseille'],consumable:'Drop Minefield'},
+   {class:'CA',ships:['Napoli','Marseille'],consumable:'Coordinated Emergency Repairs'},
+   {class:'CA',ships:['Petropavlovsk','Puerto Rico'],consumable:'Coordinated Emergency Repairs',sourceLabel:'Petro/PR'}
+  ]},
+  {name:'Defending Group',purpose:'Defend capture points and distract enemy ships',slots:[
+   {class:'BB',ships:['Kremlin'],consumable:'Coordinated Emergency Repairs'},
+   {class:'CA',ships:['Napoli','San Martín'],consumable:'Coordinated Emergency Repairs'}
+  ]}
+ ],
+ tacticalCautions:[
+  'Coordinated Emergency Repairs does not stack; stagger activation so only one team-wide heal is active at a time.',
+  'A slot listing several ships represents alternatives, not multiple ships.',
+  'The plan has two battleships and five other ships, within the stated two-BB cap.',
+  'The original plan deliberately deprioritises enemy DDs. This is a historical planning assumption, not recommended as universal practice.'
+ ]
+};
 function cb25SupportRules(){return {
  size:7,tier:10,maxBB:2,classes:['BB','CA','DD'],banned:[],limits:[],
  sourceNote:'CB25 support-consumables season: user supplied official rules screenshot, 22 May–10 June 2024.',
@@ -6550,6 +6580,7 @@ function cb25SupportHistoricalData(){return {
  format:{size:7,tier:10,maxBattleships:2,classes:['BB','CA','DD'],banned:[],limits:[]},
  maps:[],mapEvidence:'No map rotation screenshot supplied. Workspace map is a placeholder, not a historical map.',
  supportConsumables:CB25_SUPPORT_CONSUMABLES.map(c=>({...c})),
+ strategyConcept:clone(CB25_BIG_LITTLE_STRATEGY),
  unavailableSupportConsumables:['Iron Curtain','Call Patrol Bombers'],
  playerSnapshot:{description:'Exact in-game player rows at capture. These may be lifetime/cumulative CB profile statistics and must not be misrepresented as season-only.',
   rows:CB25_SUPPORT_PLAYERS.map(([name,battles,winRatePercent])=>({name,battles,winRatePercent}))},
@@ -6593,7 +6624,25 @@ function cb25SupportPanel(){
  for(const c of d.supportConsumables){const tr=cb.insertRow();for(const value of [c.name,c.classes.join(', '),String(c.maxTeam),c.charges+' / '+c.cooldown+'s',c.effect])tr.append(dbEl('td','',value));}
  const cw=dbEl('div','aso-table-wrap');cw.append(ct);support.append(cw);
  support.append(dbEl('p','help','Available consumables are class-restricted; the listed maximum is the total across a division. Iron Curtain and Call Patrol Bombers were unavailable.'));
- root.append(support,dbEl('p','help',d.mapEvidence));
+ root.append(support);
+ const strat=d.strategyConcept,concept=dbEl('details','cb34-archive-details');concept.open=true;
+ concept.append(dbEl('summary','','🧭 Strategy concept — '+strat.name));
+ concept.append(dbEl('p','help','Historical planning slide, not evidence of a lineup used in the 30 recorded clan battles.'));
+ const aims=dbEl('ul','');
+ for(const aim of strat.concept){const li=dbEl('li','',aim);aims.append(li);}
+ concept.append(dbEl('h3','','Strategy concept'),aims);
+ const st=dbEl('table','cb-history-player-table'),sh=st.createTHead().insertRow();
+ for(const label of ['Battlegroup','Role','Slot','Ship choices (alternatives)','Assigned support consumable'])sh.append(dbEl('th','',label));
+ const sb=st.createTBody();
+ for(const group of strat.groups)group.slots.forEach((slot,i)=>{
+  const row=sb.insertRow();
+  for(const v of [group.name,group.purpose,(i+1)+' · '+slot.class,slot.sourceLabel||slot.ships.join(' / '),slot.consumable])
+   row.append(dbEl('td','',v));
+ });
+ const sw=dbEl('div','aso-table-wrap');sw.append(st);concept.append(dbEl('h3','','Five-ship pushing group / two-ship defending group'),sw);
+ const cautions=dbEl('ul','');for(const note of strat.tacticalCautions)cautions.append(dbEl('li','',note));
+ concept.append(dbEl('h3','','Tactical notes and source limitations'),cautions);
+ root.append(concept,dbEl('p','help',d.mapEvidence));
  root.append(dbButton('↓ Export CB25 official screenshot transcription',()=>download(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),'CB25_Support_Consumables_Archive.json'),'primary'));
  return root;
 }
