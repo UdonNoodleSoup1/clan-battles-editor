@@ -2070,7 +2070,7 @@ function allSeasonsData(){
     if(label&&!/^(?:Original CB28 planning|Orca · Unassigned historical fleet)$/i.test(label))strategies.add(label);}
   const archivePlayers=d.playerSnapshot?.rows?.length||0;
   return {season,name:d.seasonName||d.codename||season,battles,wins,losses,winRate:Number.isFinite(winRate)?winRate:null,
-   maps:workspace?.rotation?.length||d.maps?.length||d.mapRotation?.length||null,
+   maps:season==='CB25'?0:(workspace?.rotation?.length||d.maps?.length||d.mapRotation?.length||null),
    strategies:strategies.size,players:archivePlayers,archive:true};
  });
 }
