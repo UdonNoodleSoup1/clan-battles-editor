@@ -1707,6 +1707,32 @@ html{scrollbar-gutter:stable}
 .cb-history-player-table th,.cb-history-player-table td{padding:7px 6px;text-align:left;border-bottom:1px solid #345063}
 @media(max-width:620px){.cb-history-player-kpis{grid-template-columns:1fr 1fr}.cb-historical-player-section{padding:9px}}
 .cb-archive-performance-row{background:rgba(119,164,190,.055)}.cb-archive-tag{font-size:9px;font-weight:700;padding:2px 4px;margin-left:6px;border:1px solid #668aa0;border-radius:4px;color:#b5d7e8}.cb-archive-wr{font-weight:700;white-space:nowrap}
+
+/* All-seasons comparison is a read-only workspace, not a synthetic editable season. */
+#seasonPage[data-overview="true"] > :not(#allSeasonsOverview){display:none!important}
+#allSeasonsOverview{display:grid;gap:16px;width:100%;box-sizing:border-box}
+#allSeasonsOverview[hidden]{display:none!important}
+#allSeasonsOverview .aso-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#allSeasonsOverview .aso-head h2{margin:0;font-size:22px}
+#allSeasonsOverview .aso-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+#allSeasonsOverview .aso-card{border:1px solid #395268;background:#122838;padding:13px;border-radius:10px;display:flex;flex-direction:column;gap:6px}
+#allSeasonsOverview .aso-card strong{font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}
+#allSeasonsOverview .aso-card small,#allSeasonsOverview .aso-note{color:#a8bdc9}
+#allSeasonsOverview .aso-table-wrap{overflow:auto}
+#allSeasonsOverview table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+#allSeasonsOverview th,#allSeasonsOverview td{padding:10px;border-bottom:1px solid #324a5c;text-align:left}
+#allSeasonsOverview th{background:#1b3546;color:#d0e2ee;position:sticky;top:0}
+#allSeasonsOverview tr[data-missing="true"]{opacity:.68}
+#allSeasonsOverview .aso-bar{width:100%;height:13px;background:#243c49;border-radius:7px;overflow:hidden}
+#allSeasonsOverview .aso-bar span{display:block;height:100%;background:#56c4a6}
+#allSeasonsOverview .aso-chart{display:flex;align-items:end;gap:12px;min-height:175px;padding:10px 0}
+#allSeasonsOverview .aso-chart-item{flex:1;max-width:135px;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#allSeasonsOverview .aso-chart-item .aso-column{background:#4faeaa;width:70%;border-radius:6px 6px 0 0;min-height:3px}
+#allSeasonsOverview .aso-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#allSeasonsOverview button{cursor:pointer}
+#allSeasonsOverview .aso-muted{color:#93aab9}
+@media(max-width:700px){#allSeasonsOverview .aso-head h2{font-size:18px}#allSeasonsOverview th,#allSeasonsOverview td{padding:7px}}
+
 </style></head><body class="privacy-locked"><section id="privacyGate" aria-labelledby="privacyTitle"><div class="privacy-card"><div class="db-eyebrow" id="privacyBuildVersion">VIKINGS CLAN BATTLE TOOL</div><h1 id="privacyTitle">Open your private workspace</h1><p>The public application starts without clan data. Import your private project JSON, or explicitly open a project saved by this public edition on this browser.</p><div class="privacy-actions"><button id="gateImport" class="primary">Import private JSON</button><button id="gateResume">Open local project</button><button id="gateBlank">Start blank workspace</button></div><p id="gateStatus" role="status" aria-live="polite"></p><p class="help">Older editor saves are never loaded automatically. Export them from the previous editor, then import here. Never commit private JSON to a public repository.</p></div></section><div id="assetNotice" style="background:#453620;color:#ffedc4;padding:9px 18px;font-size:13px">Map artwork not loaded. Import a full private JSON. Blank grids are placeholders, not usable tactical maps.</div><header id="appHeader"><div class="app-brand"><img class="app-brand-icon" src="data:image/webp;base64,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" alt="" width="40" height="40"><div class="app-brand-copy"><h1 title="Vikings Clan Battle Tool">VIKINGS CLAN BATTLE TOOL</h1><small id="appBuildVersion" aria-label="Running app version"></small></div></div><nav id="tacticalTabs" class="tactical-tabs" aria-label="Map editor workspace"><button id="deploymentTab" class="active" aria-current="page" aria-controls="mapPage">🗺️ Map Editor</button><div id="clanNav" class="clan-nav"><button id="lineupMode" type="button" aria-controls="clanNavMenu" aria-expanded="false">⚓ Clan Manager <span aria-hidden="true">▾</span></button><div id="clanNavMenu" class="clan-nav-menu" hidden><button type="button" data-clan-page="lineup">🚢 Lineup Builder</button><button type="button" data-clan-page="matrix">👥 Player Manager</button><button type="button" data-clan-page="analyst">📈 CB Analyst</button></div></div><button id="replayNavTab" type="button" aria-controls="replayPanel">🎥 Replay Renderer</button><button id="shipBuilderTab" type="button" aria-controls="shipBuilderPage">🛠️ Ship Builder</button><button id="libraryTab" aria-controls="libraryPage">🗂️ Map Library</button></nav><div class="tabs"><button id="seasonBack" type="button" hidden>← Return to map editor</button><button id="seasonTab">Seasons</button><select id="seasonSelect" aria-label="Active season"></select><button id="mapTab" class="active" hidden>🗺️ Map editor</button><button id="refreshApp" type="button" title="Save locally and reload the application using a fresh URL">↻ Refresh app</button><button id="headerExport" type="button" title="Download the entire private project as JSON, including all saved ship positions and loaded artwork">↓ Export JSON</button><button id="headerImport" type="button" title="Open a private project JSON from your device; no data is uploaded to a server">↑ Import JSON</button><button id="versionManagerOpen" type="button" aria-haspopup="dialog" aria-controls="saveDialog" title="Manage private data, backups and versions">Data Manager</button><span id="saveManager" title="Checking local save" data-state="saving"><span class="save-status-symbol" aria-hidden="true"></span><span id="saved" role="status" aria-live="polite">Checking local save…</span></span></div></header><div id="jsonFeedback" class="json-feedback" role="status" aria-live="polite" hidden></div><div id="upgradeNotice" class="upgrade-notice" hidden><span>Clean workspace. Import a private project JSON to restore your clan records and map artwork. Nothing in this build uploads your data.</span><button id="upgradeImport">Import existing project</button><button id="upgradeDismiss">Dismiss</button></div><section id="libraryPage" class="pairpage map-library" hidden><div class="library-heading"><div><div class="db-eyebrow">TACTICAL MAPS / LIBRARY</div><h3>Map library</h3><p class="muted">Browse all map backgrounds or filter by a season’s rotation. Open a map to edit its saved deployment.</p></div><button id="libraryManage">Manage rotations</button></div><div class="library-tools"><label for="librarySeason">Season rotation <select id="librarySeason" aria-label="Filter maps by season"></select></label><label for="librarySearch">Find a map <input id="librarySearch" class="groupname" placeholder="Search map names…"></label><span id="libraryCount" role="status"></span></div><div id="libraryGrid" class="library-grid"></div><p class="help">Previews show map backgrounds, not the current ship positions. New maps start with placeholder fleet positions; adjust them before use. Adding a map to a rotation is optional and preserves any previous deployment.</p></section><section id="shipBuilderPage" class="pairpage ship-builder-page" hidden aria-labelledby="sbTitle">
  <div class="sb-header">
    <div><div class="db-eyebrow">VIKINGS / EQUIPMENT & COMMANDER LOADOUTS</div><h2 id="sbTitle">🛠️ Ship Builder</h2>
@@ -2025,7 +2051,118 @@ window.addEventListener('pagehide',()=>{if(storageReady&&!saveBlocked)autosave()
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&storageReady&&!saveBlocked)autosave();});
 function loadSeason(name){mapMultiSelected.clear();mapMarquee=null;let z=seasons[name];activeSeason=name;seasonRules=z.restrictions===undefined?defaultSeasonRules(name):clone(z.restrictions);roster=clone(z.roster);lineup=cleanLineup(z.lineup,roster.length);activeTier=z.competencyTier==='T8'?'T8':'Main Sheet';rotation=[...z.rotation];state=maps.map((m,i)=>z.maps[i]?clone(z.maps[i]):fresh(i));arrows=maps.map((m,i)=>Array.isArray(z.arrows?.[i])?clone(z.arrows[i]):[]);strategySets=clone(z.strategySets||[]);idx=rotation.includes(z.index)?z.index:rotation[0];groups=clone(z.groups);strategyFleetData=Array.isArray(z.strategyFleetData)?clone(z.strategyFleetData):[];seasonStrategyName='';initializeSeasonStrategy(z.activeStrategyName);for(const name of seasonStrategyItems()){if(strategyFleetEntry(name))continue;const template=strategyFleetTemplate(name),n=template?template.length/2:roster.length;strategyFleetData.push({name,lineup:cleanLineup(z.lineup,n),groups:clone(z.groups).map(g=>({...g,slots:g.slots.filter(j=>j<n),offsets:Object.fromEntries(Object.entries(g.offsets||{}).filter(([j])=>+j<n))}))});}fleetLayouts=readFleetLayouts(z.fleetLayouts);if(z.fleetLayouts===undefined&&groups.some(g=>g.slots.length>1))fleetLayouts.push({name:seasonStrategyName,blocks:migrateFleetLayout()});groupMove=false;groupEdit=groups[0]?.id||'';selected=null;undo=[];drag=null;previewDrag=null;drawingArrow=null;arrowMode=false;arrowEditing=false;eraseMode=false;selectedArrow=-1;arrowDrag=null;cancelPlacement();$('undo').disabled=true;for(let f of state)for(let s of f){clamp(s);s.angle=((s.angle%360)+360)%360;}renderSeasonSelect();renderMapSelect();refresh();updateArrowControls();}
 function seasonTierDisplay(name){const rules=seasons[name]?.restrictions||defaultSeasonRules(name);let tiers=Number.isInteger(rules?.tier)?[rules.tier]:Array.isArray(rules?.archiveTiers)?rules.archiveTiers.filter(Number.isInteger):[];if(!tiers.length){if(/^CB32\s*·\s*Tier IX$/i.test(name))tiers=[9];else if(/^CB32$/i.test(name)||/^CB34$/i.test(name)||/^CB36$/i.test(name))tiers=[10];}return [...new Set(tiers)].sort((a,b)=>a-b).map(t=>'T'+(t===9?'IX':t===10?'X':t===8?'VIII':t)).join('/');}
-function renderSeasonSelect(){const el=$('seasonSelect');el.replaceChildren();for(const n of Object.keys(seasons)){const tier=seasonTierDisplay(n),base=n.replace(/\s*·\s*Tier\s+(?:IX|X)\s*$/i,'');const label=tier?base+' · '+tier:n;const option=new Option(label,n);option.title=label+' — '+(seasons[n]?.restrictions?.archiveNote||'');el.add(option);}el.value=activeSeason;}
+
+/* All seasons read-only overview. Historical aggregates and screenshot player profiles
+   are deliberately separate from replay-derived battle records. */
+const ALL_SEASONS_VALUE='__ALL_SEASONS_OVERVIEW__';
+function allSeasonsData(){
+ const archives=[cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];
+ return archives.map(d=>{
+  const season=d.season,clan=d.results||d.clanSnapshot||{};
+  const battles=Number(clan.battles)||0;
+  const wins=Number.isFinite(clan.wins)?clan.wins:Number.isFinite(clan.estimatedWins)?clan.estimatedWins:null;
+  const losses=Number.isFinite(clan.losses)?clan.losses:Number.isFinite(clan.estimatedLosses)?clan.estimatedLosses:null;
+  const winRate=Number(clan.winRatePercent);
+  const workspace=seasons[season];
+  const strategies=new Set();
+  if(workspace&&Array.isArray(workspace.strategySets))for(const set of workspace.strategySets||[])
+   for(const item of (set?.items||[])){const label=String(item?.name||'').trim();
+    if(label&&!/^(?:Original CB28 planning|Orca · Unassigned historical fleet)$/i.test(label))strategies.add(label);}
+  const archivePlayers=d.playerSnapshot?.rows?.length||0;
+  return {season,name:d.seasonName||d.codename||season,battles,wins,losses,winRate:Number.isFinite(winRate)?winRate:null,
+   maps:workspace?.rotation?.length||d.maps?.length||d.mapRotation?.length||null,
+   strategies:strategies.size,players:archivePlayers,archive:true};
+ });
+}
+function allSeasonsView(){
+ let panel=document.getElementById('allSeasonsOverview');
+ if(!panel){panel=dbEl('section','panel');panel.id='allSeasonsOverview';$('seasonPage').prepend(panel);}
+ return panel;
+}
+function renderAllSeasonsOverview(){
+ const root=allSeasonsView();root.replaceChildren();
+ const data=allSeasonsData(),byName=new Map(data.map(d=>[d.season,d]));
+ const workspaceNames=Object.keys(seasons).sort((a,b)=>{
+  const num=v=>Number((v.match(/^CB(\\d+)/)||[])[1])||0;
+  return num(a)-num(b)||a.localeCompare(b);
+ });
+ const extra=workspaceNames.filter(n=>!byName.has(n)).map(season=>({
+  season,name:season==='CB32 · Tier IX'?'Pelican · Tier IX phase':'Not archived',
+  battles:null,wins:null,losses:null,winRate:null,maps:seasons[season]?.rotation?.length||null,
+  strategies:new Set((seasons[season]?.strategySets||[]).flatMap(set=>(set?.items||[]).map(item=>item.name))).size,
+  players:0,archive:false
+ }));
+ const rows=[...data,...extra].sort((a,b)=>(Number((a.season.match(/^CB(\\d+)/)||[])[1])||0)-(Number((b.season.match(/^CB(\\d+)/)||[])[1])||0)||a.season.localeCompare(b.season));
+ const known=data.filter(d=>d.battles>0&&d.wins!=null&&d.losses!=null);
+ const battles=known.reduce((a,d)=>a+d.battles,0),wins=known.reduce((a,d)=>a+d.wins,0),losses=known.reduce((a,d)=>a+d.losses,0);
+ const best=[...known].sort((a,b)=>b.winRate-a.winRate)[0],worst=[...known].sort((a,b)=>a.winRate-b.winRate)[0];
+ const heading=dbEl('div','aso-head'),textBlock=dbEl('div','');
+ textBlock.append(dbEl('h2','','📊 All Seasons · Clan Battles'),dbEl('p','aso-note','Historical Alpha snapshots, strategy coverage and archived player profiles across available seasons.'));
+ heading.append(textBlock,dbButton('← Return to '+activeSeason,()=>{
+  $('seasonPage').dataset.overview='false';root.hidden=true;$('seasonSelect').value=activeSeason;showSeasons();
+ },''));
+ root.append(heading);
+ const kpis=dbEl('div','aso-cards');
+ for(const [v,label] of [[data.length+'','Seasons with archived results'],[battles.toLocaleString(),'Archived clan battles'],[(100*wins/battles).toFixed(2)+'%','Battle-weighted win rate'],[wins+'–'+losses,'Archive wins / losses'],[best?.season+' · '+best?.winRate.toFixed(2)+'%','Best recorded season'],[worst?.season+' · '+worst?.winRate.toFixed(2)+'%','Lowest recorded season']]){
+  const card=dbEl('div','aso-card');card.append(dbEl('strong','',v),dbEl('small','',label));kpis.append(card);
+ }root.append(kpis);
+ const chartSection=dbEl('section','panel');chartSection.append(dbEl('h3','','Win rate by season'));
+ const chart=dbEl('div','aso-chart');chart.setAttribute('role','img');
+ chart.setAttribute('aria-label',known.map(d=>d.season+' '+d.winRate.toFixed(2)+'%').join('; '));
+ for(const d of known){
+  const item=dbEl('div','aso-chart-item'),v=dbEl('strong','',d.winRate.toFixed(2)+'%'),bar=dbEl('div','aso-column');
+  bar.style.height=(Math.max(0,d.winRate)/100*140)+'px';bar.title=d.season+' · '+d.winRate.toFixed(2)+'%';
+  item.append(v,bar,dbEl('small','',d.season));chart.append(item);
+ }chartSection.append(chart,dbEl('p','aso-note','Win rates compare clan-wide season aggregates. Seasons without verified results are excluded from the chart.'));root.append(chartSection);
+ const seasonSection=dbEl('section','panel');seasonSection.append(dbEl('h3','','Season-by-season comparison'));
+ const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
+ for(const col of ['Season','Codename / phase','Battles','W–L','Win rate','Maps','Strategies','Player snapshots','Open'])head.append(dbEl('th','',col));
+ const tb=table.createTBody();
+ const playersPanel=dbEl('section','panel');
+ const playerTitle=dbEl('h3','','Player profile snapshots');
+ const playerNote=dbEl('p','aso-note','These are cumulative CB profile figures captured during each season, NOT individual season-only statistics. Do not add player battle counts across seasons.');
+ const playerToolbar=dbEl('div','aso-controls'),choose=dbEl('select','');
+ choose.setAttribute('aria-label','Choose a season for archived player profiles');
+ for(const d of data)choose.add(new Option(d.season+' · '+d.name,d.season));
+ playerToolbar.append(dbEl('label','','Snapshot season:'),choose);
+ const playerContainer=dbEl('div','aso-table-wrap');
+ function renderPlayers(){
+  const archived=historicalCBPlayerSnapshots().filter(p=>p.season===choose.value)
+   .sort((a,b)=>(Number(b.wr)||0)-(Number(a.wr)||0));
+  const pt=dbEl('table','');const h=pt.createTHead().insertRow();
+  for(const label of ['Player','CB profile battles','Profile win rate'])h.append(dbEl('th','',label));
+  const body=pt.createTBody();
+  for(const p of archived){const row=body.insertRow();
+   for(const value of [p.name,String(p.battles),Number(p.wr).toFixed(2)+'%'])row.append(dbEl('td','',value));}
+  playerContainer.replaceChildren(archived.length?pt:dbEl('p','aso-muted','No archived profile screenshot for this season.'));
+ }
+ choose.onchange=renderPlayers;renderPlayers();
+ playersPanel.append(playerTitle,playerNote,playerToolbar,playerContainer);
+ for(const d of rows){
+  const tr=tb.insertRow();if(!d.archive)tr.dataset.missing='true';
+  const cells=[d.season,d.name,d.battles==null?'Not archived':d.battles.toLocaleString(),
+   d.wins==null||d.losses==null?'—':d.wins+'–'+d.losses,
+   d.winRate==null?'—':d.winRate.toFixed(2)+'%',
+   d.maps??'—',d.strategies,d.players||'—'];
+  for(const value of cells)tr.append(dbEl('td','',String(value)));
+  const last=tr.insertCell();last.append(dbButton('Open',()=>{
+    storeSeason();loadSeason(d.season);$('seasonPage').dataset.overview='false';root.hidden=true;
+    $('seasonSelect').value=d.season;showSeasons();
+  },''));
+  if(d.archive&&d.players){const p=tr.cells[7];p.style.cursor='pointer';p.title='View archived player profiles for '+d.season;
+   p.onclick=()=>{choose.value=d.season;renderPlayers();playersPanel.scrollIntoView({behavior:'smooth',block:'start'});};}
+ }
+ wrap.append(table);seasonSection.append(wrap,
+  dbEl('p','aso-note','CB32 · Tier IX is a separate tactical workspace for the same Pelican season, not an additional result set. Strategy counts are unique named editor layouts, not evidence of usage in actual battles.'));
+ root.append(seasonSection,playersPanel);
+ root.append(dbEl('p','aso-note','Archived season aggregates come from supplied screenshots. CB33 and seasons without historical results are not estimated. Player snapshots, tactical positions and archive totals are not replay-level records.'));
+}
+function showAllSeasonsOverview(){
+ showSeasons();const root=allSeasonsView();root.hidden=false;
+ $('seasonPage').dataset.overview='true';renderAllSeasonsOverview();
+ $('seasonSelect').value=ALL_SEASONS_VALUE;
+}
+function renderSeasonSelect(){const el=$('seasonSelect');el.replaceChildren();el.add(new Option('📊 All Seasons · Overview',ALL_SEASONS_VALUE));for(const n of Object.keys(seasons)){const tier=seasonTierDisplay(n),base=n.replace(/\s*·\s*Tier\s+(?:IX|X)\s*$/i,'');const label=tier?base+' · '+tier:n;const option=new Option(label,n);option.title=label+' — '+(seasons[n]?.restrictions?.archiveNote||'');el.add(option);}el.value=activeSeason;}
 function renderMapSelect(){if(seasonStrategyName&&rotation.some(i=>!strategySets[i]?.items.some(v=>v.id===strategySets[i].active&&strategyKey(v.name)===strategyKey(seasonStrategyName))))alignSeasonStrategy(seasonStrategyName);renderStrategies();let el=$('map');el.replaceChildren();for(let i of rotation)el.add(new Option(maps[i].name,i));el.value=idx;}
 async function applyPrivateLibrary(a){if(!validPrivateLibrary(a))throw Error('Invalid private map library');try{await writePrivateLibrary(a);}catch(e){console.warn('Map artwork could not be saved locally; export full JSON before closing.',e);alert('Map artwork loaded into memory, but browser artwork storage failed. Export full private JSON before closing.');}privateLibrary=clone(a);for(let i=0;i<builtinCount;i++){maps[i].image=a[i].image;maps[i].positions=privatePositions(a[i]);backgrounds[i].src=a[i].image;}$('assetNotice').hidden=true;draw();queueFileBackup();}
 function addBackground(m){maps.push(m);let im=new Image();im.onload=()=>draw();im.src=m.image;backgrounds.push(im);arrows.push([]);}
@@ -2274,7 +2411,7 @@ function drawPreview(){pctx.clearRect(0,0,480,340);pctx.fillStyle='#0b1825';pctx
 function previewPoint(e){let b=pc.getBoundingClientRect();return{x:(e.clientX-b.left)*480/b.width-240,y:(e.clientY-b.top)*340/b.height-155};}
 pc.addEventListener('pointerdown',e=>{let g=selectedGroup();if(!g)return;let p=previewPoint(e),j=g.slots.find(j=>Math.hypot(p.x-g.offsets[j][0],p.y-g.offsets[j][1])<24);if(j===undefined||j===g.slots[0])return;previewDrag={j};pc.setPointerCapture(e.pointerId);e.preventDefault();});pc.addEventListener('pointermove',e=>{if(!previewDrag)return;let p=previewPoint(e),g=selectedGroup();if(!g)return;g.offsets[previewDrag.j]=[Math.round(Math.max(-145,Math.min(145,p.x))),Math.round(Math.max(-110,Math.min(115,p.y)))];drawPreview();});function endPreview(){if(previewDrag){previewDrag=null;autosave();}}pc.addEventListener('pointerup',endPreview);pc.addEventListener('pointercancel',endPreview);pc.addEventListener('lostpointercapture',endPreview);
 $('editGroup').onchange=()=>{groupEdit=$('editGroup').value;renderPairs();};$('groupName').onchange=()=>{let g=selectedGroup(),n=$('groupName').value.trim();if(g&&n)g.name=n;renderPairs();autosave();};$('newGroup').onclick=()=>{if(groups.length>=Math.max(7,roster.length))return;let id='g'+Date.now();groups.push({id,name:'Group '+(groups.length+1),slots:[],offsets:{}});groupEdit=id;renderPairs();autosave();};$('deleteGroup').onclick=()=>{let g=selectedGroup();if(!g||!confirm('Delete '+g.name+'? Its ships will become independent.'))return;groups=groups.filter(t=>t!==g);renderPairs();autosave();};$('arrangePair').onclick=()=>{let g=selectedGroup();if(g){arrange(g);normalize(g);drawPreview();autosave();}};$('resetPairs').onclick=()=>{if(confirm('Reset pairings? The original roster gets the suggested groups; custom rosters get independent ships. Existing map positions will not change.')){groups=roster.length===7&&roster.every((r,j)=>r[0]===initialRoster[j][0])?defaultGroups():[];groupEdit='g1';renderPairs();autosave();}};
-function showSeasons(){hideLibrary();hidePlayers();syncTacticalTabs(null);setTool('ships');$('mapPage').hidden=true;$('pairPage').hidden=true;$('seasonPage').hidden=false;$('mapTab').classList.remove('active');$('seasonTab').classList.add('active');renderSeasons();}
+function showSeasons(){const overview=$('allSeasonsOverview');if(overview)overview.hidden=true;$('seasonPage').dataset.overview='false';hideLibrary();hidePlayers();syncTacticalTabs(null);setTool('ships');$('mapPage').hidden=true;$('pairPage').hidden=true;$('seasonPage').hidden=false;$('mapTab').classList.remove('active');$('seasonTab').classList.add('active');renderSeasons();}
 function renderSeasonDashboard(){const r=seasonRules,tiers=eligibleSeasonTiers(),roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];$('seasonDashName').textContent=activeSeason;const k=$('seasonDashKpis');k.replaceChildren();for(const [value,label] of [[r?.size?r.size+' vs '+r.size:'Not set','Battle format'],[tiers.length?tiers.map(t=>'Tier '+roman[t]).join(' / '):'Not set','Eligible tiers'],[rotation.length+' maps','Map rotation']]){const item=dbEl('div','season-kpi');item.append(dbEl('strong','',value),dbEl('small','muted',label));k.append(item);}const root=$('seasonRuleSummary');root.replaceChildren();if(!r){root.append(dbEl('p','help','No rules configured. Edit season rules to begin.'));return;}for(const [label,value] of [['Maximum battleships',r.maxBB],['Maximum cruisers',r.maxCA],['Maximum destroyers',r.maxDD],['Permitted classes',r.classes.join(' · ')]]){const row=dbEl('div','season-rule-row');row.append(dbEl('span','muted',label),dbEl('strong','',value==null?'No separate cap':String(value)));root.append(row);}root.append(dbEl('h3','season-ban-title','🚫 Banned ships ('+r.banned.length+')'));const bans=dbEl('div','season-ban-list');for(const name of r.banned)bans.append(dbEl('span','season-ban',name));if(!r.banned.length)bans.append(dbEl('span','muted','None configured'));root.append(bans,dbEl('h3','season-limit-title','⚠️ Combination restrictions'));for(const g of r.limits){const row=dbEl('div','season-limit');row.append(dbEl('strong','','Max '+g.max),dbEl('span','',g.ships.join(' · ')));root.append(row);}if(!r.limits.length)root.append(dbEl('p','help','None configured'));if(r.archiveNote)root.append(dbEl('p','setup-warning',r.archiveNote));}
 function renderSeasons(){renderCB34History();renderCB32History();renderCB31History();renderCB30History(); $('seasonSourceNote').textContent=seasonRules?.sourceNote?'Source: '+seasonRules.sourceNote:'';$('seasonSourceNote').hidden=!seasonRules?.sourceNote;$('seasonName').value=activeSeason;$('deleteSeason').disabled=Object.keys(seasons).length<=1;$('seasonInfo').textContent=rotation.length+' active maps · '+roster.length+' ships per side · '+groups.length+' groups';const pool=$('mapPool'),other=$('seasonOtherPool');pool.replaceChildren();other.replaceChildren();$('seasonMapCount').textContent=rotation.length+' of '+maps.length+' maps selected';$('seasonOtherCount').textContent='Other available maps ('+(maps.length-rotation.length)+')';$('seasonOtherMaps').hidden=rotation.length===maps.length;maps.forEach((m,i)=>{let label=dbEl('label','check'),input=dbEl('input');input.type='checkbox';input.checked=rotation.includes(i);input.onchange=()=>{if(!input.checked&&rotation.length===1){input.checked=true;$('seasonStatus').textContent='Keep at least one map in the rotation.';return;}if(input.checked)rotation.push(i);else rotation=rotation.filter(j=>j!==i);rotation.sort((a,b)=>a-b);if(!rotation.includes(idx)){idx=rotation[0];selected=null;}undo=[];$('undo').disabled=true;renderMapSelect();autosave();renderSeasons();};label.append(input,document.createTextNode(m.name));(input.checked?pool:other).append(label);});renderSeasonDashboard();refreshSeasonRules();paintArchive();}
 function uniqueSeasonName(){let n=prompt('Season name (e.g. CB37)');if(n===null)return null;n=n.trim();if(!n||n.length>60||Object.hasOwn(seasons,n)||['__proto__','constructor','prototype'].includes(n)){alert('Enter a unique season name (1–60 characters).');return null;}return n;}
@@ -2288,7 +2425,7 @@ $('seasonCopyRules').onclick=()=>{openSeasonSetup();if(!seasonRules){$('setupImp
 $('duplicateSeason').onclick=()=>{let n=uniqueSeasonName();if(!n)return;storeSeason();seasons[n]=clone(seasons[activeSeason]);loadSeason(n);autosave();showSeasons();$('seasonStatus').textContent='Season duplicated, including all ship positions.';};
 $('renameSeason').onclick=()=>{let n=$('seasonName').value.trim();if(n===activeSeason)return;if(!n||n.length>60||Object.hasOwn(seasons,n)||['__proto__','constructor','prototype'].includes(n)){$('seasonStatus').textContent='Enter a unique season name.';return;}storeSeason();seasons[n]=seasons[activeSeason];delete seasons[activeSeason];activeSeason=n;renderSeasonSelect();autosave();renderSeasons();};
 $('deleteSeason').onclick=()=>{if(Object.keys(seasons).length<=1||!confirm('Permanently delete '+activeSeason+' and its strategies?'))return;delete seasons[activeSeason];loadSeason(Object.keys(seasons)[0]);autosave();showSeasons();};
-$('seasonSelect').onchange=()=>{let name=$('seasonSelect').value;storeSeason();loadSeason(name);autosave();if(!$('seasonPage').hidden)renderSeasons();if(!$('pairPage').hidden)renderPairs();if(!$('playerPage').hidden)renderPlayers();if(!$('libraryPage').hidden)renderLibrary();};
+$('seasonSelect').onchange=()=>{let name=$('seasonSelect').value;if(name===ALL_SEASONS_VALUE){showAllSeasonsOverview();return;}storeSeason();loadSeason(name);autosave();if(!$('seasonPage').hidden)renderSeasons();if(!$('pairPage').hidden)renderPairs();if(!$('playerPage').hidden)renderPlayers();if(!$('libraryPage').hidden)renderLibrary();};
 $('seasonTab').onclick=showSeasons;$('seasonBack').onclick=()=>showPage(false);
 $('addMap').onclick=()=>$('mapFile').click();$('mapFile').onchange=async()=>{let f=$('mapFile').files[0];$('mapFile').value='';if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>12*1024*1024){$('seasonStatus').textContent='Choose a PNG, JPEG or WebP under 12 MB.';return;}let name=prompt('Map name',f.name.replace(/\.[^.]+$/,''));if(!name||!name.trim())return;try{let im=await createImageBitmap(f),c=document.createElement('canvas');c.width=973;c.height=1043;c.getContext('2d').drawImage(im,0,0,973,1043);im.close();let m={name:name.trim().slice(0,80),image:c.toDataURL('image/webp',0.85)};storeSeason();addBackground(m);let i=maps.length-1;state[i]=fresh(i);rotation.push(i);renderMapSelect();autosave();renderSeasons();$('seasonStatus').textContent='Map imported and added to '+activeSeason+'.';}catch(e){$('seasonStatus').textContent='Could not import map: '+e.message;}};
 const ratingOrder=['Unicum','Great','Good','Average','Below Average','Bad',''];
