@@ -3853,9 +3853,9 @@ const dashboard=dbEl('div','cb-dashboard-grid'),playerCard=dbEl('section','cb-da
    for(const value of [x.n,'—',x.historicalWr.toFixed(2)+'% · archive','—','—','—','—','—'])tr.append(dbEl('td','',String(value)));
    tr.classList.add('cb-archive-performance-row');
    tr.cells[1].title='Screenshot battle count from '+x.historicalSeason+'. Its reporting scope is not independently verified.';
-   tr.cells[4].title='Historical '+x.historicalSeason+' player-profile snapshot, not a verified season-only WR. No wins/losses were fabricated.';
-   tr.cells[4].classList.add('cb-archive-wr');
-   tr.cells[4].style.color=x.historicalWr>=55?'#55d69a':x.historicalWr>=50?'#d7c98e':'#f0a1a1';
+   tr.cells[3].title='Historical '+x.historicalSeason+' player-profile snapshot, not a verified season-only WR. No wins/losses were fabricated.';
+   tr.cells[3].classList.add('cb-archive-wr');
+   tr.cells[3].style.color=x.historicalWr>=55?'#55d69a':x.historicalWr>=50?'#d7c98e':'#f0a1a1';
    tr.cells[2].title='No VCR calculated without individual decisive battle outcomes and survivorship.';
    return;
   }
