@@ -2089,9 +2089,18 @@ function seasonArchiveData(season){return archivedSeasonSources().find(d=>d.seas
 /* Normalize archived CB seasons and the tournament reference through one source.
    Logged replays are counted for coverage, never added to already reported
    season aggregates. A workspace map placeholder is not proven historical map. */
+function asHistoricalPresets(){try{return Array.isArray(historicalPresets)?historicalPresets:[];}catch(e){return [];}}
+function asPresetFor(season){
+ const match=String(season).match(/^CB(\d+)/),num=match?Number(match[1]):0,list=asHistoricalPresets().filter(x=>x.n===num);
+ if(!list.length)return null;
+ if(/Tier IX/i.test(season))return list.find(x=>x.phase==='tier9')||list[0];
+ return list.find(x=>x.phase==='later')||list.find(x=>x.phase==='tier10')||list.find(x=>!x.phase)||list[0];
+}
 function asVerifiedMaps(d){
  const raw=Array.isArray(d?.maps)?d.maps:Array.isArray(d?.mapRotation)?d.mapRotation:Array.isArray(d?.mapLayouts)?d.mapLayouts:[];
- return [...new Set(raw.map(x=>typeof x==='string'?x:x?.map).filter(Boolean))];
+ const direct=[...new Set(raw.map(x=>typeof x==='string'?x:x?.map).filter(Boolean))];
+ if(direct.length)return direct;
+ const preset=asPresetFor(d?.season);return [...new Set(preset?.maps||[])];
 }
 function asSeasonReplayEvidence(season){
  const all=(cbRecords||[]).filter(b=>b.season===season),decided=all.filter(b=>b.result==='win'||b.result==='loss');
@@ -2104,7 +2113,7 @@ function asStrategyCount(season){
 }
 function asSeasonProfile(d){
  const season=d.season,clan=d.results||d.clanSnapshot||{},isTournament=d.kind==='tournament',
-  matches=asSeasonReplayEvidence(season),maps=asVerifiedMaps(d),snapshot=d.playerSnapshot?.rows||[];
+  matches=asSeasonReplayEvidence(season),maps=asVerifiedMaps(d),snapshot=d.playerSnapshot?.rows||[],preset=asPresetFor(season);
  const archiveTotal=Number(clan.battles),hasAggregate=!isTournament&&Number.isFinite(archiveTotal)&&archiveTotal>0;
  const archiveW=Number.isFinite(clan.wins)?clan.wins:Number.isFinite(clan.estimatedWins)?clan.estimatedWins:null;
  const archiveL=Number.isFinite(clan.losses)?clan.losses:Number.isFinite(clan.estimatedLosses)?clan.estimatedLosses:null;
@@ -2114,43 +2123,34 @@ function asSeasonProfile(d){
   statedWR=Number(clan.winRatePercent),winRate=hasAggregate&&Number.isFinite(statedWR)?statedWR:wins!==null&&battles?100*wins/battles:null;
  return {season,name:d.seasonName||d.codename||season,kind:isTournament?'tournament':'clan',
   archive:true,source:d.recordSource||d.source||'User-supplied historical reference',sourceUrls:d.sourceUrls||[],
+  mapBasis:((Array.isArray(d.maps)&&d.maps.length)||(Array.isArray(d.mapRotation)&&d.mapRotation.length)||(Array.isArray(d.mapLayouts)&&d.mapLayouts.length))?'Season-specific evidence':maps.length?'Historical public preset · verify phases':'Not provided',
   dateStart:d.period?.start||d.timeframe?.start||'',dateEnd:d.period?.end||d.timeframe?.end||'',
   battles,wins,losses,winRate,maps:maps.length,mapNames:maps,strategies:asStrategyCount(season),
   players:snapshot.length,recorded:matches.saved,decided:matches.decided,
   outcomeBasis:hasAggregate?'Historical clan aggregate':matches.decided?'Saved decided replays':'No team results',
-  rules:!!(d.format||seasons[season]?.restrictions),teamSize:d.format?.size??d.format?.playersPerTeam??null,
-  tier:d.format?.tier??null,formatVerified:d.format?.formatUnverified!==true,
+  rules:!!(d.format||seasons[season]?.restrictions||preset),teamSize:d.format?.size??d.format?.playersPerTeam??preset?.size??null,
+  tier:d.format?.tier??(preset?.tiers?.length===1?preset.tiers[0]:null),tiers:d.format?.tiers||preset?.tiers||[],formatVerified:d.format?.formatUnverified!==true,
   snapshotBasis:'Cumulative CB profile, not season-only',warnings:d.caveats||[],workspaced:!!seasons[season]};
 }
 function allSeasonsData(){return archivedSeasonSources().map(asSeasonProfile);}
 function asUnarchivedSeason(season){
- const evidence=asSeasonReplayEvidence(season),isTournament=/^KOTS/i.test(season);
- return {season,name:season==='CB32 · Tier IX'?'Pelican · Tier IX planning phase':season==='CB36'?'Current season · saved records':'Unarchived workspace',
- kind:isTournament?'tournament':'clan',archive:false,source:evidence.saved?'Saved per-battle records':'No published result archive',
- sourceUrls:[],dateStart:'',dateEnd:'',battles:evidence.decided&&!isTournament?evidence.decided:null,
- wins:evidence.decided&&!isTournament?evidence.wins:null,losses:evidence.decided&&!isTournament?evidence.losses:null,
- winRate:evidence.decided&&!isTournament?100*evidence.wins/evidence.decided:null,
- maps:null,mapNames:[],strategies:asStrategyCount(season),players:0,recorded:evidence.saved,decided:evidence.decided,
- outcomeBasis:evidence.decided?'Saved decided replays':'No clan result archive',
- rules:!!seasons[season]?.restrictions,teamSize:null,tier:null,formatVerified:false,warnings:[],workspaced:!!seasons[season]};
-}
-function asSeasonIntegrityIssues(d){
- const issues=[];
- if(d.battles!=null&&d.wins!=null&&d.losses!=null){
-  if(d.wins+d.losses!==d.battles)issues.push('Win/loss sum differs from battle total');
-  if(d.winRate!=null&&Math.abs(100*d.wins/d.battles-d.winRate)>0.12)issues.push('Reported WR differs from W/L calculation');
- }
- if(d.archive&&d.players!==historicalCBPlayerSnapshots().filter(p=>p.season===d.season).length)
-  issues.push('Historical player snapshot reader out of sync');
- if(d.kind==='tournament'&&(d.battles!=null||d.wins!=null))issues.push('Tournament results leaked into CB totals');
- const missingMaps=d.mapNames?.filter(name=>!maps.some(m=>m.name===name))||[];
- if(missingMaps.length)issues.push('Map name not found in editor library: '+missingMaps.join(', '));
- const w=seasons[d.season];if(w&&d.teamSize&&w.roster?.length!==d.teamSize)issues.push('Workspace lineup length differs from source format');
- return issues;
+ const evidence=asSeasonReplayEvidence(season),isTournament=/^KOTS/i.test(season),preset=asPresetFor(season),
+  validMaps=[...new Set(preset?.maps||[])];
+ return {season,name:preset?.name|| (season==='CB32 · Tier IX'?'Pelican · Tier IX planning phase':season==='CB36'?'Current season · saved records':'Unarchived workspace'),
+ kind:isTournament?'tournament':'clan',archive:false,
+ source:evidence.saved?'Saved per-battle records'+(preset?' · historical public format preset':''):preset?.source?'Historical public wiki preset · no clan result archive':'No published result archive',
+ sourceUrls:preset?.source?[preset.source]:[],dateStart:'',dateEnd:'',
+ battles:evidence.decided&&!isTournament?evidence.decided:null,wins:evidence.decided&&!isTournament?evidence.wins:null,
+ losses:evidence.decided&&!isTournament?evidence.losses:null,winRate:evidence.decided&&!isTournament?100*evidence.wins/evidence.decided:null,
+ maps:validMaps.length,mapNames:validMaps,mapBasis:preset?'Historical public preset · verify phases':'Not provided',
+ strategies:asStrategyCount(season),players:0,recorded:evidence.saved,decided:evidence.decided,
+ outcomeBasis:evidence.decided?'Saved decided replays':preset?'Preset only · no clan outcomes':'No clan result archive',
+ rules:!!(seasons[season]?.restrictions||preset),teamSize:preset?.size??null,tier:preset?.tiers?.length===1?preset.tiers[0]:null,tiers:preset?.tiers||[],
+ formatVerified:false,warnings:preset?.note?[preset.note]:[],workspaced:!!seasons[season]};
 }
 function asAllRows(){
  const data=allSeasonsData(),known=new Set(data.map(d=>d.season));
- const extraNames=[...new Set([...Object.keys(seasons||{}),...(cbRecords||[]).map(b=>b.season)])].filter(season=>!known.has(season));
+ const extraNames=[...new Set([...asHistoricalPresets().map(p=>'CB'+p.n),...Object.keys(seasons||{}),...(cbRecords||[]).map(b=>b.season)])].filter(season=>!known.has(season));
  return [...data,...extraNames.map(asUnarchivedSeason)].sort((a,b)=>{
   const na=Number((a.season.match(/^CB(\d+)/)||[])[1])||0,nb=Number((b.season.match(/^CB(\d+)/)||[])[1])||0;
   if(a.kind!==b.kind)return a.kind==='clan'?-1:1;
@@ -2472,7 +2472,7 @@ function renderAllSeasonsOverview(){
  for(const d of rows){
   const tr=body.insertRow();if(!d.archive)tr.dataset.missing='true';
   const rules=seasons[d.season]?.restrictions;
-  const tierList=eligibleSeasonTiers(rules),tierText=tierList.map(n=>'T'+n).join('/');
+  const tierList=d.tiers?.length?d.tiers:eligibleSeasonTiers(rules||null),tierText=tierList.map(n=>'T'+n).join('/');
   const format=(d.teamSize||rules?.size)&&tierText?tierText+' · '+(d.teamSize||rules.size)+'v'+(d.teamSize||rules.size)+(d.formatVerified?'':' *'):'—';
   const missing=[];
   if(d.battles==null)missing.push(d.kind==='tournament'?'VKNGS results':'Clan results');
@@ -2497,11 +2497,10 @@ function renderAllSeasonsOverview(){
  wrap.append(table);
  seasonSection.append(wrap,dbEl('p','aso-note','* indicates an editable workspace preset rather than independently verified source format. Confirmed map counts exclude placeholder rotations. Editor strategies are saved plans, not observed battle deployments. The CB32 Tier IX workspace is part of CB32, not a second set of 66 battles.'));
  root.append(seasonSection);
- const present=new Set(rows.filter(d=>/^CB\d+$/.test(d.season)).map(d=>d.season));
- const absent=Array.from({length:18},(_,i)=>'CB'+(i+19)).filter(name=>!present.has(name));
- if(absent.length)root.append(dbEl('p','aso-note','Historical CB seasons with no loaded season profile or result evidence: '+absent.join(', ')+'. They are missing data, not zero-win seasons.'));
+ const noResults=rows.filter(d=>/^CB\d+$/.test(d.season)&&d.battles==null).map(d=>d.season);
+ if(noResults.length)root.append(dbEl('p','aso-note','Seasons with public historical presets but no loaded Vikings clan results: '+noResults.join(', ')+'. Presets are not zero-win records.'));
  const details=dbEl('details','cb34-archive-details');details.append(dbEl('summary','','📚 Source provenance and quality notes for every profile'));
- for(const d of rows){const article=dbEl('div','');article.append(dbEl('strong','',d.season+' · '+d.name),dbEl('p','help','Outcome: '+d.outcomeBasis+' · Source: '+d.source+' · '+(d.maps?d.mapNames.join(', '):'No verified map rotation')+'.'));
+ for(const d of rows){const article=dbEl('div','');article.append(dbEl('strong','',d.season+' · '+d.name),dbEl('p','help','Outcome: '+d.outcomeBasis+' · Source: '+d.source+' · '+(d.maps?d.mapNames.join(', ')+' ('+(d.mapBasis||'source unverified')+')':'No supported map rotation')+'.'));
   if(d.warnings.length)article.append(dbEl('p','help','Limitations: '+d.warnings.join(' ')));
   if(d.sourceUrls.length){const links=dbEl('p','help','Public documentation: ');for(const [i,url] of d.sourceUrls.entries()){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source '+(i+1);links.append(a,document.createTextNode(i===d.sourceUrls.length-1?'':' · '));}article.append(links);}details.append(article);}
  root.append(details);
@@ -7148,7 +7147,7 @@ function cb20HistoricalRules(){return {
  archiveNote:'Initially no more than 2 battleships; after 3 weeks maximum falls to 1. Historical default is opening-phase 2 BB; change phase manually for late-season lineups. No CV/submarines; up to 3 mercenaries. Team size/Tier X are editor placeholders pending season-specific evidence.'
 };}
 function cb20HistoricalData(){return {
- schema:'vkngs-historical-season-summary-v1',season:'CB20',seasonName:'CB20',team:'Alpha',
+ schema:'vkngs-historical-season-summary-v1',season:'CB20',seasonName:'Salamander',team:'Alpha',
  status:'historical clan aggregate and separate cumulative player profile snapshot',
  recordSource:'User-supplied CB20 restrictions screenshot and Vikings clan-result/player table screenshot',
  results:{battles:165,wins:89,losses:76,winRatePercent:53.94,winStreakSnapshot:6,seasonRecordDisplayed:44,clanMembers:42,clanCapacity:50,seasonRecordLeagueRoman:'III'},
@@ -7312,7 +7311,7 @@ function cb24HistoricalRules(){return {size:7,tier:null,archiveTiers:[10,11],max
  archiveNote:'One battleship max; one supership max; one Petropavlovsk max; total Napoli and Marseille max two. Supership cap is enforced for recognised Tier XI ships by the current editor.'
 };}
 function cb24HistoricalData(){return {
- schema:'vkngs-historical-season-summary-v1',season:'CB24',seasonName:'CB24',team:'Alpha',
+ schema:'vkngs-historical-season-summary-v1',season:'CB24',seasonName:'Sea Dragon',team:'Alpha',
  status:'historical clan aggregate and separate capture-time player profile snapshot',
  recordSource:'User-supplied official in-game CB24 rules and Vikings clan results screenshots',
  results:{battles:44,wins:24,losses:20,winRatePercent:54.55,winStreakSnapshot:7,seasonRecordDisplayed:12,clanMembers:42,clanCapacity:50},
