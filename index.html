@@ -9118,12 +9118,15 @@ function strategyShareSetupUI(){
   const error=!options.length?'No compatible season with '+pending.n+' ships. Create/select a matching season first.':'';
   const chosen=preferred?seasons[preferred]:null;
   const rules=chosen?.restrictions?checkFleet(pending.ships.filter(s=>s.team==='red').map(s=>[s.name,s.cls]),chosen.restrictions):null;
+  const unknown=fleet.filter(x=>!ruleCatalogue(ruleKey(x.split(' (')[0])));
+  const ruleWarning=[...(rules?.errors||[]),...(rules?.warnings||[]).filter(x=>!x.startsWith('No fleet restrictions configured')&&!x.startsWith('7v7'))].slice(0,4);
   preview.textContent='From: '+pending.source.season+' / '+pending.source.map+' / '+pending.source.strategy+
    '\nShips: '+pending.n+' per side (both red and green included)'+
    '\nFleet: '+fleet.join(' · ')+
    '\nDrawings: '+pending.arrows.length+' · Tactical groups: '+pending.groups.length+
    (error?'\n'+error:'\nTarget: '+preferred+(chosen?.rotation.includes(pending.mapIndex)?'':' · map will be added to rotation'))+
-   (rules?.errors?.length?'\nRule-check warnings: '+rules.errors.join('; '):'')+
+   (ruleWarning.length?'\nReview destination rules: '+ruleWarning.join('; '):'')+
+   (unknown.length?'\nFleet Power: unrecognised ship specifications ('+unknown.join(', ')+') will be marked incomplete until verified.':'')+
    '\nYour current player assignments, other strategies and private ship builds remain untouched.';
   apply.disabled=!!error;
  }
