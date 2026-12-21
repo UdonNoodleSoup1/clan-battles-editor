@@ -2656,6 +2656,139 @@ function asoRenderWinRateLine(parent,reported){
  parent.append(section);
 }
 
+
+function asoInsightNote(title,message,source){
+ const c=dbEl('article','aso-insight');c.append(dbEl('h4','',title),dbEl('p','',message),dbEl('small','',source));return c;
+}
+function asoDataTable(title,subtitle,headers,data){
+ const card=dbEl('article','aso-analytics-card');card.append(dbEl('h4','',title),dbEl('p','aso-note',subtitle));
+ if(!data.length){card.append(dbEl('p','aso-insight-quiet','Insufficient qualifying observations in the currently loaded project.'));return card;}
+ const tbl=dbEl('table',''),h=tbl.createTHead().insertRow();for(const v of headers)h.append(dbEl('th','',v));
+ const body=tbl.createTBody();for(const line of data){const tr=body.insertRow();for(const value of line)tr.append(dbEl('td','',String(value)));}card.append(tbl);return card;
+}
+function asoRenderClanIntelligence(parent,allRows,reported){
+ const actual=asoRecordedLineups(),saved=asoSavedLineups(),decision=actual.records,alpha=reported.filter(x=>x.team==='Alpha').sort((a,b)=>asoSeasonNumber(a.season)-asoSeasonNumber(b.season)),
+  cb36=reported.find(x=>x.season==='CB36'),total=asoWeighted(reported);
+ const section=dbEl('section','panel aso-intel-panel');
+ section.append(dbEl('h3','','🧬 Vikings clan DNA · fleet selection, results and evolving tactics'),
+  dbEl('p','aso-panel-subtitle','Two separate evidence populations: what we actually fielded in uploaded replay records, and what we saved as tactical plans. Strategy screenshots and editor positions do not become battle outcomes automatically.'));
+ const proof=dbEl('div','aso-evidence-strip');
+ for(const [a,b] of [[total.n.toLocaleString()+' reported matches','Archived clan outcomes plus replay-only seasons'],
+  [decision.length+' decided replay rows','Not added again to archived totals'],
+  [actual.composed.length+' complete classified fleets','Eligible for recorded lineup mix analysis'],
+  [saved.variants+' named editor strategies','Plans, not confirmed deployments'],
+  [saved.deployments+' authored map layouts','Map-specific plan placements']]){
+  const label=dbEl('span','');label.append(dbEl('strong','',a),document.createTextNode(' · '+b));proof.append(label);
+ }
+ section.append(proof);
+ const cards=dbEl('div','aso-analytics-grid');
+ const actualRows=actual.mixes.slice(0,7).map(m=>[
+  asoMixLabel(m.code),m.battles+' matches',m.wins+'–'+m.losses,
+  m.battles>=10?(100*m.wins/m.battles).toFixed(1)+'%':(100*m.wins/m.battles).toFixed(1)+'%*']);
+ cards.append(asoDataTable('⚔️ What we actually fielded','Complete recognised friendly fleets only. * Fewer than 10 battles: highly provisional. Distinct formats are marked separately.',
+  ['Fleet composition','Sample','W–L','WR'],actualRows));
+ const savedRows=saved.mixes.slice(0,7).map(m=>[asoMixLabel(m.code),String(m.strategies),String(m.deployments)]);
+ cards.append(asoDataTable('🗺 What we prefer to plan','One count per season/strategy name using its most common map fleet; map layouts are reported separately. Not battle win rates.',
+  ['Planned composition','Strategies','Map layouts'],savedRows));
+ const shipsPlayed=actual.ships.slice(0,7).map(x=>[x.name,x.count+' appearances',x.count>=10?(100*x.wins/x.count).toFixed(1)+'%':'—']);
+ cards.append(asoDataTable('🚢 Most fielded ships','Each ship appearance comes from a complete, classified recorded fleet. Ship WR requires 10+ matches and remains team-dependent.',
+  ['Ship','Times recorded','Team WR'],shipsPlayed));
+ const shipsPlanned=saved.ships.slice(0,7).map(x=>[x.name,String(x.count)+' strategies']);
+ cards.append(asoDataTable('📋 Core ships across saved strategies','Ship appears on at least one authored map of a distinct named season strategy; not proof of selection in battle.',
+  ['Ship','Saved appearances'],shipsPlanned));
+ const mapRows=actual.maps.filter(x=>x.count>=3).sort((a,b)=>b.count-a.count).slice(0,7).map(x=>[
+   x.name,x.count+' games',x.wins+'–'+x.losses,x.count>=8?(100*x.wins/x.count).toFixed(1)+'%':(100*x.wins/x.count).toFixed(1)+'%*']);
+ cards.append(asoDataTable('🧭 Battle map tendencies','Recorded complete friendly fleets only. * Fewer than 8 games; associations are descriptive, not map strength ratings.',
+  ['Map','Sample','W–L','WR'],mapRows));
+ const survivors=asoCruiserRemoval(decision);
+ const cruiserRows=[['All enemy cruisers destroyed',survivors.removed.battles,survivors.removed.wins],['Any enemy cruiser survives',survivors.survived.battles,survivors.survived.wins]]
+  .filter(x=>x[1]>0).map(x=>[x[0],String(x[1]),x[2]+'–'+(x[1]-x[2]),(100*x[2]/x[1]).toFixed(1)+'%'+(x[1]<8?'*':'')]);
+ cards.append(asoDataTable('🎯 Enemy cruiser elimination vs wins','Only replay rows with complete enemy fleets and known enemy survival. * Fewer than 8 games. Correlation does not establish causation.',
+  ['Enemy CA result','Games','W–L','WR'],cruiserRows));
+ section.append(cards);
+ // Year-to-year composition adoption: one vote per named strategy, avoiding
+ // the inflation caused by duplicating a strategy over many maps.
+ const evolution=dbEl('section','aso-analytics-card');evolution.style.marginTop='14px';
+ evolution.append(dbEl('h4','','📊 How our planned DD count has evolved'),
+  dbEl('p','aso-note','Each season/strategy variant gets one vote, regardless of how many maps it covers. This tracks planning emphasis rather than actual deployment frequency.'));
+ const legend=dbEl('div','aso-trend-key');
+ for(const [value,color] of [['1 destroyer','#6fc6c7'],['2+ destroyers','#e1b776'],['0 destroyers / other','#8497c7']]){
+  const el=dbEl('span',''),swatch=dbEl('i','');swatch.style.cssText='height:11px;width:13px;border-radius:2px;background:'+color;el.append(swatch,document.createTextNode(value));legend.append(el);
+ }evolution.append(legend);
+ const seasons=[...saved.bySeason.values()].filter(x=>x.strategies>0).sort((a,b)=>asoSeasonNumber(a.season)-asoSeasonNumber(b.season)).slice(-13);
+ if(!seasons.length)evolution.append(dbEl('p','aso-insight-quiet','No fully named saved strategy lineups are available yet.'));
+ for(const group of seasons){
+  const f={one:0,two:0,other:0};for(const [composition,count] of group.mixes){
+   const dd=Number(composition.split('/')[2]);if(dd===1)f.one+=count;else if(dd>=2)f.two+=count;else f.other+=count;
+  }
+  const r=dbEl('div','aso-favor-line'),label=dbEl('span','aso-favor-label',group.season),track=dbEl('div','aso-favor-track');
+  for(const [count,color,labelText] of [[f.one,'#6fc6c7','1 DD'],[f.two,'#e1b776','2+ DD'],[f.other,'#8497c7','other']]){
+   if(!count)continue;const span=dbEl('span','');span.style.width=(100*count/group.strategies)+'%';span.style.background=color;
+   span.title=group.season+' · '+labelText+' · '+count+' / '+group.strategies+' saved strategies';track.append(span);
+  }
+  r.append(label,track,dbEl('span','aso-favor-total',group.strategies+' strategies'));evolution.append(r);
+ }
+ section.append(evolution);
+ const insights=dbEl('section','');insights.style.marginTop='16px';insights.append(dbEl('h3','','🔍 Distinctive Vikings trends & what they suggest'));
+ const list=dbEl('div','aso-insight-list'),fmt=number=>number.toFixed(1);
+ if(alpha.length>=6){
+  const prior=asoWeighted(alpha.slice(0,3)),recent=asoWeighted(alpha.slice(-3)),gap=recent.wr-prior.wr;
+  list.append(asoInsightNote('Historical direction: '+(gap>=0?'upward':'downward'),
+   'The first three archived Alpha seasons ('+alpha.slice(0,3).map(x=>x.season).join(', ')+') averaged '+fmt(prior.wr)+'% across '+prior.n+' matches. The latest three ('+alpha.slice(-3).map(x=>x.season).join(', ')+') averaged '+fmt(recent.wr)+'% across '+recent.n+' matches — '+(gap>0?'+':'')+fmt(gap)+' percentage points.',
+   'Battle-weighted historical Alpha season aggregates. Missing seasons and changes in opposition/rules limit inference.'));
+ }
+ if(cb36&&cb36.battles>=20&&alpha.length>=3){
+  const bench=asoWeighted(alpha.filter(r=>r.season!=='CB36')),gap=cb36.winRate-bench.wr;
+  list.append(asoInsightNote('Current CB36 vs established Alpha baseline',
+   'CB36 is '+fmt(cb36.winRate)+'% over '+cb36.battles+' decided recorded matches, '+(gap>=0?'+':'')+fmt(gap)+' points versus '+fmt(bench.wr)+'% from '+bench.n+' archived Alpha matches.',
+   'Do not mix screenshot aggregates and duplicate replays. CB36 sample is current/replay-only and may be less complete.'));
+ }
+ const significant=reported.filter(x=>x.battles>=25&&x.team==='Alpha');
+ if(significant.length>=3){
+  const peak=[...significant].sort((a,b)=>b.winRate-a.winRate)[0],trough=[...significant].sort((a,b)=>a.winRate-b.winRate)[0];
+  list.append(asoInsightNote('Historical peaks and setbacks',
+   'Best archived Alpha result: '+peak.season+' at '+fmt(peak.winRate)+'% ('+peak.battles+' games). Lowest: '+trough.season+' at '+fmt(trough.winRate)+'% ('+trough.battles+' games). The gap is '+fmt(peak.winRate-trough.winRate)+' points.',
+   'Only Alpha seasons with at least 25 recorded matches. Differences are not isolated effects of fleet changes.'));
+ }
+ if(saved.variants>=3&&saved.mixes.length){
+  const best=saved.mixes[0];
+  list.append(asoInsightNote('Preferred fleet template in saved plans',
+   asoMixLabel(best.code)+' is the most common dominant composition across '+best.strategies+' of '+saved.variants+' named saved strategies ('+fmt(100*best.strategies/saved.variants)+'%). This represents tactical planning preference rather than proven battle use.',
+   'Named, complete strategy variants; a plan copied to multiple maps counts only once.'));
+ }
+ if(actual.composed.length>=8&&actual.mixes.length){
+  const best=actual.mixes[0];
+  list.append(asoInsightNote('Most frequent documented combat lineup',
+   asoMixLabel(best.code)+' appears in '+best.battles+' of '+actual.composed.length+' complete recorded friendly lineups ('+fmt(100*best.battles/actual.composed.length)+'%), with '+best.wins+' wins and '+best.losses+' losses.',
+   'Actual classified replay rosters; team win rates cannot isolate ship effectiveness.'));
+ }
+ const groups=[1,2].map(dd=>{const matches=actual.composed.filter(x=>x.comp.n===7&&x.comp.counts.DD===dd);
+  return {dd,n:matches.length,w:matches.filter(x=>x.b.result==='win').length};});
+ if(groups.every(x=>x.n>=10)){
+  const a=groups[0],b=groups[1],delta=100*(a.w/a.n-b.w/b.n);
+  list.append(asoInsightNote('One-DD versus two-DD recorded lineups',
+   'Among 7v7 matches, one-DD teams recorded '+fmt(100*a.w/a.n)+'% ('+a.n+' games) versus '+fmt(100*b.w/b.n)+'% ('+b.n+' games) for two-DD teams. Difference: '+(delta>=0?'+':'')+fmt(delta)+' percentage points.',
+   'Observational samples, not a controlled experiment. Captain availability, meta, maps and cruiser kills are confounders.'));
+ }
+ if(survivors.removed.battles>=5&&survivors.survived.battles>=5){
+  const clean=100*survivors.removed.wins/survivors.removed.battles,left=100*survivors.survived.wins/survivors.survived.battles;
+  list.append(asoInsightNote('Enemy cruiser elimination is associated with results',
+   'Winning '+fmt(clean)+'% of '+survivors.removed.battles+' recorded battles where every enemy cruiser died, versus '+fmt(left)+'% across '+survivors.survived.battles+' where any survived. Gap: '+fmt(clean-left)+' points.',
+   'Complete enemy-survival replay data only. Survivorship may be an effect of winning, not its cause.'));
+ }
+ if(actual.composed.length<decision.length){
+  list.append(asoInsightNote('What the records cannot yet explain',
+   'Only '+actual.composed.length+' of '+decision.length+' decided saved battle rows have fully classified friendly lineups. '+actual.unknown.length+' cannot fairly contribute to fleet-composition win rates; more complete replays will improve those comparisons.',
+   'Evidence coverage guardrail — incomplete ships do not count as losses or a particular lineup.'));
+ }
+ if(!list.children.length)list.append(asoInsightNote('Build the evidence to reveal genuine clan signatures',
+  'The historical win/loss totals are useful for long-term direction. Ship choice, map-specific success, flank strategies and player flexibility require battle-linked ship rosters and replay outcomes before strong conclusions can be drawn.',
+  'No strategy-specific results have been inferred from season totals or screenshots.'));
+ insights.append(list);section.append(insights);
+ section.append(dbEl('p','aso-note','Interpretation guide: “recorded” = actual decided battle with enough ship data; “planned” = named editor strategy. Snapshot BTL counts are cumulative and are never added to match outcomes. KOTS XVI results are excluded. Current-season source and division should be verified before comparing ladders.'));
+ parent.append(section);
+}
+
 function renderAllSeasonsOverview(){
  const root=allSeasonsView();root.replaceChildren();storeSeason();
  const rows=asAllRows(),cbRows=rows.filter(d=>d.kind==='clan'),reported=cbRows.filter(d=>d.battles!=null&&d.wins!=null&&d.losses!=null),
@@ -2678,6 +2811,7 @@ function renderAllSeasonsOverview(){
  }root.append(metrics);
  root.append(dbEl('p','aso-note','Alpha and Bravo are separate clan divisions; combined clan totals are contextual, not an Alpha-only performance trend. Each season contributes one outcome source: the historical clan result screenshot where available, otherwise its decided saved replay rows. Saved replays that overlap a season aggregate are shown separately and never double-counted. Historical player BTL totals are capture-time cumulative profiles.'));
  asoRenderWinRateLine(root,reported);
+ asoRenderClanIntelligence(root,rows,reported);
  const seasonSection=dbEl('section','panel');seasonSection.append(dbEl('h3','','🔎 Season-by-season evidence audit'));
  const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
  for(const col of ['Season','Division','Profile','Format','Battles','W–L','Win rate','Win streak','Season standing','Maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
