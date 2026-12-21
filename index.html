@@ -2581,6 +2581,81 @@ function asoCruiserRemoval(records){
 }
 function asoWeighted(group){const n=group.reduce((a,b)=>a+(b.battles||0),0),w=group.reduce((a,b)=>a+(b.wins||0),0);return {n,w,wr:n?100*w/n:null};}
 
+
+function asoCreateSvg(rootTag,attrs={}){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',rootTag);
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+ return el;
+}
+function asoRenderWinRateLine(parent,reported){
+ const section=dbEl('section','panel aso-intel-panel');
+ section.append(dbEl('h3','','📈 Season-by-season win rate · line trend'),
+  dbEl('p','aso-panel-subtitle','A connected trend for Alpha results, a distinct Bravo marker, and separate replay-only observations. Gaps between unavailable seasons are dashed. Hover or focus points for wins, losses and evidence source.'));
+ const toolbar=dbEl('div','aso-trend-toolbar'),selector=document.createElement('select'),smooth=document.createElement('input');
+ selector.setAttribute('aria-label','Choose divisions in win rate chart');
+ for(const [name,value] of [['All available divisions','all'],['Alpha results only','alpha']])selector.add(new Option(name,value));
+ selector.value=asoTrendDivision;
+ smooth.type='checkbox';smooth.checked=asoTrendRolling;smooth.id='asoRollingLine';
+ const smoothLabel=dbEl('label','','3-observed-season weighted trend');smoothLabel.prepend(smooth);
+ const scopeLabel=dbEl('label','','Show:'),graph=dbEl('div','');
+ scopeLabel.append(selector);toolbar.append(scopeLabel,smoothLabel);section.append(toolbar,graph);
+ const legend=dbEl('div','aso-trend-key');
+ for(const [label,kind] of [['Alpha historical',''],['Bravo historical','bravo'],['Replay-only / unclassified','replay'],['Three-observed-season trend','average']]){
+  const p=dbEl('span',''),line=dbEl('i','aso-legend-line '+kind);line.setAttribute('aria-hidden','true');p.append(line,document.createTextNode(label));legend.append(p);
+ }section.append(legend);
+ function paint(){
+  asoTrendDivision=selector.value;asoTrendRolling=smooth.checked;graph.replaceChildren();
+  const valid=reported.filter(r=>r.battles>0&&Number.isFinite(r.winRate)&&Number.isInteger(asoSeasonNumber(r.season))&&!/Tier IX/i.test(r.season));
+  const filtered=valid.filter(r=>asoTrendDivision!=='alpha'||r.team==='Alpha'||r.team==null);
+  if(!filtered.length){graph.append(dbEl('p','aso-insight-quiet','No reported clan outcomes to chart.'));return;}
+  const alpha=filtered.filter(r=>r.team==='Alpha').sort((a,b)=>asoSeasonNumber(a.season)-asoSeasonNumber(b.season));
+  const bravo=filtered.filter(r=>r.team==='Bravo');
+  const other=filtered.filter(r=>r.team!=='Alpha'&&r.team!=='Bravo');
+  const numbers=filtered.map(r=>asoSeasonNumber(r.season)),first=Math.min(...numbers),last=Math.max(...numbers);
+  const values=filtered.map(r=>r.winRate),low=Math.min(50,...values)-4,high=Math.max(50,...values)+4;
+  const minY=Math.max(0,5*Math.floor(low/5)),maxY=Math.min(100,5*Math.ceil(high/5));
+  const W=1080,H=310,left=66,right=1052,top=23,bottom=245,
+   mapX=season=>left+(asoSeasonNumber(season)-first)/(Math.max(1,last-first))*(right-left),
+   mapY=v=>bottom-(v-minY)/Math.max(5,maxY-minY)*(bottom-top);
+  const svg=asoCreateSvg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Line graph of Vikings Clan Battles season win rates. Alpha trend with explicitly separate Bravo and replay-only points.'});
+  svg.classList.add('aso-line-chart');
+  const title=asoCreateSvg('title');title.textContent='Clan Battles win rate by numbered season';svg.append(title);
+  const add=(tag,attrs,text)=>{const n=asoCreateSvg(tag,attrs);if(text!==undefined)n.textContent=String(text);svg.append(n);return n;};
+  for(let value=minY;value<=maxY;value+=5){
+   const y=mapY(value);add('line',{x1:left,x2:right,y1:y,y2:y,stroke:value===50?'#6d8fa7':'#294456','stroke-width':value===50?1.5:1,'stroke-dasharray':value===50?'6 5':'2 6'});
+   add('text',{x:left-10,y:y+4,fill:'#a9c0cf','font-size':12,'text-anchor':'end'},value+'%');
+  }
+  for(let num=first;num<=last;num++){
+   if((num-first)%2!==0&&num!==last)continue;
+   const x=left+(num-first)/Math.max(1,last-first)*(right-left);
+   add('text',{x,y:bottom+25,fill:'#9bb5c7','font-size':12,'text-anchor':'middle'},'CB'+num);
+  }
+  const drawLink=(a,b,color,dashed=false,weight=2.8)=>{
+   add('line',{x1:mapX(a.season),y1:mapY(a.winRate),x2:mapX(b.season),y2:mapY(b.winRate),stroke:color,'stroke-width':weight,'stroke-dasharray':dashed?'4 7':'none','stroke-linecap':'round'});
+  };
+  for(let i=1;i<alpha.length;i++)drawLink(alpha[i-1],alpha[i],'#65d0ce',asoSeasonNumber(alpha[i].season)-asoSeasonNumber(alpha[i-1].season)>1);
+  if(asoTrendRolling&&alpha.length>=3){
+   const roll=alpha.slice(2).map((r,i)=>{const sample=alpha.slice(i,i+3),sum=asoWeighted(sample);return {...r,winRate:sum.wr};});
+   for(let i=1;i<roll.length;i++)drawLink(roll[i-1],roll[i],'#d0deeb',true,1.9);
+  }
+  const point=(r,color,shape,annotate)=>{
+   const x=mapX(r.season),y=mapY(r.winRate),detail=r.season+' · '+r.team+' · '+r.wins+' wins / '+r.losses+' losses · '+r.battles+' matches · '+r.winRate.toFixed(2)+'% · '+r.outcomeBasis;
+   const mark=shape==='square'?add('rect',{x:x-5,y:y-5,width:10,height:10,fill:'#112333',stroke:color,'stroke-width':2.4,tabindex:0}):
+    add('circle',{cx:x,cy:y,r:5.5,fill:color,stroke:'#102333','stroke-width':1.8,tabindex:0});
+   const tip=asoCreateSvg('title');tip.textContent=detail;mark.append(tip);mark.setAttribute('aria-label',detail);
+   if(annotate)add('text',{x,y:y-11,fill:color,'font-size':10.5,'text-anchor':'middle','font-weight':650},r.winRate.toFixed(1)+'%');
+  };
+  for(const a of alpha)point(a,'#65d0ce','circle',true);
+  for(const b of bravo)point(b,'#f1bf78','circle',true);
+  for(const r of other)point(r,'#baa1ec','square',true);
+  add('text',{x:(left+right)/2,y:H-9,fill:'#9bb5c7','font-size':12,'text-anchor':'middle'},'Clan Battles season (numbered chronology)');
+  graph.append(svg);
+  graph.append(dbEl('p','aso-note',alpha.length+' Alpha season observations · '+bravo.length+' Bravo · '+other.length+' division-unclassified/replay-only. Line segments across missing seasons are dashed, not inferred matches. Rolling line is weighted across the last three observed Alpha seasons (not necessarily consecutive seasons). Outcomes from screenshots and replay-only data are separate evidence sources.'));
+ }
+ selector.onchange=paint;smooth.onchange=paint;paint();
+ parent.append(section);
+}
+
 function renderAllSeasonsOverview(){
  const root=allSeasonsView();root.replaceChildren();storeSeason();
  const rows=asAllRows(),cbRows=rows.filter(d=>d.kind==='clan'),reported=cbRows.filter(d=>d.battles!=null&&d.wins!=null&&d.losses!=null),
@@ -2602,11 +2677,7 @@ function renderAllSeasonsOverview(){
   const c=dbEl('div','aso-card');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);
  }root.append(metrics);
  root.append(dbEl('p','aso-note','Alpha and Bravo are separate clan divisions; combined clan totals are contextual, not an Alpha-only performance trend. Each season contributes one outcome source: the historical clan result screenshot where available, otherwise its decided saved replay rows. Saved replays that overlap a season aggregate are shown separately and never double-counted. Historical player BTL totals are capture-time cumulative profiles.'));
- const chartSection=dbEl('section','panel');chartSection.append(dbEl('h3','','📈 Clan win rate by season'));
- const chart=dbEl('div','aso-chart');chart.setAttribute('role','img');
- chart.setAttribute('aria-label',reported.map(d=>d.season+' '+d.winRate.toFixed(2)+'%').join('; '));
- for(const d of reported){const item=dbEl('div','aso-chart-item'),v=dbEl('strong','',d.winRate.toFixed(2)+'%'),bar=dbEl('div','aso-column');bar.style.height=(Math.max(0,d.winRate)/100*140)+'px';bar.title=d.season+' · '+d.winRate.toFixed(2)+'% · '+d.outcomeBasis;item.append(v,bar,dbEl('small','',d.season));chart.append(item);}
- chartSection.append(chart,dbEl('p','aso-note','Reported aggregate win rates are not per-strategy performance. Seasons without a reported clan record or decided saved replays are excluded. KOTS16 is excluded because it is a different 9v9 tournament.'));root.append(chartSection);
+ asoRenderWinRateLine(root,reported);
  const seasonSection=dbEl('section','panel');seasonSection.append(dbEl('h3','','🔎 Season-by-season evidence audit'));
  const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
  for(const col of ['Season','Division','Profile','Format','Battles','W–L','Win rate','Win streak','Season standing','Maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
