@@ -4532,15 +4532,26 @@ function suggestionRecords(text,mode){
  for(const line of parsed.sections.ships.split('\n')){if(!/^(?:DD|CA|BB|Cruiser)\s*:/i.test(line))continue;for(const item of line.replace(/^[^:]+:\s*/,'').split(';')){const m=item.trim().match(/^([^()]+?)\s*\(\s*([\d,]+)(?:\s+battles?)?,\s*([\d,]+)(?:\s+PR)?,\s*([\d.]+)%(?:\s+WR)?\)/i);if(m)add(m[1],m[2],m[3],m[4]);}}
  return out;
 }
+/* CB36: combine current season VCR with at most 15% historical verified
+   same-player/same-ship replay VCR, further shrunk for small samples.
+   Screenshot cumulative profiles and KotS rules NEVER become VCR observations. */
 function cbCurrentVcr(){
  const records=(cbRecords||[]).filter(b=>b.season===activeSeason);
- return {records,overall:cbVcrScores(records),ships:cbVcrScores(records,true)};
+ const prior=activeSeason==='CB36'?(cbRecords||[]).filter(b=>b.season!=='CB36'&&/^CB\d+/.test(b.season)&&['win','loss'].includes(b.result)):[];
+ return {records,overall:cbVcrScores(records),ships:cbVcrScores(records,true),
+  historical:prior.length?{n:prior.length,overall:cbVcrScores(prior),ships:cbVcrScores(prior,true)}:null};
 }
 function cbRecentVcr(context,p,ship){
- const overall=context?.overall.players.get(p.name.toLowerCase())||null,exact=context?.ships.players.get(cbPlayerShipKey({name:p.name,ship}))||null;
- const weight=exact?exact.n/(exact.n+5):0;
- const effective=(overall?.score??100)*(1-weight)+(exact?.score??100)*weight;
- return {overall,exact,effective,quality:Math.max(0,Math.min(100,50+2.5*(effective-100)))};
+ const overall=context?.overall.players.get(p.name.toLowerCase())||null,
+  exact=context?.ships.players.get(cbPlayerShipKey({name:p.name,ship}))||null,
+  previous=context?.historical?.ships.players.get(cbPlayerShipKey({name:p.name,ship}))||null,
+  historicalExact=previous?.n>=5?previous:null;
+ const weight=exact?exact.n/(exact.n+5):0,
+  current=(overall?.score??100)*(1-weight)+(exact?.score??100)*weight,
+  historicalWeight=historicalExact?Math.min(0.15,0.15*historicalExact.n/(historicalExact.n+20)):0,
+  effective=current*(1-historicalWeight)+(historicalExact?.score??100)*historicalWeight;
+ return {overall,exact,historicalExact,historicalWeight,effective,
+  quality:Math.max(0,Math.min(100,50+2.5*(effective-100)))};
 }
 function pfrFamily(key){
  const aliases={arpyamato:'yamato',alshimakaze:'shimakaze',alhindenburg:'hindenburg',ptrpvlsk:'petro',bamontana:'montana'}; if(aliases[key])return aliases[key]; const base=key.replace(/(?:golden|clr|bf|te|b)$/,''); return base!==key&&shipCatalogue.some(x=>ruleKey(x.name)===base&&x.tier>=10)?base:key;
@@ -4661,13 +4672,13 @@ function suggestionCandidate(d,slot,manual=false){
  const c=d.c.get(key),r=d.r.get(key),ratings=evidence(d.p,ship).filter(x=>x.rating&&ratingOrder.includes(x.rating)).map(x=>x.rating);
  const rating=ratings.sort((a,b)=>ratingOrder.indexOf(a)-ratingOrder.indexOf(b))[0]||'';
  const recent=cbRecentVcr(d.recent,d.p,ship);
- if(!c&&!r&&!rating&&!recent.exact&&!manual)return null;
+ if(!c&&!r&&!rating&&!recent.exact&&!recent.historicalExact&&!manual)return null;
  // Bounded scores are a transparent heuristic, not win probability. Small samples count less.
  const quality=x=>x?Math.min(1,x.n/(x.n+20))*(0.55*Math.min(1,x.pr/2500)+0.45*x.wr/100):0;
  const officer=rating?(6-ratingOrder.indexOf(rating))/6:0;
  const rank=d.ranks?.indexOf(cls==='CA'?'Cruiser':cls)??-1;
  const score=.60*recent.quality+25*quality(c)+10*quality(r)+4*officer+1*(rank<0?0:(3-rank)/3);
- return {ship,id:d.p.id,name:d.p.name,caller:isCaller(d.p),callerPriority:callerPriority(d.p),c,r,rating,rank,score,recent,notes:d.notes,unsupported:!c&&!r&&!rating&&!recent.exact,trial:!c||c.n<30||c.pr<1100||c.wr<45||rating==='Bad'||rating==='Below Average'};
+ return {ship,id:d.p.id,name:d.p.name,caller:isCaller(d.p),callerPriority:callerPriority(d.p),c,r,rating,rank,score,recent,notes:d.notes,unsupported:!c&&!r&&!rating&&!recent.exact&&!recent.historicalExact,trial:!c||c.n<30||c.pr<1100||c.wr<45||rating==='Bad'||rating==='Below Average'};
 }
 function solveSuggestion(matrix,n){
  // Dynamic programming: primary callers first, secondary callers next, then filled slots and evidence score.
@@ -4722,7 +4733,7 @@ function renderSuggestion(restore=false){
  function filterPlayers(){const q=search.value.trim().toLowerCase();let shown=0;for(const [id,l] of playerRows){l.hidden=!l.dataset.name.includes(q);if(!l.hidden)shown++;}emptySearch.hidden=shown>0;}
  search.oninput=filterPlayers;
  availability.append(tools,search,list,emptySearch);$('lineupDiscordMount').replaceChildren(availabilityImportControls(()=>paint()));const playerBody=dbEl('div','suggest-availability-body');playerBody.append(availability);right.append(playerBody);
- const actions=dbEl('div','row suggest-main-actions');actions.append(dbButton('Re-suggest lineup',()=>paint(),'suggest-regenerate'),dbButton('Unlock all slots',()=>{locks.clear();paint();}));const weightNote=dbEl('p','help suggest-weight-note','Primary callers first, secondary caller next. Scoring: current-season VCR 60% · historical Clan 25% · Random 10% · Officer 4% · Class rank 1%. Ship VCR gains weight with more battles; missing VCR is neutral.');weightNote.append(cbVcrInfo());playerBody.append(actions,weightNote);
+ const actions=dbEl('div','row suggest-main-actions');actions.append(dbButton('Re-suggest lineup',()=>paint(),'suggest-regenerate'),dbButton('Unlock all slots',()=>{locks.clear();paint();}));const weightNote=dbEl('p','help suggest-weight-note','Primary callers first, secondary caller next. Scoring: VCR 60% · WoWS Clan ship PR 25% · Random PR 10% · Officer 4% · Class rank 1%. CB36 uses at most 15% sample-shrunk verified same-ship replay history inside the VCR term when available; historical profile screenshots are never scored.');weightNote.append(cbVcrInfo());playerBody.append(actions,weightNote);
  const result=dbEl('div','suggest-results');left.append(result);
  for(const d of data){const l=dbEl('label'),input=dbEl('input');input.type='checkbox';input.checked=suggestionAvailable.has(d.p.id);input.onchange=()=>{if(input.checked)suggestionAvailable.add(d.p.id);else suggestionAvailable.delete(d.p.id);paint();};checks.set(d.p.id,input);l.dataset.name=d.p.name.toLowerCase();const assignment=dbEl('small','suggest-player-assignment');l.append(input,suggestPlayerName(d.p),assignment);playerRows.set(d.p.id,l);list.append(l);}
  function fmt(x){return x?x.n+' battles · '+x.pr.toLocaleString()+' PR · '+x.wr+'% WR':'No exact record';}
