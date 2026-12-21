@@ -2506,7 +2506,7 @@ function asoReplayLineup(b){
  return {counts,n:b.fleet.length,code:[counts.BB,counts.CA,counts.DD].join('/'),names};
 }
 function asoRecordedLineups(){
- const records=(cbRecords||[]).filter(b=>/^CB\d+/.test(String(b.season||''))&&['win','loss'].includes(b.result)&&!/^CB32\s*·\s*Tier IX/i.test(b.season));
+ const records=(cbRecords||[]).filter(b=>/^CB\d+/.test(String(b.season||''))&&['win','loss'].includes(b.result));
  const composed=[],unknown=[];
  const mixes=new Map(),ships=new Map(),bySeason=new Map(),mapsSummary=new Map();
  for(const b of records){
@@ -2531,7 +2531,7 @@ function asoRecordedLineups(){
 function asoSavedLineups(){
  const all=[],seenVariants=new Map();
  for(const [season,workspace] of Object.entries(seasons||{})){
-  if(!/^CB\d+/.test(season)||/^CB32\s*·\s*Tier IX/i.test(season))continue;
+  if(!/^CB\d+/.test(season))continue;
   const mapIds=[...new Set(Array.isArray(workspace.rotation)?workspace.rotation:[])];
   for(const mapIndex of mapIds){
    const mapSet=workspace.strategySets?.[mapIndex];
@@ -2572,6 +2572,32 @@ function asoSavedLineups(){
   ships:[...ships.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)),
   bySeason};
 }
+
+function asoHistoricalRosterContinuity(){
+ const snapshots=historicalCBPlayerSnapshots(),byPlayer=new Map();
+ for(const item of snapshots){
+  const key=historicalCBNameKey(item.name||'');if(!key)continue;
+  const x=byPlayer.get(key)||{name:item.name,seasons:new Set()};
+  x.seasons.add(item.season);byPlayer.set(key,x);
+ }
+ const rows=[...byPlayer.values()].map(x=>{const ids=[...x.seasons].sort((a,b)=>asoSeasonNumber(a)-asoSeasonNumber(b));
+  return {name:x.name,count:ids.length,first:ids[0],last:ids[ids.length-1]};})
+  .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+ return {rows,snapshots:snapshots.length};
+}
+function asoPlayerFlexibility(records){
+ const grouped=new Map();
+ for(const battle of records){
+  for(const p of cbRosterRows(battle)){
+   const id=historicalCBNameKey(p.name),cls=catalogMatch(p.ship)?.cls;
+   if(!id||!['BB','CA','DD'].includes(cls))continue;
+   const x=grouped.get(id)||{name:p.name,games:0,wins:0,ships:new Set(),classes:new Set()};
+   x.games++;if(battle.result==='win')x.wins++;x.ships.add(asoSafeShipKey(p.ship));x.classes.add(cls);grouped.set(id,x);
+  }
+ }
+ return [...grouped.values()].filter(x=>x.games>=3).sort((a,b)=>b.classes.size-a.classes.size||b.ships.size-a.ships.size||b.games-a.games);
+}
+
 function asoCruiserRemoval(records){
  const eligible=records.filter(b=>Array.isArray(b.enemy)&&b.enemy.length===b.fleet?.length&&b.enemy.every(p=>['BB','CA','DD'].includes(p.cls)&&typeof p.survived==='boolean'));
  const removed={battles:0,wins:0},survived={battles:0,wins:0};
@@ -2669,6 +2695,7 @@ function asoDataTable(title,subtitle,headers,data){
 function asoRenderClanIntelligence(parent,allRows,reported){
  const actual=asoRecordedLineups(),saved=asoSavedLineups(),decision=actual.records,alpha=reported.filter(x=>x.team==='Alpha').sort((a,b)=>asoSeasonNumber(a.season)-asoSeasonNumber(b.season)),
   cb36=reported.find(x=>x.season==='CB36'),total=asoWeighted(reported);
+ const continuity=asoHistoricalRosterContinuity(),flexibility=asoPlayerFlexibility(decision);
  const section=dbEl('section','panel aso-intel-panel');
  section.append(dbEl('h3','','🧬 Vikings clan DNA · fleet selection, results and evolving tactics'),
   dbEl('p','aso-panel-subtitle','Two separate evidence populations: what we actually fielded in uploaded replay records, and what we saved as tactical plans. Strategy screenshots and editor positions do not become battle outcomes automatically.'));
@@ -2705,6 +2732,14 @@ function asoRenderClanIntelligence(parent,allRows,reported){
   .filter(x=>x[1]>0).map(x=>[x[0],String(x[1]),x[2]+'–'+(x[1]-x[2]),(100*x[2]/x[1]).toFixed(1)+'%'+(x[1]<8?'*':'')]);
  cards.append(asoDataTable('🎯 Enemy cruiser elimination vs wins','Only replay rows with complete enemy fleets and known enemy survival. * Fewer than 8 games. Correlation does not establish causation.',
   ['Enemy CA result','Games','W–L','WR'],cruiserRows));
+ const continuityRows=continuity.rows.slice(0,8).map(x=>[x.name,x.count+' snapshots',x.first+' → '+x.last]);
+ cards.append(asoDataTable('🧭 Long-standing clan roster signatures',
+  'Players repeatedly listed in historical in-game screenshots. Their presence on a roster screenshot is not proof they fought in that season.',
+  ['Player','Listed','First–last capture'],continuityRows));
+ const flexibilityRows=flexibility.slice(0,8).map(x=>[x.name,x.games+' games',x.ships.size+' ships',x.classes.size+' classes']);
+ cards.append(asoDataTable('🔁 Verified player ship versatility',
+  'Named player/ship appearances in decided replays only. Variety of deployment is not a direct measure of proficiency.',
+  ['Player','Recorded','Ship variety','Class variety'],flexibilityRows));
  section.append(cards);
  // Year-to-year composition adoption: one vote per named strategy, avoiding
  // the inflation caused by duplicating a strategy over many maps.
@@ -2780,6 +2815,18 @@ function asoRenderClanIntelligence(parent,allRows,reported){
   list.append(asoInsightNote('What the records cannot yet explain',
    'Only '+actual.composed.length+' of '+decision.length+' decided saved battle rows have fully classified friendly lineups. '+actual.unknown.length+' cannot fairly contribute to fleet-composition win rates; more complete replays will improve those comparisons.',
    'Evidence coverage guardrail — incomplete ships do not count as losses or a particular lineup.'));
+ }
+ if(continuity.rows.length&&continuity.snapshots>=20){
+  const returning=continuity.rows.filter(x=>x.count>=5),leader=continuity.rows[0];
+  list.append(asoInsightNote('A measurable long-standing Vikings core',
+   returning.length+' player names appear in at least five historical clan-profile screenshots. '+leader.name+' appears in '+leader.count+' different season snapshots. This measures membership continuity, not battles played in each season.',
+   'Capture-time player list evidence, not season-only participation.'));
+ }
+ if(flexibility.length&&flexibility[0].classes.size>=2){
+  const player=flexibility[0];
+  list.append(asoInsightNote('Players with demonstrated multi-role deployments',
+   player.name+' has '+player.games+' replay appearances across '+player.ships.size+' ships in '+player.classes.size+' classes. The data supports variety of deployment but not automatic selection for CB36.',
+   'Verified decided friendly replay rosters; small-sample caveat.'));
  }
  if(!list.children.length)list.append(asoInsightNote('Build the evidence to reveal genuine clan signatures',
   'The historical win/loss totals are useful for long-term direction. Ship choice, map-specific success, flank strategies and player flexibility require battle-linked ship rosters and replay outcomes before strong conclusions can be drawn.',
