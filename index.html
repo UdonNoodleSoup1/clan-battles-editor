@@ -2810,7 +2810,7 @@ function previewPoint(e){let b=pc.getBoundingClientRect();return{x:(e.clientX-b.
 pc.addEventListener('pointerdown',e=>{let g=selectedGroup();if(!g)return;let p=previewPoint(e),j=g.slots.find(j=>Math.hypot(p.x-g.offsets[j][0],p.y-g.offsets[j][1])<24);if(j===undefined||j===g.slots[0])return;previewDrag={j};pc.setPointerCapture(e.pointerId);e.preventDefault();});pc.addEventListener('pointermove',e=>{if(!previewDrag)return;let p=previewPoint(e),g=selectedGroup();if(!g)return;g.offsets[previewDrag.j]=[Math.round(Math.max(-145,Math.min(145,p.x))),Math.round(Math.max(-110,Math.min(115,p.y)))];drawPreview();});function endPreview(){if(previewDrag){previewDrag=null;autosave();}}pc.addEventListener('pointerup',endPreview);pc.addEventListener('pointercancel',endPreview);pc.addEventListener('lostpointercapture',endPreview);
 $('editGroup').onchange=()=>{groupEdit=$('editGroup').value;renderPairs();};$('groupName').onchange=()=>{let g=selectedGroup(),n=$('groupName').value.trim();if(g&&n)g.name=n;renderPairs();autosave();};$('newGroup').onclick=()=>{if(groups.length>=Math.max(7,roster.length))return;let id='g'+Date.now();groups.push({id,name:'Group '+(groups.length+1),slots:[],offsets:{}});groupEdit=id;renderPairs();autosave();};$('deleteGroup').onclick=()=>{let g=selectedGroup();if(!g||!confirm('Delete '+g.name+'? Its ships will become independent.'))return;groups=groups.filter(t=>t!==g);renderPairs();autosave();};$('arrangePair').onclick=()=>{let g=selectedGroup();if(g){arrange(g);normalize(g);drawPreview();autosave();}};$('resetPairs').onclick=()=>{if(confirm('Reset pairings? The original roster gets the suggested groups; custom rosters get independent ships. Existing map positions will not change.')){groups=roster.length===7&&roster.every((r,j)=>r[0]===initialRoster[j][0])?defaultGroups():[];groupEdit='g1';renderPairs();autosave();}};
 function showSeasons(){const overview=$('allSeasonsOverview');if(overview)overview.hidden=true;$('seasonPage').dataset.overview='false';hideLibrary();hidePlayers();syncTacticalTabs(null);setTool('ships');$('mapPage').hidden=true;$('pairPage').hidden=true;$('seasonPage').hidden=false;$('mapTab').classList.remove('active');$('seasonTab').classList.add('active');renderSeasons();}
-function renderSeasonDashboard(){const r=seasonRules,tiers=eligibleSeasonTiers(),roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];$('seasonDashName').textContent=activeSeason;const k=$('seasonDashKpis');k.replaceChildren();for(const [value,label] of [[r?.size?r.size+' vs '+r.size:'Not set','Battle format'],[tiers.length?tiers.map(t=>'Tier '+roman[t]).join(' / '):'Not set','Eligible tiers'],[rotation.length+' maps','Map rotation']]){const item=dbEl('div','season-kpi');item.append(dbEl('strong','',value),dbEl('small','muted',label));k.append(item);}const root=$('seasonRuleSummary');root.replaceChildren();if(!r){root.append(dbEl('p','help','No rules configured. Edit season rules to begin.'));return;}for(const [label,value] of [['Maximum battleships',r.maxBB],['Maximum cruisers',r.maxCA],['Maximum destroyers',r.maxDD],['Permitted classes',r.classes.join(' · ')]]){const row=dbEl('div','season-rule-row');row.append(dbEl('span','muted',label),dbEl('strong','',value==null?'No separate cap':String(value)));root.append(row);}root.append(dbEl('h3','season-ban-title','🚫 Banned ships ('+r.banned.length+')'));const bans=dbEl('div','season-ban-list');for(const name of r.banned)bans.append(dbEl('span','season-ban',name));if(!r.banned.length)bans.append(dbEl('span','muted','None configured'));root.append(bans,dbEl('h3','season-limit-title','⚠️ Combination restrictions'));for(const g of r.limits){const row=dbEl('div','season-limit');row.append(dbEl('strong','','Max '+g.max),dbEl('span','',g.ships.join(' · ')));root.append(row);}if(!r.limits.length)root.append(dbEl('p','help','None configured'));if(r.archiveNote)root.append(dbEl('p','setup-warning',r.archiveNote));}
+function renderSeasonDashboard(){const r=seasonRules,tiers=eligibleSeasonTiers(),roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];$('seasonDashName').textContent=activeSeason;const k=$('seasonDashKpis');k.replaceChildren();for(const [value,label] of [[r?.size?r.size+' vs '+r.size:'Not set','Battle format'],[tiers.length?tiers.map(t=>'Tier '+roman[t]).join(' / '):'Not set','Eligible tiers'],[rotation.length+' maps','Map rotation']]){const item=dbEl('div','season-kpi');item.append(dbEl('strong','',value),dbEl('small','muted',label));k.append(item);}const root=$('seasonRuleSummary');root.replaceChildren();if(!r){root.append(dbEl('p','help','No rules configured. Edit season rules to begin.'));return;}for(const [label,value] of [['Maximum battleships',r.maxBB],['Maximum cruisers',r.maxCA],['Maximum destroyers',r.maxDD],['Permitted classes',r.classes.join(' · ')]]){const row=dbEl('div','season-rule-row');row.append(dbEl('span','muted',label),dbEl('strong','',value==null?'No separate cap':String(value)));root.append(row);}root.append(dbEl('h3','season-ban-title','🚫 Banned ships ('+r.banned.length+')'));const bans=dbEl('div','season-ban-list');for(const name of r.banned)bans.append(dbEl('span','season-ban',name));if(!r.banned.length)bans.append(dbEl('span','muted','None configured'));root.append(bans,dbEl('h3','season-limit-title','⚠️ Combination restrictions'));for(const g of r.limits){const row=dbEl('div','season-limit');row.append(dbEl('strong','','Max '+g.max),dbEl('span','',g.ships.join(' · ')));root.append(row);}if(!r.limits.length)root.append(dbEl('p','help','None configured'));if(r.archiveNote)root.append(dbEl('p','setup-warning',r.archiveNote));root.append(seasonEvidenceCard(activeSeason));if(activeSeason==='CB36')root.append(cb36CrossSeasonIntel());}
 function renderSeasons(){renderCB25SupportHistory();renderCB26VultureHistory();renderCB34History();renderCB32History();renderCB31History();renderCB30History(); $('seasonSourceNote').textContent=seasonRules?.sourceNote?'Source: '+seasonRules.sourceNote:'';$('seasonSourceNote').hidden=!seasonRules?.sourceNote;$('seasonName').value=activeSeason;$('deleteSeason').disabled=Object.keys(seasons).length<=1;$('seasonInfo').textContent=rotation.length+' active maps · '+roster.length+' ships per side · '+groups.length+' groups';const pool=$('mapPool'),other=$('seasonOtherPool');pool.replaceChildren();other.replaceChildren();$('seasonMapCount').textContent=rotation.length+' of '+maps.length+' maps selected';$('seasonOtherCount').textContent='Other available maps ('+(maps.length-rotation.length)+')';$('seasonOtherMaps').hidden=rotation.length===maps.length;maps.forEach((m,i)=>{let label=dbEl('label','check'),input=dbEl('input');input.type='checkbox';input.checked=rotation.includes(i);input.onchange=()=>{if(!input.checked&&rotation.length===1){input.checked=true;$('seasonStatus').textContent='Keep at least one map in the rotation.';return;}if(input.checked)rotation.push(i);else rotation=rotation.filter(j=>j!==i);rotation.sort((a,b)=>a-b);if(!rotation.includes(idx)){idx=rotation[0];selected=null;}undo=[];$('undo').disabled=true;renderMapSelect();autosave();renderSeasons();};label.append(input,document.createTextNode(m.name));(input.checked?pool:other).append(label);});renderSeasonDashboard();refreshSeasonRules();paintArchive();}
 function uniqueSeasonName(){let n=prompt('Season name (e.g. CB37)');if(n===null)return null;n=n.trim();if(!n||n.length>60||Object.hasOwn(seasons,n)||['__proto__','constructor','prototype'].includes(n)){alert('Enter a unique season name (1–60 characters).');return null;}return n;}
 $('newSeason').onclick=()=>openSeasonSetup();
@@ -4377,6 +4377,8 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
   showCBAnalystSubpage(next);analystButtons[next].focus({preventScroll:true});
  });
  root.append(analysisPage,dataPage);
+ analysisPage.prepend(seasonEvidenceCard(activeSeason));dataPage.prepend(seasonEvidenceCard(activeSeason));
+ if(activeSeason==='CB36')analysisPage.append(cb36CrossSeasonIntel());
  if(activeSeason==='CB34')analysisPage.append(cb34HistoricalSummaryPanel());
  if(activeSeason==='CB31')analysisPage.append(cb31HistoricalSummaryPanel());
  if(activeSeason==='CB30')analysisPage.append(cb30HistoricalSummaryPanel());
@@ -5363,7 +5365,7 @@ function verifiedCBPlayerCareer(p){
 function renderHistoricalCBProfile(root,p){
  const evidence=historicalCBPlayerEvidence(p),verified=verifiedCBPlayerCareer(p),section=dbEl('section','cb-historical-player-section');
  section.append(dbEl('h3','','📜 Historical Clan Battles record'));
- if(verified.battles){const block=dbEl('div','cb-history-player-verified');block.append(dbEl('h4','','Verified saved CB record · all seasons'));const metrics=dbEl('div','cb-history-player-kpis');for(const [value,label] of [[String(verified.battles),'Decided battles'],[verified.wr.toFixed(2)+'%','Verified win rate'],[verified.wins+'–'+verified.losses,'Wins / losses']]){const tile=dbEl('div','cb-history-player-kpi');tile.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(tile);}block.append(metrics);const bySeason=dbEl('p','help',verified.rows.map(x=>x.season+': '+x.wins+'W/'+x.losses+'L').join(' · '));block.append(bySeason,dbEl('p','help','Summed from distinct saved decisive battle rows across all seasons. Historical screenshots below are excluded to prevent double counting.'));section.append(block);}else section.append(dbEl('p','help','No verified saved per-battle CB record is available for this player across the imported seasons.'));if(!evidence){section.append(dbEl('p','help','No historical player-table snapshot found for this player in CB30 or CB31.'));root.append(section);return;}
+ if(verified.battles){const block=dbEl('div','cb-history-player-verified');block.append(dbEl('h4','','Verified saved CB record · all seasons'));const metrics=dbEl('div','cb-history-player-kpis');for(const [value,label] of [[String(verified.battles),'Decided battles'],[verified.wr.toFixed(2)+'%','Verified win rate'],[verified.wins+'–'+verified.losses,'Wins / losses']]){const tile=dbEl('div','cb-history-player-kpi');tile.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(tile);}block.append(metrics);const bySeason=dbEl('p','help',verified.rows.map(x=>x.season+': '+x.wins+'W/'+x.losses+'L').join(' · '));block.append(bySeason,dbEl('p','help','Summed from distinct saved decisive battle rows across all seasons. Historical screenshots below are excluded to prevent double counting.'));section.append(block);}else section.append(dbEl('p','help','No verified saved per-battle CB record is available for this player across the imported seasons.'));if(!evidence){section.append(dbEl('p','help','No capture-time historical player-table snapshot found for this player in imported sources.'));root.append(section);return;}
  const stats=dbEl('div','cb-history-player-kpis');
  const recent=evidence.mostRecent;
  for(const [value,label] of [
@@ -6959,6 +6961,74 @@ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');for(const [value,l
 const rules=dbEl('details','cb34-archive-details');rules.open=true;rules.append(dbEl('summary','','⚖️ Official ship limitations'));for(const g of KOTS16_LIMITS)rules.append(dbEl('p','help','Combined max '+g.max+': '+g.ships.join(', ')+'.'));rules.append(dbEl('p','help','Banned / ineligible in 2023: '+KOTS16_BANNED.join(', ')+'. Additional match-specific ship bans may apply.'));root.append(rules);
 const mapBox=dbEl('details','cb34-archive-details');mapBox.append(dbEl('summary','','🗺 Seven tournament maps and modes'));const table=dbEl('table','cb-history-player-table'),h=table.createTHead().insertRow();for(const title of ['Map','Mode'])h.append(dbEl('th','',title));const body=table.createTBody();for(const m of d.maps){const tr=body.insertRow();tr.append(dbEl('td','',m),dbEl('td','',d.mapModes[m]));}const wrap=dbEl('div','aso-table-wrap');wrap.append(table);mapBox.append(wrap);root.append(mapBox);
 const refs=dbEl('p','help','Public sources: ');for(const [i,url] of KOTS16_SOURCES.entries()){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=['Official announcement','Global rulebook','APAC format'][i];refs.append(a,document.createTextNode(i===2?'':' · '));}root.append(refs,dbEl('p','help','This is a public tactical reference, not evidence of Vikings participation, battle outcomes or players.'));return root;}
+
+
+/* Shared profile metadata on the Season dashboard and CB Analyst: consistent
+   coverage for every CB season, KotS, and seasons with replay data only. */
+function seasonEvidenceCard(season){
+ const info=asAllRows().find(x=>x.season===season)||asUnarchivedSeason(season);
+ const el=dbEl('section','cb-dashboard-card cb34-archive-summary');
+ el.classList.add('unified-season-evidence');
+ const isKotS=info.kind==='tournament',header=dbEl('h2','',isKotS?'🏆 Tournament profile · '+season:'📚 Season evidence · '+season);
+ el.append(header,dbEl('p','help',info.archive?'Archived source: '+info.source:'Workspace data: '+info.source));
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [value,label] of [
+  [info.battles==null?'—':String(info.battles),isKotS?'VKNGS battles unknown':'Reported / saved battles'],
+  [info.winRate==null?'—':info.winRate.toFixed(2)+'%',isKotS?'Not applicable':'Clan WR'],
+  [info.recorded+' / '+info.decided,'Saved / decided battle rows'],
+  [String(info.players),'Historical profile rows'],
+  [info.maps?String(info.maps):'—','Verified source maps'],
+  [String(info.strategies),'Saved editor strategies']
+ ]){const c=dbEl('div','');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);}el.append(metrics);
+ const interpretation=isKotS?'Public 9v9 tournament rules only. Excluded from CB outcomes and player proficiency.':
+ info.archive?'Historical team aggregates are season-wide. Player profile screenshot battle counts are cumulative/overlapping; strategy positions are editor plans until a replay links them.':
+ 'No independently archived clan outcome. Decided saved replays are the only direct outcome evidence.';
+ el.append(dbEl('p','help',interpretation));
+ const missing=[];
+ if(info.battles==null)missing.push('clan results');
+ if(!info.players&&!isKotS)missing.push('player snapshot');
+ if(!info.maps)missing.push('verified map rotation');
+ if(!info.decided)missing.push('decided replays');
+ if(!info.rules)missing.push('rules');
+ if(missing.length)el.append(dbEl('p','help','Evidence still missing: '+missing.join(' · ')+'.'));
+ if(info.warnings?.length){const details=dbEl('details','cb34-archive-details');details.append(dbEl('summary','','Source limitations and interpretation'));details.append(dbEl('p','help',info.warnings.join(' ')));el.append(details);}
+ return el;
+}
+function cb36CrossSeasonIntel(){
+ const root=dbEl('section','cb-dashboard-card cb34-archive-summary');root.id='cb36CrossSeasonIntel';
+ root.append(dbEl('h2','','🧭 CB36 · Cross-season intelligence & evidence guardrails'));
+ const historical=allSeasonsData().filter(d=>d.kind==='clan'&&d.battles!=null&&d.wins!=null&&d.losses!=null);
+ const total=historical.reduce((x,d)=>x+d.battles,0),win=historical.reduce((x,d)=>x+d.wins,0);
+ const records=(cbRecords||[]).filter(b=>b.season==='CB36'&&['win','loss'].includes(b.result));
+ const other=(cbRecords||[]).filter(b=>b.season!=='CB36'&&/^CB\d+/.test(b.season)&&['win','loss'].includes(b.result));
+ const mapsNow=new Set((seasons.CB36?.rotation||[]).map(i=>maps[i]?.name).filter(Boolean));
+ const overlap=KOTS16_MAP_ORDER.filter(m=>mapsNow.has(m));
+ const matched=(players||[]).filter(p=>historicalCBPlayerRows(p).length>0).length;
+ const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
+ for(const [value,label] of [
+  [String(historical.length),'Archived CB season outcomes'],
+  [total?total.toLocaleString():'—','Archived clan matches'],
+  [total?(100*win/total).toFixed(2)+'%':'—','Historical clan WR (context only)'],
+  [String(records.length),'CB36 decided saved battles'],
+  [String(other.length),'Other-season verified replays'],
+  [String(matched)+' / '+players.length,'Players with historical snapshots']
+ ]){const c=dbEl('div','');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);}root.append(metrics);
+ root.append(dbEl('p','help','CB36 lineup selection uses current-season VCR plus verified player/ship stats already loaded. A small sample-shrunk fallback from other seasons is now available ONLY when matching saved battle replays exist. Historical screenshot totals never count as new battles and never become ship-specific VCR.'));
+ const known=records.filter(b=>Array.isArray(b.enemy)&&b.enemy.some(e=>e.cls==='CA'&&typeof e.survived==='boolean'));
+ if(known.length>=5){
+  const byResult=['win','loss'].map(result=>{const subset=known.filter(b=>b.result===result);let alive=0,examined=0;
+   for(const b of subset)for(const e of b.enemy)if(e.cls==='CA'&&typeof e.survived==='boolean'){examined++;if(e.survived)alive++;}
+   return {result,battles:subset.length,alive,examined};});
+  const box=dbEl('details','cb34-archive-details');box.open=true;box.append(dbEl('summary','','🎯 CB36 enemy cruiser survival · verified records'));
+  for(const d of byResult)box.append(dbEl('p','help',d.result.toUpperCase()+': '+d.alive+'/'+d.examined+' enemy cruisers survived across '+d.battles+' decided battles with recorded CA outcomes.'));
+  box.append(dbEl('p','help','Descriptive correlation only: the recorded enemy cruiser survival may be affected by map, lineup and match outcome. It is not proof of causation.'));root.append(box);
+ }else root.append(dbEl('p','help','Enemy cruiser survival: fewer than 5 CB36 battles with recorded enemy CA outcomes; hold tactical conclusions until the sample grows.'));
+ const mapsLine=overlap.length?'Shared map names with KOTS XVI: '+overlap.join(', ')+'.':'No same-named current CB36 maps identified from the KOTS XVI map pool.';
+ root.append(dbEl('p','help',mapsLine+' KOTS XVI was 9v9 in 2023, so ship restrictions and win rates do not transfer directly to CB36.'));
+ const guide=dbEl('details','cb34-archive-details');guide.append(dbEl('summary','','How historical evidence affects current decisions'));
+ guide.append(dbEl('p','help','1. Current CB36 replays: primary VCR and role-performance evidence. 2. Verified other-season saved ship replays: modest, sample-shrunk fallback for same-player, same-ship assignments. 3. Cumulative historical player screenshots: participation and long-term context only. 4. KOTS XVI: 9v9 format and map/rule study only. 5. Editor positions: hypotheses pending linked match outcomes.'));
+ root.append(guide);return root;
+}
 
 function cb19HistoricalRules(){return {
  size:7,tier:10,maxBB:2,classes:['BB','CA','DD'],banned:[],
