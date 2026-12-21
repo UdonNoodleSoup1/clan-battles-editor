@@ -2023,7 +2023,8 @@ function initializeSeasonStrategy(preferred){
  const z=ensureMapStrategy(idx),names=seasonStrategyItems();const name=names.find(n=>strategyKey(n)===strategyKey(preferred))||z.items.find(v=>v.id===z.active)?.name||names[0]||'Main strategy';
  const missing=alignSeasonStrategy(name);if(missing.length)$('status').textContent='Created starting deployments for '+name+' on '+missing.join(', ')+'. Review before use.';
 }
-function renderStrategies(){const el=$('strategySelect');if(!el)return;const names=seasonStrategyItems();el.replaceChildren(...names.map(n=>new Option(n,n)));el.value=names.find(n=>strategyKey(n)===strategyKey(seasonStrategyName))||'';$('strategyDelete').disabled=names.length<=1;$('strategyNew').disabled=rotation.some(i=>(strategySets[i]?.items.length||1)>=40);$('strategyHint').textContent=names.length+' season strategies · Each strategy has its own fleet and map deployments.';}
+function renderStrategies(){const el=$('strategySelect');if(!el)return;const names=seasonStrategyItems();el.replaceChildren(...names.map(n=>new Option(n,n)));el.value=names.find(n=>strategyKey(n)===strategyKey(seasonStrategyName))||'';$('strategyDelete').disabled=names.length<=1;$('strategyNew').disabled=rotation.some(i=>(strategySets[i]?.items.length||1)>=40);const imported=strategySets[idx]?.items.find(v=>v.id===strategySets[idx].active)?.sharedOrigin;
+ $('strategyHint').textContent=imported?(imported.authoredMap?'Imported map · source positions and drawings preserved':'Starter layout only · not authored by '+imported.sourceSeason+' exporter'):names.length+' season strategies · Each strategy has its own fleet and map deployments.';}
 function strategyName(z,initial='',exclude=''){let name=prompt('Season strategy name',initial);if(name===null)return null;name=name.trim();if(!name||name.length>60||seasonStrategyItems().some(n=>strategyKey(n)!==strategyKey(exclude)&&strategyKey(n)===strategyKey(name))){alert('Enter a unique strategy name (1–60 characters).');return null;}return name;}
 function strategyFinish(message){undo=[];$('undo').disabled=true;drag=null;selected=null;setTool('ships');refresh();let saved=autosave();$('status').textContent=message+(saved?'':' · Local save not confirmed; export JSON.');}
 function switchStrategy(name){mapMultiSelected.clear();mapMarquee=null;if(strategyKey(name)===strategyKey(seasonStrategyName)&&rotation.every(i=>strategySets[i]?.items.some(v=>v.id===strategySets[i].active&&strategyKey(v.name)===strategyKey(name))))return;const missing=rotation.filter(i=>!strategySets[i]?.items.some(v=>strategyKey(v.name)===strategyKey(name)));if(missing.some(i=>(strategySets[i]?.items.length||1)>=40)){alert('A map has reached the strategy limit.');renderStrategies();return;}if(missing.length&&!confirm('No '+name+' deployment exists on '+missing.map(i=>maps[i].name).join(', ')+'. Create starting copies of those maps’ current deployments? Existing strategies stay intact.')){renderStrategies();return;}alignSeasonStrategy(name);strategyFinish('Loaded season strategy: '+name);}
@@ -2137,7 +2138,7 @@ function asSeasonProfile(d){
   wins=hasAggregate?archiveW:!isTournament&&matches.decided?matches.wins:null,
   losses=hasAggregate?archiveL:!isTournament&&matches.decided?matches.losses:null,
   statedWR=Number(clan.winRatePercent),winRate=hasAggregate&&Number.isFinite(statedWR)?statedWR:wins!==null&&battles?100*wins/battles:null;
- return {season,name:d.seasonName||d.codename||season,kind:isTournament?'tournament':'clan',
+ return {season,name:d.seasonName||d.codename||season,team:isTournament?null:(d.team||'Unspecified'),kind:isTournament?'tournament':'clan',
   archive:true,source:d.recordSource||d.source||'User-supplied historical reference',sourceUrls:d.sourceUrls||[],
   mapBasis:((Array.isArray(d.maps)&&d.maps.length)||(Array.isArray(d.mapRotation)&&d.mapRotation.length)||(Array.isArray(d.mapLayouts)&&d.mapLayouts.length))?'Season-specific evidence':maps.length?'Historical public preset · verify phases':'Not provided',
   dateStart:d.period?.start||d.timeframe?.start||'',dateEnd:d.period?.end||d.timeframe?.end||'',
@@ -2153,7 +2154,7 @@ function allSeasonsData(){return archivedSeasonSources().map(asSeasonProfile);}
 function asUnarchivedSeason(season){
  const evidence=asSeasonReplayEvidence(season),isTournament=/^KOTS/i.test(season),phaseOnly=/^CB32\s*·\s*Tier IX/i.test(season),preset=asPresetFor(season),
   validMaps=[...new Set(preset?.maps||[])];
- return {season,name:preset?.name|| (season==='CB32 · Tier IX'?'Pelican · Tier IX planning phase':season==='CB36'?'Current season · saved records':'Unarchived workspace'),
+ return {season,team:null,name:preset?.name|| (season==='CB32 · Tier IX'?'Pelican · Tier IX planning phase':season==='CB36'?'Current season · saved records':'Unarchived workspace'),
  kind:isTournament?'tournament':'clan',archive:false,
  source:evidence.saved?'Saved per-battle records'+(preset?' · historical public format preset':''):preset?.source?'Historical public wiki preset · no clan result archive':'No published result archive',
  sourceUrls:preset?.source?[preset.source]:[],dateStart:'',dateEnd:'',
@@ -2455,13 +2456,15 @@ function renderAllSeasonsOverview(){
   $('seasonPage').dataset.overview='false';root.hidden=true;$('seasonSelect').value=activeSeason;showSeasons();
  },''));root.append(heading);
  const metrics=dbEl('div','aso-cards');
+ const alpha=reported.filter(d=>d.team==='Alpha'),bravo=reported.filter(d=>d.team==='Bravo');
+ const weighted=source=>{const b=source.reduce((n,d)=>n+d.battles,0),w=source.reduce((n,d)=>n+d.wins,0);return b?(100*w/b).toFixed(2)+'% ('+b+' matches)':'—';};
  for(const [value,label] of [[String(cbRows.length),'CB workspaces / profiles'],[String(reported.length),'CB seasons with results'],
   [total.toLocaleString(),'Reported + replay-only CB matches'],[total?(wins/total*100).toFixed(2)+'%':'—','Battle-weighted CB win rate'],
-  [wins+'–'+losses,'CB wins / losses'],[replayCount.toLocaleString(),'Saved replay rows (overlap excluded)'],
+  [wins+'–'+losses,'CB wins / losses'],[weighted(alpha),'Alpha reported seasons'],[weighted(bravo),'Bravo reported seasons'],[replayCount.toLocaleString(),'Saved replay rows (overlap excluded)'],
   [String(profileRows),'Player snapshot rows (not additive)']]){
   const c=dbEl('div','aso-card');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);
  }root.append(metrics);
- root.append(dbEl('p','aso-note','Each season contributes one outcome source: the historical clan result screenshot where available, otherwise its decided saved replay rows. Saved replays that overlap a season aggregate are shown separately and never double-counted. Historical player BTL totals are capture-time cumulative profiles.'));
+ root.append(dbEl('p','aso-note','Alpha and Bravo are separate clan divisions; combined clan totals are contextual, not an Alpha-only performance trend. Each season contributes one outcome source: the historical clan result screenshot where available, otherwise its decided saved replay rows. Saved replays that overlap a season aggregate are shown separately and never double-counted. Historical player BTL totals are capture-time cumulative profiles.'));
  const chartSection=dbEl('section','panel');chartSection.append(dbEl('h3','','📈 Clan win rate by season'));
  const chart=dbEl('div','aso-chart');chart.setAttribute('role','img');
  chart.setAttribute('aria-label',reported.map(d=>d.season+' '+d.winRate.toFixed(2)+'%').join('; '));
@@ -2469,7 +2472,7 @@ function renderAllSeasonsOverview(){
  chartSection.append(chart,dbEl('p','aso-note','Reported aggregate win rates are not per-strategy performance. Seasons without a reported clan record or decided saved replays are excluded. KOTS16 is excluded because it is a different 9v9 tournament.'));root.append(chartSection);
  const seasonSection=dbEl('section','panel');seasonSection.append(dbEl('h3','','🔎 Season-by-season evidence audit'));
  const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
- for(const col of ['Season','Profile','Format','Battles','W–L','Win rate','Win streak','Season standing','Maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
+ for(const col of ['Season','Division','Profile','Format','Battles','W–L','Win rate','Win streak','Season standing','Maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
  const body=table.createTBody();
  const snapshots=dbEl('section','panel'),snapTitle=dbEl('h3','','👥 Historical player-profile snapshots');
  const snapNote=dbEl('p','aso-note','Snapshot battle counts and win rates often include earlier seasons; these values are NOT per-season contributions. They are never added together to create a career total.');
@@ -2500,7 +2503,7 @@ function renderAllSeasonsOverview(){
   if(!d.rules)missing.push('Rule reference');
   if(d.formatVerified===false)missing.push('Format verification');
   const consistency=asSeasonIntegrityIssues(d);if(consistency.length)missing.push('Data QA: '+consistency.join('; '));
-  const values=[d.season,d.name,format,d.battles==null?'—':d.battles.toLocaleString(),
+  const values=[d.season,d.team||'—',d.name,format,d.battles==null?'—':d.battles.toLocaleString(),
    d.wins==null||d.losses==null?'—':d.wins+'–'+d.losses,
    d.winRate==null?'—':d.winRate.toFixed(2)+'%',
    d.streak??'—',d.rankLabel??'—',d.maps||'—',String(d.strategies),d.players||'—',d.recorded+' ('+d.decided+' decided)',
@@ -2508,7 +2511,7 @@ function renderAllSeasonsOverview(){
   for(const v of values)tr.append(dbEl('td','',String(v)));
   const btn=dbButton('Open',()=>{if(!seasons[d.season])return;storeSeason();loadSeason(d.season);$('seasonPage').dataset.overview='false';root.hidden=true;$('seasonSelect').value=d.season;showSeasons();},'');
   btn.disabled=!d.workspaced;tr.insertCell().append(btn);
-  if(d.players){const cell=tr.cells[10];cell.style.cursor='pointer';cell.title='See archived profiles for '+d.season;cell.onclick=()=>{choose.value=d.season;drawSnapshots();snapshots.scrollIntoView({behavior:'smooth',block:'start'});};}
+  if(d.players){const cell=tr.cells[11];cell.style.cursor='pointer';cell.title='See archived profiles for '+d.season;cell.onclick=()=>{choose.value=d.season;drawSnapshots();snapshots.scrollIntoView({behavior:'smooth',block:'start'});};}
   if(d.kind==='tournament')tr.title='Tournament public reference: no VKNGS result, not counted in Clan Battles W/L.';
   else if(!d.archive)tr.title='No official clan aggregate imported; decided saved replay data used if available.';
  }
@@ -4905,11 +4908,13 @@ let fleetPowerSelected='';
 function fleetPowerShips(){
  return lineupMapFleet().map(([name,cls])=>{
   const parts=String(name).split('/').map(x=>x.trim()).filter(Boolean);
-  const key=parts.length===1&&ruleCatalogue(ruleKey(parts[0]))?.some(x=>x.tier===10&&x.cls===cls)?ruleKey(parts[0]):null;
-  const bucket=key?shipBuilds['10:'+key]:null,build=bucket?.builds.find(x=>x.id===bucket.activeId);
+  const matched=parts.length===1?ruleCatalogue(ruleKey(parts[0]))?.find(x=>(x.tier===10||x.tier===11)&&x.cls===cls):null;
+  const key=matched?ruleKey(parts[0]):null;
+  const tier=matched?.tier??null;
+  const bucket=key?shipBuilds[tier+':'+key]:null,build=bucket?.builds.find(x=>x.id===bucket.activeId);
   // Only an explicitly activated saved build may override fleet statistics.
   // Equipment strings alone never imply calculated game stat effects.
-  return {name,cls,key,buildName:build?.name||'',spec:key?{...sbReferenceStats({name,tier:10,cls}),...(fleetSpecs[key]||{}),...(build?.stats||{})}:{}};
+  return {name,cls,key,buildName:build?.name||'',spec:key?{...sbReferenceStats({name,tier,cls}),...(fleetSpecs[key]||{}),...(build?.stats||{})}:{}};
  });
 }
 function fleetPowerMath(rows){
