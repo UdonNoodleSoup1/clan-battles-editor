@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.28</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.29</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -2134,6 +2134,20 @@ function asUnarchivedSeason(season){
  outcomeBasis:evidence.decided?'Saved decided replays':'No clan result archive',
  rules:!!seasons[season]?.restrictions,teamSize:null,tier:null,formatVerified:false,warnings:[],workspaced:!!seasons[season]};
 }
+function asSeasonIntegrityIssues(d){
+ const issues=[];
+ if(d.battles!=null&&d.wins!=null&&d.losses!=null){
+  if(d.wins+d.losses!==d.battles)issues.push('Win/loss sum differs from battle total');
+  if(d.winRate!=null&&Math.abs(100*d.wins/d.battles-d.winRate)>0.12)issues.push('Reported WR differs from W/L calculation');
+ }
+ if(d.archive&&d.players!==historicalCBPlayerSnapshots().filter(p=>p.season===d.season).length)
+  issues.push('Historical player snapshot reader out of sync');
+ if(d.kind==='tournament'&&(d.battles!=null||d.wins!=null))issues.push('Tournament results leaked into CB totals');
+ const missingMaps=d.mapNames?.filter(name=>!maps.some(m=>m.name===name))||[];
+ if(missingMaps.length)issues.push('Map name not found in editor library: '+missingMaps.join(', '));
+ const w=seasons[d.season];if(w&&d.teamSize&&w.roster?.length!==d.teamSize)issues.push('Workspace lineup length differs from source format');
+ return issues;
+}
 function asAllRows(){
  const data=allSeasonsData(),known=new Set(data.map(d=>d.season));
  const extraNames=[...new Set([...Object.keys(seasons||{}),...(cbRecords||[]).map(b=>b.season)])].filter(season=>!known.has(season));
@@ -2466,6 +2480,7 @@ function renderAllSeasonsOverview(){
   if(!d.recorded)missing.push('Battle replays');
   if(!d.rules)missing.push('Rule reference');
   if(d.formatVerified===false)missing.push('Format verification');
+  const consistency=asSeasonIntegrityIssues(d);if(consistency.length)missing.push('Data QA: '+consistency.join('; '));
   const values=[d.season,d.name,format,d.battles==null?'—':d.battles.toLocaleString(),
    d.wins==null||d.losses==null?'—':d.wins+'–'+d.losses,
    d.winRate==null?'—':d.winRate.toFixed(2)+'%',
@@ -2481,6 +2496,9 @@ function renderAllSeasonsOverview(){
  wrap.append(table);
  seasonSection.append(wrap,dbEl('p','aso-note','* indicates an editable workspace preset rather than independently verified source format. Confirmed map counts exclude placeholder rotations. Editor strategies are saved plans, not observed battle deployments. The CB32 Tier IX workspace is part of CB32, not a second set of 66 battles.'));
  root.append(seasonSection);
+ const present=new Set(rows.filter(d=>/^CB\\d+$/.test(d.season)).map(d=>d.season));
+ const absent=Array.from({length:18},(_,i)=>'CB'+(i+19)).filter(name=>!present.has(name));
+ if(absent.length)root.append(dbEl('p','aso-note','Historical CB seasons with no loaded season profile or result evidence: '+absent.join(', ')+'. They are missing data, not zero-win seasons.'));
  const details=dbEl('details','cb34-archive-details');details.append(dbEl('summary','','📚 Source provenance and quality notes for every profile'));
  for(const d of rows){const article=dbEl('div','');article.append(dbEl('strong','',d.season+' · '+d.name),dbEl('p','help','Outcome: '+d.outcomeBasis+' · Source: '+d.source+' · '+(d.maps?d.mapNames.join(', '):'No verified map rotation')+'.'));
   if(d.warnings.length)article.append(dbEl('p','help','Limitations: '+d.warnings.join(' ')));
@@ -7270,7 +7288,7 @@ function cb24HistoricalData(){return {
  status:'historical clan aggregate and separate capture-time player profile snapshot',
  recordSource:'User-supplied official in-game CB24 rules and Vikings clan results screenshots',
  results:{battles:44,wins:24,losses:20,winRatePercent:54.55,winStreakSnapshot:7,seasonRecordDisplayed:12,clanMembers:42,clanCapacity:50},
- format:{size:7,tier:10,maxBattleships:1,maxSuperships:1,classes:['BB','CA','DD'],banned:[],limits:[{max:1,ships:['Petropavlovsk']},{max:2,ships:['Napoli','Marseille']}]},
+ format:{size:7,tier:10,formatUnverified:true,maxBattleships:1,maxSuperships:1,classes:['BB','CA','DD'],banned:[],limits:[{max:1,ships:['Petropavlovsk']},{max:2,ships:['Napoli','Marseille']}]},
  maps:[],mapEvidence:'No map rotation supplied for CB24.',
  playerSnapshot:{description:'Screenshot displays cumulative player clan-battle counts and W/B win rates at the time of capture. They may include earlier seasons and are NOT established CB24-only results; do not sum as additional lifetime battles.',rows:CB24_PLAYER_SNAPSHOT.map(([name,battles,winRatePercent])=>({name,battles,winRatePercent}))},
  caveats:['24–20 clan wins/losses derived from 44 matches at 54.55%.','Player rows are cumulative at snapshot, NOT verified CB24-only results.','Season record 12 shown without a verified league.','Map rotation, strategies and individual battle results were not supplied.']
