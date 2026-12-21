@@ -2549,7 +2549,7 @@ function asoSavedLineups(){
     bucket.maps.add(mapIndex);
     for(const ship of red){
       const id=asoSafeShipKey(ship.name);
-      if(!bucket.ships.has(id))bucket.ships.set(id,ship.name);
+      if(!String(ship.name).includes('/')&&!bucket.ships.has(id))bucket.ships.set(id,ship.name);
     }
     seenVariants.set(key,bucket);
     all.push({season,mapIndex,name,code,red});
@@ -2702,9 +2702,10 @@ function asoRenderClanIntelligence(parent,allRows,reported){
  const proof=dbEl('div','aso-evidence-strip');
  for(const [a,b] of [[total.n.toLocaleString()+' reported matches','Archived clan outcomes plus replay-only seasons'],
   [decision.length+' decided replay rows','Not added again to archived totals'],
+  [total.n?(100*decision.length/total.n).toFixed(1)+'% replay-to-result ratio':'—','Replay rows / reported results; not a representative sample'],
   [actual.composed.length+' complete classified fleets','Eligible for recorded lineup mix analysis'],
   [saved.variants+' named editor strategies','Plans, not confirmed deployments'],
-  [saved.deployments+' authored map layouts','Map-specific plan placements']]){
+  [saved.deployments+' named map deployments','Map-specific saved plan placements']]){
   const label=dbEl('span','');label.append(dbEl('strong','',a),document.createTextNode(' · '+b));proof.append(label);
  }
  section.append(proof);
@@ -2737,7 +2738,7 @@ function asoRenderClanIntelligence(parent,allRows,reported){
   'Players repeatedly listed in historical in-game screenshots. Their presence on a roster screenshot is not proof they fought in that season.',
   ['Player','Listed','First–last capture'],continuityRows));
  const flexibilityRows=flexibility.slice(0,8).map(x=>[x.name,x.games+' games',x.ships.size+' ships',x.classes.size+' classes']);
- cards.append(asoDataTable('🔁 Verified player ship versatility',
+ cards.append(asoDataTable('🔁 Recorded player ship versatility',
   'Named player/ship appearances in decided replays only. Variety of deployment is not a direct measure of proficiency.',
   ['Player','Recorded','Ship variety','Class variety'],flexibilityRows));
  section.append(cards);
