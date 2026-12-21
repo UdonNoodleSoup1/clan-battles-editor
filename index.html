@@ -8995,7 +8995,166 @@ if(typeof ResizeObserver!=='undefined'){
 }
 
 document.addEventListener('fullscreenchange',syncNativeFullscreen);$('replayFullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $(replayWorkspaceMode==='analyst'?'replaySpawnAnalyst':'nativePane').requestFullscreen();}catch(e){$('replayStatus').textContent='Fullscreen unavailable in this browser.';}};$('nativeMapFullscreen').onclick=toggleNativeFullscreen;
-$('strategySelect').onchange=()=>switchStrategy($('strategySelect').value);$('strategyNew').onclick=newStrategy;$('strategyRename').onclick=renameStrategy;$('strategySave').onclick=saveCurrentStrategy;$('strategyDelete').onclick=deleteStrategy;renderStrategies();
+$('strategySelect').onchange=()=>switchStrategy($('strategySelect').value);
+/* v1.12.30 — private-data-safe portable one-map strategy exchange.
+   A map strategy JSON NEVER carries player ids, battle logs, browser assets
+   or private ship-build databases. A receiver merges it into a NEW strategy. */
+const SHARED_MAP_SCHEMA='vkngs-portable-map-strategy-v1';
+function strategyShareSlug(s){return String(s||'strategy').normalize('NFKD').replace(/[^a-z0-9-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,55)||'strategy';}
+function strategyShareMapIndex(name){
+ const clean=x=>String(x||'').normalize('NFKC').trim().replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').toLowerCase();
+ return maps.findIndex(m=>clean(m.name)===clean(name));
+}
+function strategyShareExport(){
+ if(!seasonStrategyName||!maps[idx]||!validIndependentFleet(state[idx]))throw Error('Select a valid map deployment and strategy before exporting.');
+ syncStrategies();saveStrategyFleetData();
+ const payload={
+  schema:SHARED_MAP_SCHEMA,version:1,exportedAt:new Date().toISOString(),
+  source:{season:activeSeason,map:maps[idx].name,strategy:seasonStrategyName},
+  fleet:{ships:clone(state[idx].map(({id,team,name,cls,role,x,y,angle,erased})=>({id,team,name,cls,role:role||'',x,y,angle,...(erased?{erased:true}:{})}))),
+   arrows:clone(arrows[idx]||[]),groups:clone(groups),blocks:clone(fleetBlocks())}
+ };
+ strategyShareValidate(payload);
+ download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'Vikings_Map_Strategy_'+strategyShareSlug(activeSeason)+'_'+strategyShareSlug(maps[idx].name)+'_'+strategyShareSlug(seasonStrategyName)+'.json');
+ $('status').textContent='Exported '+maps[idx].name+' · '+seasonStrategyName+' as shareable JSON. No player records or private project data included.';
+ return payload;
+}
+function strategyShareValidate(raw){
+ if(!raw||raw.schema!==SHARED_MAP_SCHEMA||raw.version!==1)throw Error('This is not a portable map strategy JSON. Ask Ducky to use “Export map JSON”, not his full private project.');
+ if(!raw.source||typeof raw.source.map!=='string'||raw.source.map.length>100||typeof raw.source.season!=='string'||raw.source.season.length>60||typeof raw.source.strategy!=='string'||!raw.source.strategy.trim()||raw.source.strategy.length>60)throw Error('Missing or invalid shared strategy name, source season or map.');
+ if(strategyShareMapIndex(raw.source.map)<0)throw Error('Map “'+raw.source.map+'” is not in your map library. Import the matching map background into Map Library first, then retry.');
+ const f=raw.fleet,ships=f?.ships;
+ if(!Array.isArray(ships)||!validIndependentFleet(ships)||ships.some(x=>!x.name.trim()||x.name.length>30||typeof x.role!=='string'||x.role.length>200||x.x<0||x.x>973||x.y<0||x.y>1043||Math.abs(x.angle)>36000))throw Error('Shared ships or positions are invalid. The file needs complete ordered red/green spawn fleets.');
+ const n=ships.length/2,roster=fleetRows(ships);
+ if(!validRoster(roster))throw Error('One or more shared ship names, classes or roles are not supported.');
+ if(!Array.isArray(f.arrows)||f.arrows.length>250||!validArrows([f.arrows],1)||f.arrows.some(x=>x.color.length>40))throw Error('Shared arrows or pen drawings are invalid.');
+ const groups=f.groups||[];
+ if(!validGroups(groups,roster))throw Error('Invalid shared tactical groups. Player assignments cannot be imported.');
+ if(f.blocks!==undefined&&(!Array.isArray(f.blocks)||f.blocks.length>n||f.blocks.some(b=>!Array.isArray(b)||b.some(i=>!Number.isInteger(i)||i<0||i>=n))))throw Error('Invalid lineup group ordering.');
+ return {mapIndex:strategyShareMapIndex(raw.source.map),n,ships:clone(ships),arrows:clone(f.arrows),groups:clone(groups),blocks:tidyFleetBlocks(f.blocks||[],n),source:clone(raw.source)};
+}
+function strategyShareUniqueName(season,proposed){
+ const raw=String(proposed||'Shared strategy').trim().slice(0,60)||'Shared strategy';
+ const names=new Set((seasons[season]?.strategySets||[]).flatMap(z=>(z?.items||[]).map(v=>strategyKey(v.name))));
+ if(!names.has(strategyKey(raw)))return raw;
+ for(let i=2;i<100;i++){const suffix=' (import '+i+')',name=raw.slice(0,60-suffix.length)+suffix;if(!names.has(strategyKey(name)))return name;}
+ throw Error('No unique strategy name is available.');
+}
+function strategyShareTargets(valid){
+ return Object.keys(seasons).filter(n=>seasons[n]?.roster?.length===valid.n&&!!seasons[n].rotation?.length);
+}
+function strategyShareImport(raw,targetName,requestedName){
+ if(!storageReady||saveBlocked)throw Error('Local save is blocked. Resolve the save warning or export your project JSON before importing.');
+ const data=strategyShareValidate(raw);
+ if(!Object.hasOwn(seasons,targetName))throw Error('Choose an existing target season.');
+ if(seasons[targetName].roster?.length!==data.n)throw Error('The receiving season has '+seasons[targetName].roster?.length+' ship slots but the shared strategy has '+data.n+'. Select a compatible season instead.');
+ if(!checkpointImport())throw Error('Could not save a recovery checkpoint. Export your full private JSON before retrying.');
+ const previousSeason=activeSeason;storeSeason();
+ const targetBackup=clone(seasons[targetName]);
+ let changed=false;
+ try{
+  if(activeSeason!==targetName)loadSeason(targetName);
+  syncStrategies();saveStrategyFleetData();
+  const name=strategyShareUniqueName(targetName,requestedName||data.source.strategy),mapIndex=data.mapIndex;
+  const indices=[...new Set([...rotation,mapIndex])];
+  for(const i of indices){
+   if((strategySets[i]?.items.length||0)>=40)throw Error('Map '+maps[i].name+' has 40 strategies. Remove an unused one before importing.');
+   if(!validIndependentFleet(state[i])||state[i].length!==data.n*2)throw Error('Map '+maps[i].name+' has a different fleet size. No existing strategy will be overwritten.');
+  }
+  if(!rotation.includes(mapIndex))rotation.push(mapIndex);
+  for(const i of rotation){
+   const z=ensureMapStrategy(i);
+   const sourceById=new Map(data.ships.map(x=>[x.id,x]));
+   const shipData=i===mapIndex?clone(data.ships):state[i].map(x=>{
+    const shared=sourceById.get(x.id);
+    return {...x,name:shared.name,cls:shared.cls,role:shared.role,erased:false};
+   });
+   if(!validIndependentFleet(shipData))throw Error('Cannot make a safe starter layout on '+maps[i].name);
+   const drawings=i===mapIndex?clone(data.arrows):[];
+   const id='shared-'+Date.now().toString(36)+'-'+i+'-'+Math.random().toString(36).slice(2,8);
+   z.items.push({id,name,ships:clone(shipData),arrows:clone(drawings),
+    sharedOrigin:{sourceSeason:data.source.season,sourceMap:data.source.map,sourceStrategy:data.source.strategy,authoredMap:i===mapIndex}});
+   z.active=id;state[i]=clone(shipData);arrows[i]=clone(drawings);
+  }
+  seasonStrategyName=name;idx=mapIndex;roster=fleetRows(state[idx]);
+  lineup=Array(data.n).fill(null);groups=clone(data.groups);groupMove=false;groupEdit=groups[0]?.id||'';
+  fleetTeam='red';strategyFleetData.push({name,lineup:clone(lineup),groups:clone(groups)});
+  fleetLayouts.push({name,blocks:tidyFleetBlocks(data.blocks,data.n)});
+  selected=null;undo=[];$('undo').disabled=true;changed=true;
+  if(!autosave())throw Error('Local persistence failed; the imported strategy was rolled back.');
+  const check=decodeSave(readLocal(SAVE_KEY))?.project?.seasons?.[targetName];
+  if(!check?.strategySets?.[mapIndex]?.items?.some(v=>v.name===name&&JSON.stringify(v.ships)===JSON.stringify(data.ships)))throw Error('Saved strategy verification failed; imported changes will be rolled back.');
+  renderSeasonSelect();renderMapSelect();refresh();updateArrowControls();queueFileBackup();
+  $('status').textContent='Imported shared strategy '+name+' on '+maps[mapIndex].name+' into '+targetName+' · persisted in your private project. Other map layouts are only starter copies.';
+  return {name,season:targetName,map:maps[mapIndex].name,otherMaps:rotation.length-1};
+ }catch(e){
+  seasons[targetName]=targetBackup;
+  try{if(activeSeason!==previousSeason)loadSeason(previousSeason);else loadSeason(targetName);}catch(ignore){}
+  // If a write happened before a verification error, the before-import
+  // checkpoint remains available for manual recovery.
+  throw e;
+ }
+}
+function strategyShareSetupUI(){
+ const dialog=$('strategyExchangeDialog'),file=$('strategyExchangeFile'),drop=$('strategyExchangeDrop'),
+  preview=$('strategyExchangePreview'),target=$('strategyExchangeTarget'),name=$('strategyExchangeName'),apply=$('strategyExchangeApply');
+ let pending=null;
+ function renderPreview(){
+  target.replaceChildren();apply.disabled=true;
+  if(!pending){preview.textContent='Select a portable strategy JSON to preview it.';return;}
+  const options=strategyShareTargets(pending);
+  for(const season of options)target.add(new Option(season+' · '+(seasons[season].roster?.length||'?')+' ships',season));
+  const preferred=options.includes(activeSeason)?activeSeason:options.includes(pending.source.season)?pending.source.season:options[0];
+  if(preferred)target.value=preferred;
+  name.value=preferred?strategyShareUniqueName(preferred,pending.source.strategy):pending.source.strategy;
+  const fleet=pending.ships.filter(s=>s.team==='red').map(s=>s.name+' ('+s.cls+')');
+  const error=!options.length?'No compatible season with '+pending.n+' ships. Create/select a matching season first.':'';
+  const chosen=preferred?seasons[preferred]:null;
+  const rules=chosen?.restrictions?checkFleet(pending.ships.filter(s=>s.team==='red').map(s=>[s.name,s.cls]),chosen.restrictions):null;
+  preview.textContent='From: '+pending.source.season+' / '+pending.source.map+' / '+pending.source.strategy+
+   '\nShips: '+pending.n+' per side (both red and green included)'+
+   '\nFleet: '+fleet.join(' · ')+
+   '\nDrawings: '+pending.arrows.length+' · Tactical groups: '+pending.groups.length+
+   (error?'\n'+error:'\nTarget: '+preferred+(chosen?.rotation.includes(pending.mapIndex)?'':' · map will be added to rotation'))+
+   (rules?.errors?.length?'\nRule-check warnings: '+rules.errors.join('; '):'')+
+   '\nYour current player assignments, other strategies and private ship builds remain untouched.';
+  apply.disabled=!!error;
+ }
+ async function read(fileEntry){
+  if(!fileEntry)return;
+  pending=null;apply.disabled=true;
+  try{
+   if(fileEntry.size>2*1024*1024)throw Error('Single-map strategy JSON must be below 2 MB.');
+   const text=await fileEntry.text();
+   if(text.length>2*1024*1024)throw Error('Strategy data is too large.');
+   pending=strategyShareValidate(JSON.parse(text));
+   renderPreview();
+  }catch(e){preview.textContent='Unable to preview file: '+e.message;target.replaceChildren();name.value='';}
+ }
+ $('strategyExportMap').onclick=()=>{try{strategyShareExport();}catch(e){alert(e.message);}};
+ $('strategyImportMap').onclick=()=>{
+  pending=null;file.value='';name.value='';renderPreview();dialog.showModal();
+ };
+ file.onchange=()=>{void read(file.files?.[0]);};
+ drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='#80cbef';};
+ drop.ondragleave=()=>{drop.style.borderColor='#63859d';};
+ drop.ondrop=e=>{e.preventDefault();drop.style.borderColor='#63859d';void read(e.dataTransfer?.files?.[0]);};
+ drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click();}};
+ target.onchange=()=>{if(pending)name.value=strategyShareUniqueName(target.value,pending.source.strategy);};
+ apply.onclick=()=>{
+  if(!pending)return;
+  const selectedTarget=target.value,chosen=name.value.trim();
+  if(!chosen||chosen.length>60){preview.textContent='Enter a name (1–60 characters) for the new strategy.';return;}
+  try{
+   const result=strategyShareImport({schema:SHARED_MAP_SCHEMA,version:1,source:pending.source,fleet:{ships:pending.ships,arrows:pending.arrows,groups:pending.groups,blocks:pending.blocks}},selectedTarget,chosen);
+   dialog.close();$('mapTab').click();refresh();
+   alert('Imported and saved: '+result.name+' · '+result.map+' ('+result.season+'). All existing strategies retained. Open the Lineup Builder to assign your players, or switch to Fleet Power.');
+  }catch(e){preview.textContent='Import not completed: '+e.message+'\nYour existing season strategies have been retained.';}
+ };
+ $('strategyExchangeClose').onclick=()=>dialog.close();
+}
+
+$('strategyNew').onclick=newStrategy;$('strategyRename').onclick=renameStrategy;$('strategySave').onclick=saveCurrentStrategy;$('strategyDelete').onclick=deleteStrategy;strategyShareSetupUI();renderStrategies();
 function rememberRefreshWorkspace(){
  const page=!$('seasonPage').hidden?'seasons':!$('libraryPage').hidden?'library':!$('playerPage').hidden?playerMode:!$('pairPage').hidden?'pairs':'map';
  try{sessionStorage.setItem('cb-refresh-workspace',JSON.stringify({page,season:activeSeason,session:$('cbSession')?.value,sort:cbPlayerSort,player:dbSelected,tab:dbTab,analysisMode,scroll:window.scrollY,view,fleetTeam}));}catch{}
