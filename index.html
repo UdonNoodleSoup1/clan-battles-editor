@@ -2484,6 +2484,103 @@ function allSeasonsView(){
  return panel;
 }
 
+
+/* v1.12.31: Clan performance diagnostics. Sources: actual decided replay rows,
+   separately named authored editor strategies and archived clan W/L snapshots.
+   No aggregate season W/L is ever assigned to a particular fleet or ship. */
+let asoTrendDivision='all',asoTrendRolling=true;
+function asoSeasonNumber(season){const m=String(season||'').match(/^CB(\d+)/);return m?Number(m[1]):null;}
+function asoMixLabel(code){const a=String(code).split('/').map(Number);return a.length===3?a[0]+' BB · '+a[1]+' CA · '+a[2]+' DD':code;}
+function asoIsNamedShip(name){
+ const v=String(name||'').trim();
+ return !!v&&!/^(?:(?:BB|CA|CL|DD|CV|SS)\s*slot\s*\d+|unknown|unassigned|ship\s*\d+|placeholder)$/i.test(v)&&v.length<=45;
+}
+function asoReplayLineup(b){
+ if(!Array.isArray(b?.fleet)||b.fleet.length<5||b.fleet.length>12)return null;
+ const counts={BB:0,CA:0,DD:0},names=[];
+ for(const p of b.fleet){
+  const name=String(p?.ship||'').trim(),matched=asoIsNamedShip(name)?catalogMatch(name):null,cls=matched?.cls;
+  if(!Object.hasOwn(counts,cls))return null;
+  counts[cls]++;names.push(name);
+ }
+ return {counts,n:b.fleet.length,code:[counts.BB,counts.CA,counts.DD].join('/'),names};
+}
+function asoRecordedLineups(){
+ const records=(cbRecords||[]).filter(b=>/^CB\d+/.test(String(b.season||''))&&['win','loss'].includes(b.result)&&!/^CB32\s*·\s*Tier IX/i.test(b.season));
+ const composed=[],unknown=[];
+ const mixes=new Map(),ships=new Map(),bySeason=new Map(),mapsSummary=new Map();
+ for(const b of records){
+  const comp=asoReplayLineup(b);
+  if(!comp){unknown.push(b);continue;}
+  composed.push({b,comp});
+  const key=comp.n+'v'+comp.n+' · '+comp.code,m=mixes.get(key)||{key,code:comp.code,n:comp.n,battles:0,wins:0,losses:0};
+  m.battles++;m[b.result==='win'?'wins':'losses']++;mixes.set(key,m);
+  const season=bySeason.get(b.season)||{season:b.season,decided:0,mixes:new Map()};
+  season.decided++;season.mixes.set(comp.code,(season.mixes.get(comp.code)||0)+1);bySeason.set(b.season,season);
+  for(const name of comp.names){const canon=asoSafeShipKey(name),item=ships.get(canon)||{name,count:0,wins:0,losses:0};
+   item.count++;item[b.result==='win'?'wins':'losses']++;ships.set(canon,item);}
+  const mapName=String(b.map||'').trim();
+  if(mapName){const key=asoSafeMapKey(mapName),item=mapsSummary.get(key)||{name:mapName,count:0,wins:0,losses:0};
+   item.count++;item[b.result==='win'?'wins':'losses']++;mapsSummary.set(key,item);}
+ }
+ return {records,composed,unknown,coverage:records.length?composed.length/records.length:0,
+  mixes:[...mixes.values()].sort((a,b)=>b.battles-a.battles||a.key.localeCompare(b.key)),
+  ships:[...ships.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)),
+  maps:[...mapsSummary.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)),bySeason};
+}
+function asoSavedLineups(){
+ const all=[],seenVariants=new Map();
+ for(const [season,workspace] of Object.entries(seasons||{})){
+  if(!/^CB\d+/.test(season)||/^CB32\s*·\s*Tier IX/i.test(season))continue;
+  const mapIds=[...new Set(Array.isArray(workspace.rotation)?workspace.rotation:[])];
+  for(const mapIndex of mapIds){
+   const mapSet=workspace.strategySets?.[mapIndex];
+   for(const strategy of mapSet?.items||[]){
+    if(!strategy?.name||!Array.isArray(strategy.ships)||strategy.sharedOrigin?.authoredMap===false)continue;
+    const red=strategy.ships.filter(x=>x?.team==='red'&&!x.erased);
+    if(red.length<5||red.length>12||red.length!==workspace.roster?.length||red.some(x=>!asoIsNamedShip(x.name)))continue;
+    const count={BB:0,CA:0,DD:0};
+    if(red.some(x=>!Object.hasOwn(count,x.cls)))continue;
+    for(const ship of red)count[ship.cls]++;
+    const code=[count.BB,count.CA,count.DD].join('/'),name=String(strategy.name).trim();
+    if(!name||name.length>60)continue;
+    const key=season+'|'+name.toLowerCase(),bucket=seenVariants.get(key)||{season,name,mixes:new Map(),maps:new Set(),ships:new Map()};
+    bucket.mixes.set(code,(bucket.mixes.get(code)||0)+1);
+    bucket.maps.add(mapIndex);
+    for(const ship of red){
+      const id=asoSafeShipKey(ship.name);
+      if(!bucket.ships.has(id))bucket.ships.set(id,ship.name);
+    }
+    seenVariants.set(key,bucket);
+    all.push({season,mapIndex,name,code,red});
+   }
+  }
+ }
+ const mixes=new Map(),bySeason=new Map(),ships=new Map();
+ for(const group of seenVariants.values()){
+  const top=[...group.mixes.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
+  if(!top)continue;
+  const code=top[0],m=mixes.get(code)||{code,strategies:0,deployments:0};
+  m.strategies++;m.deployments+=group.maps.size;mixes.set(code,m);
+  const season=bySeason.get(group.season)||{season:group.season,strategies:0,mixes:new Map()};
+  season.strategies++;season.mixes.set(code,(season.mixes.get(code)||0)+1);bySeason.set(group.season,season);
+  for(const [id,name] of group.ships){const item=ships.get(id)||{name,count:0};
+   item.count++;ships.set(id,item);}
+ }
+ return {deployments:all.length,variants:seenVariants.size,
+  mixes:[...mixes.values()].sort((a,b)=>b.strategies-a.strategies||a.code.localeCompare(b.code)),
+  ships:[...ships.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)),
+  bySeason};
+}
+function asoCruiserRemoval(records){
+ const eligible=records.filter(b=>Array.isArray(b.enemy)&&b.enemy.length===b.fleet?.length&&b.enemy.every(p=>['BB','CA','DD'].includes(p.cls)&&typeof p.survived==='boolean'));
+ const removed={battles:0,wins:0},survived={battles:0,wins:0};
+ for(const b of eligible){const cruiser=b.enemy.filter(p=>p.cls==='CA');if(!cruiser.length)continue;
+  const target=cruiser.every(p=>!p.survived)?removed:survived;target.battles++;if(b.result==='win')target.wins++;}
+ return {eligible:eligible.length,removed,survived};
+}
+function asoWeighted(group){const n=group.reduce((a,b)=>a+(b.battles||0),0),w=group.reduce((a,b)=>a+(b.wins||0),0);return {n,w,wr:n?100*w/n:null};}
+
 function renderAllSeasonsOverview(){
  const root=allSeasonsView();root.replaceChildren();storeSeason();
  const rows=asAllRows(),cbRows=rows.filter(d=>d.kind==='clan'),reported=cbRows.filter(d=>d.battles!=null&&d.wins!=null&&d.losses!=null),
