@@ -7062,7 +7062,7 @@ function seasonEvidenceCard(season){
 function cb36CrossSeasonIntel(){
  const root=dbEl('section','cb-dashboard-card cb34-archive-summary');root.classList.add('cb36-cross-season-intel');
  root.append(dbEl('h2','','🧭 CB36 · Cross-season intelligence & evidence guardrails'));
- const historical=allSeasonsData().filter(d=>d.kind==='clan'&&d.battles!=null&&d.wins!=null&&d.losses!=null);
+ const historical=allSeasonsData().filter(d=>d.kind==='clan'&&d.team==='Alpha'&&d.battles!=null&&d.wins!=null&&d.losses!=null);
  const total=historical.reduce((x,d)=>x+d.battles,0),win=historical.reduce((x,d)=>x+d.wins,0);
  const records=(cbRecords||[]).filter(b=>b.season==='CB36'&&['win','loss'].includes(b.result));
  const other=(cbRecords||[]).filter(b=>b.season!=='CB36'&&/^CB\d+/.test(b.season)&&['win','loss'].includes(b.result));
@@ -7075,9 +7075,9 @@ function cb36CrossSeasonIntel(){
 
  const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
  for(const [value,label] of [
-  [String(historical.length),'Archived CB season outcomes'],
-  [total?total.toLocaleString():'—','Archived clan matches'],
-  [total?(100*win/total).toFixed(2)+'%':'—','Historical clan WR (context only)'],
+  [String(historical.length),'Archived Alpha CB season outcomes'],
+  [total?total.toLocaleString():'—','Archived Alpha clan matches'],
+  [total?(100*win/total).toFixed(2)+'%':'—','Historical Alpha WR (context only)'],
   [String(records.length),'CB36 decided saved battles'],
   [String(other.length),'Other-season verified replays'],
   [String(matched)+' / '+players.length,'Players with historical snapshots']
@@ -9020,7 +9020,9 @@ function strategyShareExport(){
    arrows:clone(arrows[idx]||[]),groups:clone(groups),blocks:clone(fleetBlocks())}
  };
  strategyShareValidate(payload);
- download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'Vikings_Map_Strategy_'+strategyShareSlug(activeSeason)+'_'+strategyShareSlug(maps[idx].name)+'_'+strategyShareSlug(seasonStrategyName)+'.json');
+ const json=JSON.stringify(payload,null,2);
+ if(new TextEncoder().encode(json).length>2*1024*1024)throw Error('This map strategy exceeds the 2 MB sharing limit. Reduce pen-drawing points or arrows and export again.');
+ download(new Blob([json],{type:'application/json'}),'Vikings_Map_Strategy_'+strategyShareSlug(activeSeason)+'_'+strategyShareSlug(maps[idx].name)+'_'+strategyShareSlug(seasonStrategyName)+'.json');
  $('status').textContent='Exported '+maps[idx].name+' · '+seasonStrategyName+' as shareable JSON. No player records or private project data included.';
  return payload;
 }
@@ -9153,7 +9155,7 @@ function strategyShareSetupUI(){
   try{
    const result=strategyShareImport({schema:SHARED_MAP_SCHEMA,version:1,source:pending.source,fleet:{ships:pending.ships,arrows:pending.arrows,groups:pending.groups,blocks:pending.blocks}},selectedTarget,chosen);
    dialog.close();$('mapTab').click();refresh();
-   alert('Imported and saved: '+result.name+' · '+result.map+' ('+result.season+'). All existing strategies retained. Open the Lineup Builder to assign your players, or switch to Fleet Power.');
+   alert('Imported and saved: '+result.name+' · '+result.map+' ('+result.season+'). All existing strategies retained. Assign players in Lineup Builder or view Fleet Power. Your next full private project JSON export will also contain this strategy.');
   }catch(e){preview.textContent='Import not completed: '+e.message+'\nYour existing season strategies have been retained.';}
  };
  $('strategyExchangeClose').onclick=()=>dialog.close();
