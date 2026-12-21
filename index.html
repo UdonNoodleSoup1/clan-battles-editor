@@ -1803,6 +1803,32 @@ html{scrollbar-gutter:stable}
 #allSeasonsOverview .aso-evidence-strip span{border:1px solid #3d5568;border-radius:6px;padding:7px 9px;color:#bcd0df;font-size:12px}
 #allSeasonsOverview .aso-insight-quiet{color:#a8bfce;font-size:13px;line-height:1.55}
 @media(max-width:850px){#allSeasonsOverview .aso-analytics-grid,#allSeasonsOverview .aso-insight-list{grid-template-columns:1fr}#allSeasonsOverview .aso-favor-total{flex-basis:70px}}
+
+/* All Seasons visual hierarchy and performance grading — presentation only */
+#allSeasonsOverview .aso-cards{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px;margin:16px 0 20px}
+#allSeasonsOverview .aso-card{position:relative;border-radius:10px;border:1px solid #344c5d;background:linear-gradient(135deg,#132d3b,#102333);padding:15px 16px;min-height:94px}
+#allSeasonsOverview .aso-card strong{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#allSeasonsOverview .aso-wr-metric{border-left:5px solid #879cad}
+#allSeasonsOverview .aso-wr-strong{border-left-color:#48d39b;background:linear-gradient(110deg,#173c36,#102b35)}
+#allSeasonsOverview .aso-wr-positive{border-left-color:#6ecbc5;background:linear-gradient(110deg,#183c42,#102a38)}
+#allSeasonsOverview .aso-wr-neutral{border-left-color:#e9bd75;background:linear-gradient(110deg,#393329,#142632)}
+#allSeasonsOverview .aso-wr-weak{border-left-color:#ef8185;background:linear-gradient(110deg,#3d2831,#172431)}
+#allSeasonsOverview .aso-wr-strong strong{color:#62e0ad}
+#allSeasonsOverview .aso-wr-positive strong{color:#81d8d2}
+#allSeasonsOverview .aso-wr-neutral strong{color:#f3ca8c}
+#allSeasonsOverview .aso-wr-weak strong{color:#ff9396}
+#allSeasonsOverview .aso-record-metric{border-left:4px solid #84a5ce}
+#allSeasonsOverview .aso-intel-panel{border:1px solid #385569;border-radius:12px;background:#102131;padding:16px}
+#allSeasonsOverview .aso-line-chart{min-height:250px}
+#allSeasonsOverview .aso-favor-line{display:grid;grid-template-columns:92px minmax(0,1fr) 125px 70px;gap:13px;margin:8px 0;align-items:center}
+#allSeasonsOverview .aso-favor-label{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+#allSeasonsOverview .aso-favor-track{height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff13}
+#allSeasonsOverview .aso-favor-summary{font-size:12px;color:#deedf5;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+#allSeasonsOverview .aso-favor-total{flex:none;font-size:11px;text-align:right;color:#9cb6c9}
+#allSeasonsOverview .aso-favor-small-sample .aso-favor-track{opacity:.65}
+#allSeasonsOverview .aso-favor-small-sample .aso-favor-summary{color:#9db4c3}
+#allSeasonsOverview .aso-analytics-card .aso-trend-key{margin-bottom:16px}
+@media(max-width:720px){#allSeasonsOverview .aso-favor-line{grid-template-columns:52px minmax(0,1fr) 76px;gap:7px}#allSeasonsOverview .aso-favor-summary{font-size:10px}#allSeasonsOverview .aso-favor-total{display:none}}
 </style></head><body class="privacy-locked"><section id="privacyGate" aria-labelledby="privacyTitle"><div class="privacy-card"><div class="db-eyebrow" id="privacyBuildVersion">VIKINGS CLAN BATTLE TOOL</div><h1 id="privacyTitle">Open your private workspace</h1><p>The public application starts without clan data. Import your private project JSON, or explicitly open a project saved by this public edition on this browser.</p><div class="privacy-actions"><button id="gateImport" class="primary">Import private JSON</button><button id="gateResume">Open local project</button><button id="gateBlank">Start blank workspace</button><button id="gateRecoveryExport" type="button">Download existing local save (recovery backup)</button></div><p id="gateStatus" role="status" aria-live="polite"></p><p class="help">Older editor saves are never loaded automatically. Export them from the previous editor, then import here. Never commit private JSON to a public repository.</p></div></section><div id="assetNotice" style="background:#453620;color:#ffedc4;padding:9px 18px;font-size:13px">Map artwork not loaded. Import a full private JSON. Blank grids are placeholders, not usable tactical maps.</div><header id="appHeader"><div class="app-brand"><img class="app-brand-icon" src="data:image/webp;base64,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" alt="" width="40" height="40"><div class="app-brand-copy"><h1 title="Vikings Clan Battle Tool">VIKINGS CLAN BATTLE TOOL</h1><small id="appBuildVersion" aria-label="Running app version"></small></div></div><nav id="tacticalTabs" class="tactical-tabs" aria-label="Map editor workspace"><button id="deploymentTab" class="active" aria-current="page" aria-controls="mapPage">🗺️ Map Editor</button><div id="clanNav" class="clan-nav"><button id="lineupMode" type="button" aria-controls="clanNavMenu" aria-expanded="false">⚓ Clan Manager <span aria-hidden="true">▾</span></button><div id="clanNavMenu" class="clan-nav-menu" hidden><button type="button" data-clan-page="lineup">🚢 Lineup Builder</button><button type="button" data-clan-page="matrix">👥 Player Manager</button><button type="button" data-clan-page="analyst">📈 CB Analyst</button></div></div><button id="replayNavTab" type="button" aria-controls="replayPanel">🎥 Replay Renderer</button><button id="shipBuilderTab" type="button" aria-controls="shipBuilderPage">🛠️ Ship Builder</button><button id="libraryTab" aria-controls="libraryPage">🗂️ Map Library</button></nav><div class="tabs"><button id="seasonBack" type="button" hidden>← Return to map editor</button><button id="seasonTab">Seasons</button><select id="seasonSelect" aria-label="Active season"></select><button id="mapTab" class="active" hidden>🗺️ Map editor</button><button id="refreshApp" type="button" title="Save locally and reload the application using a fresh URL">↻ Refresh app</button><button id="headerExport" type="button" title="Download the entire private project as JSON, including all saved ship positions and loaded artwork">↓ Export JSON</button><button id="headerImport" type="button" title="Open a private project JSON from your device; no data is uploaded to a server">↑ Import JSON</button><button id="versionManagerOpen" type="button" aria-haspopup="dialog" aria-controls="saveDialog" title="Manage private data, backups and versions">Data Manager</button><span id="saveManager" title="Checking local save" data-state="saving"><span class="save-status-symbol" aria-hidden="true"></span><span id="saved" role="status" aria-live="polite">Checking local save…</span></span></div></header><div id="jsonFeedback" class="json-feedback" role="status" aria-live="polite" hidden></div><div id="upgradeNotice" class="upgrade-notice" hidden><span>Clean workspace. Import a private project JSON to restore your clan records and map artwork. Nothing in this build uploads your data.</span><button id="upgradeImport">Import existing project</button><button id="upgradeDismiss">Dismiss</button></div><section id="libraryPage" class="pairpage map-library" hidden><div class="library-heading"><div><div class="db-eyebrow">TACTICAL MAPS / LIBRARY</div><h3>Map library</h3><p class="muted">Browse all map backgrounds or filter by a season’s rotation. Open a map to edit its saved deployment.</p></div><button id="libraryManage">Manage rotations</button></div><div class="library-tools"><label for="librarySeason">Season rotation <select id="librarySeason" aria-label="Filter maps by season"></select></label><label for="librarySearch">Find a map <input id="librarySearch" class="groupname" placeholder="Search map names…"></label><span id="libraryCount" role="status"></span></div><div id="libraryGrid" class="library-grid"></div><p class="help">Previews show map backgrounds, not the current ship positions. New maps start with placeholder fleet positions; adjust them before use. Adding a map to a rotation is optional and preserves any previous deployment.</p></section><section id="shipBuilderPage" class="pairpage ship-builder-page" hidden aria-labelledby="sbTitle">
  <div class="sb-header">
    <div><div class="db-eyebrow">VIKINGS / EQUIPMENT & COMMANDER LOADOUTS</div><h2 id="sbTitle">🛠️ Ship Builder</h2>
@@ -2673,9 +2699,9 @@ function asoRenderWinRateLine(parent,reported){
    const tip=asoCreateSvg('title');tip.textContent=detail;mark.append(tip);mark.setAttribute('aria-label',detail);
    if(annotate)add('text',{x,y:y-11,fill:color,'font-size':10.5,'text-anchor':'middle','font-weight':650},r.winRate.toFixed(1)+'%');
   };
-  for(const a of alpha)point(a,'#65d0ce','circle',true);
-  for(const b of bravo)point(b,'#f1bf78','circle',true);
-  for(const r of other)point(r,'#baa1ec','square',true);
+  for(const a of alpha)point(a,a.winRate>=55?'#55d8a0':a.winRate>=50?'#70d1c9':a.winRate>=48?'#e9bc75':'#f07f83','circle',true);
+  for(const b of bravo)point(b,b.winRate>=55?'#55d8a0':b.winRate>=50?'#f1bf78':b.winRate>=48?'#e9bc75':'#f07f83','circle',true);
+  for(const r of other)point(r,r.winRate>=55?'#55d8a0':r.winRate>=50?'#baa1ec':r.winRate>=48?'#e9bc75':'#f07f83','square',true);
   add('text',{x:(left+right)/2,y:H-9,fill:'#9bb5c7','font-size':12,'text-anchor':'middle'},'Clan Battles season (numbered chronology)');
   graph.append(svg);
   graph.append(dbEl('p','aso-note',alpha.length+' Alpha season observations · '+bravo.length+' Bravo · '+other.length+' division-unclassified/replay-only. Line segments across missing seasons are dashed, not inferred matches. Rolling line is weighted across the last three observed Alpha seasons (not necessarily consecutive seasons). Outcomes from screenshots and replay-only data are separate evidence sources.'));
@@ -2748,7 +2774,7 @@ function asoRenderClanIntelligence(parent,allRows,reported){
  // the inflation caused by duplicating a strategy over many maps.
  const evolution=dbEl('section','aso-analytics-card');evolution.style.marginTop='14px';
  evolution.append(dbEl('h4','','📊 How our planned DD count has evolved'),
-  dbEl('p','aso-note','Each season/strategy variant gets one vote, regardless of how many maps it covers. This tracks planning emphasis rather than actual deployment frequency.'));
+  dbEl('p','aso-note','Strategy variants are counted once each, not per map. Bar segments show the planning mix; the right-side label shows the dominant DD choice. Seasons with fewer than 3 strategies are visually muted because their sample is small.'));
  const legend=dbEl('div','aso-trend-key');
  for(const [value,color] of [['1 destroyer','#6fc6c7'],['2+ destroyers','#e1b776'],['0 destroyers / other','#8497c7']]){
   const el=dbEl('span',''),swatch=dbEl('i','');swatch.style.cssText='height:11px;width:13px;border-radius:2px;background:'+color;el.append(swatch,document.createTextNode(value));legend.append(el);
@@ -2760,11 +2786,15 @@ function asoRenderClanIntelligence(parent,allRows,reported){
    const dd=Number(composition.split('/')[2]);if(dd===1)f.one+=count;else if(dd>=2)f.two+=count;else f.other+=count;
   }
   const r=dbEl('div','aso-favor-line'),label=dbEl('span','aso-favor-label',group.season),track=dbEl('div','aso-favor-track');
+  const dominant=Math.max(f.one,f.two,f.other),dominantKey=dominant===f.one?'1 DD':dominant===f.two?'2+ DD':'Other';
+  const summary=dbEl('span','aso-favor-summary',dominantKey+' · '+Math.round(100*dominant/group.strategies)+'%');
+  summary.title='Most frequently planned composition; not observed deployment or match win rate';
+  if(group.strategies<3)r.classList.add('aso-favor-small-sample');
   for(const [count,color,labelText] of [[f.one,'#6fc6c7','1 DD'],[f.two,'#e1b776','2+ DD'],[f.other,'#8497c7','other']]){
    if(!count)continue;const span=dbEl('span','');span.style.width=(100*count/group.strategies)+'%';span.style.background=color;
    span.title=group.season+' · '+labelText+' · '+count+' / '+group.strategies+' saved strategies';track.append(span);
   }
-  r.append(label,track,dbEl('span','aso-favor-total',group.strategies+' strategies'));evolution.append(r);
+  r.append(label,track,summary,dbEl('span','aso-favor-total',group.strategies+' strat'+(group.strategies===1?'':'s')));evolution.append(r);
  }
  section.append(evolution);
  const insights=dbEl('section','');insights.style.marginTop='16px';insights.append(dbEl('h3','','🔍 Distinctive Vikings trends & what they suggest'));
@@ -2858,7 +2888,12 @@ function renderAllSeasonsOverview(){
   [total.toLocaleString(),'Reported + replay-only CB matches'],[total?(wins/total*100).toFixed(2)+'%':'—','Battle-weighted CB win rate'],
   [wins+'–'+losses,'CB wins / losses'],[weighted(alpha),'Alpha reported · '+groupBattles(alpha).toLocaleString()+' battles'],[weighted(bravo),'Bravo reported · '+groupBattles(bravo).toLocaleString()+' battles'],[replayCount.toLocaleString(),'Saved replay rows (overlap excluded)'],
   [String(profileRows),'Player snapshot rows (not additive)']]){
-  const c=dbEl('div','aso-card');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);
+  const c=dbEl('div','aso-card');
+  const pct=Number.parseFloat(value);
+  if(label.includes('win rate')||label.startsWith('Alpha reported')||label.startsWith('Bravo reported')){
+   c.classList.add('aso-wr-metric',Number.isFinite(pct)?(pct>=55?'aso-wr-strong':pct>=50?'aso-wr-positive':pct>=48?'aso-wr-neutral':'aso-wr-weak'):'aso-wr-neutral');
+  }else if(label==='CB wins / losses')c.classList.add('aso-record-metric');
+  c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);
  }root.append(metrics);
  root.append(dbEl('p','aso-note','Alpha and Bravo are separate clan divisions; combined clan totals are contextual, not an Alpha-only performance trend. Each season contributes one outcome source: the historical clan result screenshot where available, otherwise its decided saved replay rows. Saved replays that overlap a season aggregate are shown separately and never double-counted. Historical player BTL totals are capture-time cumulative profiles.'));
  asoRenderWinRateLine(root,reported);
