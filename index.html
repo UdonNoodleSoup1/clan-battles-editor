@@ -2085,26 +2085,64 @@ function seasonTierDisplay(name){const rules=seasons[name]?.restrictions||defaul
 const ALL_SEASONS_VALUE='__ALL_SEASONS_OVERVIEW__';
 function archivedSeasonSources(){return [cb19HistoricalData(),cb20HistoricalData(),cb22HistoricalData(),kots16HistoricalData(),cb23HistoricalData(),cb24HistoricalData(),cb25SupportHistoricalData(),cb26VultureHistoricalData(),cb28OrcaHistoricalData(),cb29SmokingHistoricalSummary(),cb30HistoricalData(),cb31HistoricalData(),cb32HistoricalData(),CB34_HISTORICAL_SUMMARY];}
 function seasonArchiveData(season){return archivedSeasonSources().find(d=>d.season===season)||null;}
-function allSeasonsData(){
- const archives=archivedSeasonSources();
- return archives.map(d=>{
-  const season=d.season,clan=d.results||d.clanSnapshot||{};
-  const battles=Number(clan.battles)||0;
-  const wins=Number.isFinite(clan.wins)?clan.wins:Number.isFinite(clan.estimatedWins)?clan.estimatedWins:null;
-  const losses=Number.isFinite(clan.losses)?clan.losses:Number.isFinite(clan.estimatedLosses)?clan.estimatedLosses:null;
-  const winRate=Number(clan.winRatePercent);
-  const workspace=seasons[season];
-  const strategies=new Set();
-  if(workspace&&Array.isArray(workspace.strategySets))for(const set of workspace.strategySets||[])
-   for(const item of (set?.items||[])){const label=String(item?.name||'').trim();
-    if(label&&!/^(?:Original CB28 planning|Orca · Unassigned historical fleet)$/i.test(label))strategies.add(label);}
-  const archivePlayers=d.playerSnapshot?.rows?.length||0;
-  return {season,name:d.seasonName||d.codename||season,battles,wins,losses,winRate:Number.isFinite(winRate)?winRate:null,
-   maps:season==='CB25'?0:(workspace?.rotation?.length||d.maps?.length||d.mapRotation?.length||null),
-   strategies:strategies.size,players:archivePlayers,archive:true};
+
+/* Normalize archived CB seasons and the tournament reference through one source.
+   Logged replays are counted for coverage, never added to already reported
+   season aggregates. A workspace map placeholder is not proven historical map. */
+function asVerifiedMaps(d){
+ const raw=Array.isArray(d?.maps)?d.maps:Array.isArray(d?.mapRotation)?d.mapRotation:Array.isArray(d?.mapLayouts)?d.mapLayouts:[];
+ return [...new Set(raw.map(x=>typeof x==='string'?x:x?.map).filter(Boolean))];
+}
+function asSeasonReplayEvidence(season){
+ const all=(cbRecords||[]).filter(b=>b.season===season),decided=all.filter(b=>b.result==='win'||b.result==='loss');
+ return {saved:all.length,decided:decided.length,wins:decided.filter(b=>b.result==='win').length,losses:decided.filter(b=>b.result==='loss').length};
+}
+function asStrategyCount(season){
+ const sets=seasons[season]?.strategySets||[],unique=new Set();
+ for(const group of sets)for(const item of group?.items||[]){const n=String(item?.name||'').trim();if(n&&!/^(?:Original CB28 planning|Orca · Unassigned historical fleet)$/i.test(n))unique.add(n);}
+ return unique.size;
+}
+function asSeasonProfile(d){
+ const season=d.season,clan=d.results||d.clanSnapshot||{},isTournament=d.kind==='tournament',
+  matches=asSeasonReplayEvidence(season),maps=asVerifiedMaps(d),snapshot=d.playerSnapshot?.rows||[];
+ const archiveTotal=Number(clan.battles),hasAggregate=!isTournament&&Number.isFinite(archiveTotal)&&archiveTotal>0;
+ const archiveW=Number.isFinite(clan.wins)?clan.wins:Number.isFinite(clan.estimatedWins)?clan.estimatedWins:null;
+ const archiveL=Number.isFinite(clan.losses)?clan.losses:Number.isFinite(clan.estimatedLosses)?clan.estimatedLosses:null;
+ const battles=hasAggregate?archiveTotal:!isTournament&&matches.decided?matches.decided:null,
+  wins=hasAggregate?archiveW:!isTournament&&matches.decided?matches.wins:null,
+  losses=hasAggregate?archiveL:!isTournament&&matches.decided?matches.losses:null,
+  statedWR=Number(clan.winRatePercent),winRate=hasAggregate&&Number.isFinite(statedWR)?statedWR:wins!==null&&battles?100*wins/battles:null;
+ return {season,name:d.seasonName||d.codename||season,kind:isTournament?'tournament':'clan',
+  archive:true,source:d.recordSource||d.source||'User-supplied historical reference',sourceUrls:d.sourceUrls||[],
+  dateStart:d.period?.start||d.timeframe?.start||'',dateEnd:d.period?.end||d.timeframe?.end||'',
+  battles,wins,losses,winRate,maps:maps.length,mapNames:maps,strategies:asStrategyCount(season),
+  players:snapshot.length,recorded:matches.saved,decided:matches.decided,
+  outcomeBasis:hasAggregate?'Historical clan aggregate':matches.decided?'Saved decided replays':'No team results',
+  rules:!!(d.format||seasons[season]?.restrictions),teamSize:d.format?.size??d.format?.playersPerTeam??null,
+  tier:d.format?.tier??null,formatVerified:d.format?.formatUnverified!==true,
+  snapshotBasis:'Cumulative CB profile, not season-only',warnings:d.caveats||[],workspaced:!!seasons[season]};
+}
+function allSeasonsData(){return archivedSeasonSources().map(asSeasonProfile);}
+function asUnarchivedSeason(season){
+ const evidence=asSeasonReplayEvidence(season),isTournament=/^KOTS/i.test(season);
+ return {season,name:season==='CB32 · Tier IX'?'Pelican · Tier IX planning phase':season==='CB36'?'Current season · saved records':'Unarchived workspace',
+ kind:isTournament?'tournament':'clan',archive:false,source:evidence.saved?'Saved per-battle records':'No published result archive',
+ sourceUrls:[],dateStart:'',dateEnd:'',battles:evidence.decided&&!isTournament?evidence.decided:null,
+ wins:evidence.decided&&!isTournament?evidence.wins:null,losses:evidence.decided&&!isTournament?evidence.losses:null,
+ winRate:evidence.decided&&!isTournament?100*evidence.wins/evidence.decided:null,
+ maps:null,mapNames:[],strategies:asStrategyCount(season),players:0,recorded:evidence.saved,decided:evidence.decided,
+ outcomeBasis:evidence.decided?'Saved decided replays':'No clan result archive',
+ rules:!!seasons[season]?.restrictions,teamSize:null,tier:null,formatVerified:false,warnings:[],workspaced:!!seasons[season]};
+}
+function asAllRows(){
+ const data=allSeasonsData(),known=new Set(data.map(d=>d.season));
+ const extraNames=[...new Set([...Object.keys(seasons||{}),...(cbRecords||[]).map(b=>b.season)])].filter(season=>!known.has(season));
+ return [...data,...extraNames.map(asUnarchivedSeason)].sort((a,b)=>{
+  const na=Number((a.season.match(/^CB(\d+)/)||[])[1])||0,nb=Number((b.season.match(/^CB(\d+)/)||[])[1])||0;
+  if(a.kind!==b.kind)return a.kind==='clan'?-1:1;
+  return na-nb||a.season.localeCompare(b.season);
  });
 }
-
 /* v1.12.28 — Cross-Season Strategy Effectiveness.
    Historical screenshot season totals are contextual ONLY. No per-strategy WR
    is fabricated from archived aggregates or matching fleet compositions. */
