@@ -2496,7 +2496,7 @@ function renderAllSeasonsOverview(){
  wrap.append(table);
  seasonSection.append(wrap,dbEl('p','aso-note','* indicates an editable workspace preset rather than independently verified source format. Confirmed map counts exclude placeholder rotations. Editor strategies are saved plans, not observed battle deployments. The CB32 Tier IX workspace is part of CB32, not a second set of 66 battles.'));
  root.append(seasonSection);
- const present=new Set(rows.filter(d=>/^CB\\d+$/.test(d.season)).map(d=>d.season));
+ const present=new Set(rows.filter(d=>/^CB\d+$/.test(d.season)).map(d=>d.season));
  const absent=Array.from({length:18},(_,i)=>'CB'+(i+19)).filter(name=>!present.has(name));
  if(absent.length)root.append(dbEl('p','aso-note','Historical CB seasons with no loaded season profile or result evidence: '+absent.join(', ')+'. They are missing data, not zero-win seasons.'));
  const details=dbEl('details','cb34-archive-details');details.append(dbEl('summary','','📚 Source provenance and quality notes for every profile'));
