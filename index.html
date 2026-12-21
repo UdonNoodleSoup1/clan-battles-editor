@@ -2202,9 +2202,9 @@ function asoStrategyCatalog(){
 }
 function asoTopFrequency(map){return [...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]||'—';}
 function asoRecordedMatches(b,catalog){
- if(!b||!Array.isArray(b.fleet)||b.fleet.length!==7||b.fleet.some(p=>!p.ship||/^(?:unknown|ship \d+|[a-z]+ slot \d+)$/i.test(p.ship.trim())))return [];
+ if(!b||!Array.isArray(b.fleet)||b.fleet.length<7||b.fleet.length>12||b.fleet.some(p=>!p.ship||/^(?:unknown|ship \d+|[a-z]+ slot \d+)$/i.test(p.ship.trim())))return [];
  const sig=asoFleetSignature(b.fleet.map(p=>p.ship)),mapKey=asoSafeMapKey(b.map);
- return catalog.filter(row=>row.season===b.season&&row.deployments.some(d=>d.fleetSize===7&&asoSafeMapKey(d.map)===mapKey&&d.signature===sig));
+ return catalog.filter(row=>row.season===b.season&&row.deployments.some(d=>d.fleetSize===b.fleet.length&&asoSafeMapKey(d.map)===mapKey&&d.signature===sig));
 }
 function asoStrategyEvidence(catalog){
  const byKey=new Map(catalog.map(row=>[row.key,row])),unlinked=[],allDecided=[];
@@ -5381,7 +5381,7 @@ function verifiedCBPlayerCareer(p){
  const names=new Set([p?.name,...(typeof recognitionKeys==='function'?recognitionKeys(p):[])].filter(Boolean).map(historicalCBNameKey));
  const bySeason=new Map();
  for(const b of cbRecords||[]){
-  if(!['win','loss'].includes(b.result)||!Array.isArray(b.fleet))continue;
+  if(!['win','loss'].includes(b.result)||!/^CB\d+/.test(b.season)||!Array.isArray(b.fleet))continue;
   const isPlayer=cbRosterRows(b).some(row=>names.has(historicalCBNameKey(row.name)));
   if(!isPlayer)continue;
   const season=String(b.season||'Unknown');
