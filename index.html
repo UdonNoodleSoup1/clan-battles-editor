@@ -2117,6 +2117,12 @@ function asSeasonProfile(d){
  const archiveTotal=Number(clan.battles),hasAggregate=!isTournament&&Number.isFinite(archiveTotal)&&archiveTotal>0;
  const archiveW=Number.isFinite(clan.wins)?clan.wins:Number.isFinite(clan.estimatedWins)?clan.estimatedWins:null;
  const archiveL=Number.isFinite(clan.losses)?clan.losses:Number.isFinite(clan.estimatedLosses)?clan.estimatedLosses:null;
+ const shownRank=clan.seasonRecordDisplayed??clan.seasonRecordDisplay??null,
+  rankObj=clan.seasonRank||null,division=rankObj?.division||clan.seasonRecordLeagueRoman||null,
+  league=rankObj?.league&&rankObj.league!=='Unverified'?rankObj.league:null,
+  rankLabel=shownRank==null?null:[league,division].filter(Boolean).join(' ')+(league||division?' · ':'')+String(shownRank),
+  members=clan.clanMembers??clan.members??null,capacity=clan.clanCapacity??clan.capacity??null,
+  streak=clan.winStreakSnapshot??clan.streak??null;
  const battles=hasAggregate?archiveTotal:!isTournament&&matches.decided?matches.decided:null,
   wins=hasAggregate?archiveW:!isTournament&&matches.decided?matches.wins:null,
   losses=hasAggregate?archiveL:!isTournament&&matches.decided?matches.losses:null,
@@ -2127,6 +2133,7 @@ function asSeasonProfile(d){
   dateStart:d.period?.start||d.timeframe?.start||'',dateEnd:d.period?.end||d.timeframe?.end||'',
   battles,wins,losses,winRate,maps:maps.length,mapNames:maps,strategies:asStrategyCount(season),
   players:snapshot.length,recorded:matches.saved,decided:matches.decided,
+  rankLabel,streak,membersSnapshot:members==null?null:String(members)+(capacity==null?'':' / '+capacity),
   outcomeBasis:hasAggregate?'Historical clan aggregate':matches.decided?'Saved decided replays':'No team results',
   rules:!!(d.format||seasons[season]?.restrictions||preset),teamSize:d.format?.size??d.format?.playersPerTeam??preset?.size??null,
   tier:d.format?.tier??(preset?.tiers?.length===1?preset.tiers[0]:null),tiers:d.format?.tiers||preset?.tiers||[],formatVerified:d.format?.formatUnverified!==true,
@@ -2144,6 +2151,7 @@ function asUnarchivedSeason(season){
  losses:evidence.decided&&!isTournament&&!phaseOnly?evidence.losses:null,winRate:evidence.decided&&!isTournament&&!phaseOnly?100*evidence.wins/evidence.decided:null,
  maps:validMaps.length,mapNames:validMaps,mapBasis:preset?'Historical public preset · verify phases':'Not provided',
  strategies:asStrategyCount(season),players:0,recorded:evidence.saved,decided:evidence.decided,
+ rankLabel:null,streak:null,membersSnapshot:null,
  outcomeBasis:phaseOnly?'CB32 Tier IX planning phase · results included in CB32':evidence.decided?'Saved decided replays':preset?'Preset only · no clan outcomes':'No clan result archive',
  rules:!!(seasons[season]?.restrictions||preset),teamSize:preset?.size??null,tier:preset?.tiers?.length===1?preset.tiers[0]:null,tiers:preset?.tiers||[],
  formatVerified:false,warnings:preset?.note?[preset.note]:[],workspaced:!!seasons[season]};
@@ -2451,7 +2459,7 @@ function renderAllSeasonsOverview(){
  chartSection.append(chart,dbEl('p','aso-note','Reported aggregate win rates are not per-strategy performance. Seasons without a reported clan record or decided saved replays are excluded. KOTS16 is excluded because it is a different 9v9 tournament.'));root.append(chartSection);
  const seasonSection=dbEl('section','panel');seasonSection.append(dbEl('h3','','🔎 Season-by-season evidence audit'));
  const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
- for(const col of ['Season','Profile','Format','Battles','W–L','Win rate','Confirmed maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
+ for(const col of ['Season','Profile','Format','Battles','W–L','Win rate','Win streak','Season standing','Maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
  const body=table.createTBody();
  const snapshots=dbEl('section','panel'),snapTitle=dbEl('h3','','👥 Historical player-profile snapshots');
  const snapNote=dbEl('p','aso-note','Snapshot battle counts and win rates often include earlier seasons; these values are NOT per-season contributions. They are never added together to create a career total.');
@@ -2485,12 +2493,12 @@ function renderAllSeasonsOverview(){
   const values=[d.season,d.name,format,d.battles==null?'—':d.battles.toLocaleString(),
    d.wins==null||d.losses==null?'—':d.wins+'–'+d.losses,
    d.winRate==null?'—':d.winRate.toFixed(2)+'%',
-   d.maps||'—',String(d.strategies),d.players||'—',d.recorded+' ('+d.decided+' decided)',
+   d.streak??'—',d.rankLabel??'—',d.maps||'—',String(d.strategies),d.players||'—',d.recorded+' ('+d.decided+' decided)',
    d.outcomeBasis,missing.length?missing.join(' · '):'Core fields available'];
   for(const v of values)tr.append(dbEl('td','',String(v)));
   const btn=dbButton('Open',()=>{if(!seasons[d.season])return;storeSeason();loadSeason(d.season);$('seasonPage').dataset.overview='false';root.hidden=true;$('seasonSelect').value=d.season;showSeasons();},'');
   btn.disabled=!d.workspaced;tr.insertCell().append(btn);
-  if(d.players){const cell=tr.cells[8];cell.style.cursor='pointer';cell.title='See archived profiles for '+d.season;cell.onclick=()=>{choose.value=d.season;drawSnapshots();snapshots.scrollIntoView({behavior:'smooth',block:'start'});};}
+  if(d.players){const cell=tr.cells[10];cell.style.cursor='pointer';cell.title='See archived profiles for '+d.season;cell.onclick=()=>{choose.value=d.season;drawSnapshots();snapshots.scrollIntoView({behavior:'smooth',block:'start'});};}
   if(d.kind==='tournament')tr.title='Tournament public reference: no VKNGS result, not counted in Clan Battles W/L.';
   else if(!d.archive)tr.title='No official clan aggregate imported; decided saved replay data used if available.';
  }
@@ -2500,7 +2508,7 @@ function renderAllSeasonsOverview(){
  const noResults=rows.filter(d=>/^CB\d+$/.test(d.season)&&d.battles==null).map(d=>d.season);
  if(noResults.length)root.append(dbEl('p','aso-note','Seasons with public historical presets but no loaded Vikings clan results: '+noResults.join(', ')+'. Presets are not zero-win records.'));
  const details=dbEl('details','cb34-archive-details');details.append(dbEl('summary','','📚 Source provenance and quality notes for every profile'));
- for(const d of rows){const article=dbEl('div','');article.append(dbEl('strong','',d.season+' · '+d.name),dbEl('p','help','Outcome: '+d.outcomeBasis+' · Source: '+d.source+' · '+(d.maps?d.mapNames.join(', ')+' ('+(d.mapBasis||'source unverified')+')':'No supported map rotation')+'.'));
+ for(const d of rows){const article=dbEl('div','');article.append(dbEl('strong','',d.season+' · '+d.name),dbEl('p','help','Outcome: '+d.outcomeBasis+' · Source: '+d.source+' · '+(d.maps?d.mapNames.join(', ')+' ('+(d.mapBasis||'source unverified')+')':'No supported map rotation')+'.'+(d.membersSnapshot?' Clan membership snapshot: '+d.membersSnapshot+'.':'')));
   if(d.warnings.length)article.append(dbEl('p','help','Limitations: '+d.warnings.join(' ')));
   if(d.sourceUrls.length){const links=dbEl('p','help','Public documentation: ');for(const [i,url] of d.sourceUrls.entries()){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source '+(i+1);links.append(a,document.createTextNode(i===d.sourceUrls.length-1?'':' · '));}article.append(links);}details.append(article);}
  root.append(details);
@@ -7016,7 +7024,9 @@ function seasonEvidenceCard(season){
   [info.recorded+' / '+info.decided,'Saved / decided battle rows'],
   [String(info.players),'Historical profile rows'],
   [info.maps?String(info.maps):'—','Verified source maps'],
-  [String(info.strategies),'Saved editor strategies']
+  [String(info.strategies),'Saved editor strategies'],
+  [info.streak??'—','Win streak at screenshot'],
+  [info.rankLabel??'—','Season standing displayed']
  ]){const c=dbEl('div','');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);}el.append(metrics);
  const interpretation=isKotS?'Public 9v9 tournament rules only. Excluded from CB outcomes and player proficiency.':
  info.archive?'Historical team aggregates are season-wide. Player profile screenshot battle counts are cumulative/overlapping; strategy positions are editor plans until a replay links them.':
