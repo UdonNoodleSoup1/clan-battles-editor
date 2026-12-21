@@ -2134,17 +2134,17 @@ function asSeasonProfile(d){
 }
 function allSeasonsData(){return archivedSeasonSources().map(asSeasonProfile);}
 function asUnarchivedSeason(season){
- const evidence=asSeasonReplayEvidence(season),isTournament=/^KOTS/i.test(season),preset=asPresetFor(season),
+ const evidence=asSeasonReplayEvidence(season),isTournament=/^KOTS/i.test(season),phaseOnly=/^CB32\s*·\s*Tier IX/i.test(season),preset=asPresetFor(season),
   validMaps=[...new Set(preset?.maps||[])];
  return {season,name:preset?.name|| (season==='CB32 · Tier IX'?'Pelican · Tier IX planning phase':season==='CB36'?'Current season · saved records':'Unarchived workspace'),
  kind:isTournament?'tournament':'clan',archive:false,
  source:evidence.saved?'Saved per-battle records'+(preset?' · historical public format preset':''):preset?.source?'Historical public wiki preset · no clan result archive':'No published result archive',
  sourceUrls:preset?.source?[preset.source]:[],dateStart:'',dateEnd:'',
- battles:evidence.decided&&!isTournament?evidence.decided:null,wins:evidence.decided&&!isTournament?evidence.wins:null,
- losses:evidence.decided&&!isTournament?evidence.losses:null,winRate:evidence.decided&&!isTournament?100*evidence.wins/evidence.decided:null,
+ battles:evidence.decided&&!isTournament&&!phaseOnly?evidence.decided:null,wins:evidence.decided&&!isTournament&&!phaseOnly?evidence.wins:null,
+ losses:evidence.decided&&!isTournament&&!phaseOnly?evidence.losses:null,winRate:evidence.decided&&!isTournament&&!phaseOnly?100*evidence.wins/evidence.decided:null,
  maps:validMaps.length,mapNames:validMaps,mapBasis:preset?'Historical public preset · verify phases':'Not provided',
  strategies:asStrategyCount(season),players:0,recorded:evidence.saved,decided:evidence.decided,
- outcomeBasis:evidence.decided?'Saved decided replays':preset?'Preset only · no clan outcomes':'No clan result archive',
+ outcomeBasis:phaseOnly?'CB32 Tier IX planning phase · results included in CB32':evidence.decided?'Saved decided replays':preset?'Preset only · no clan outcomes':'No clan result archive',
  rules:!!(seasons[season]?.restrictions||preset),teamSize:preset?.size??null,tier:preset?.tiers?.length===1?preset.tiers[0]:null,tiers:preset?.tiers||[],
  formatVerified:false,warnings:preset?.note?[preset.note]:[],workspaced:!!seasons[season]};
 }
@@ -7357,7 +7357,7 @@ function cb25SupportRules(){return {
  archiveNote:'7v7 Tier X, no aircraft carriers or submarines, max two battleships. Additional six support consumables governed by class and per-team limits. Ship-specific bans not shown in evidence.'
 };}
 function cb25SupportHistoricalData(){return {
- schema:'vkngs-historical-season-summary-v1',season:'CB25',seasonName:'Support Consumables',team:'Alpha',
+ schema:'vkngs-historical-season-summary-v1',season:'CB25',seasonName:'Polar Bear · Support Consumables',team:'Alpha',
  status:'historical clan aggregate and separate capture-time player profile snapshot',
  recordSource:'User-supplied official in-game CB25 Alpha statistics screenshot and support consumables rules screenshots',
  period:{start:'2024-05-22',end:'2024-06-10'},
