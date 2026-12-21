@@ -4412,14 +4412,14 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  if(activeSeason==='CB26')analysisPage.append(cb26ClanResultsPanel());
  if(activeSeason==='CB28')analysisPage.append(cb28OrcaSummaryPanel());
  if(activeSeason==='CB32'||activeSeason==='CB32 · Tier IX')analysisPage.append(cb32HistoricalSummaryPanel());
- if(activeSeason==='KOTS16')dataPage.prepend(kots16HistoricalPanel());
- if(activeSeason==='CB19')dataPage.prepend(cb19HistoricalPanel());
- if(activeSeason==='CB20')dataPage.prepend(cb20HistoricalPanel());
- if(activeSeason==='CB22')dataPage.prepend(cb22HistoricalPanel());
- if(activeSeason==='CB23')dataPage.prepend(cb23HistoricalPanel());
- if(activeSeason==='CB24')dataPage.prepend(cb24HistoricalPanel());
- if(activeSeason==='CB25')dataPage.prepend(cb25SupportPanel());
- if(activeSeason==='CB26')dataPage.prepend(cb26ClanResultsPanel());
+ if(activeSeason==='KOTS16')dataPage.prepend(cbArchiveSecondary(kots16HistoricalPanel()));
+ if(activeSeason==='CB19')dataPage.prepend(cbArchiveSecondary(cb19HistoricalPanel()));
+ if(activeSeason==='CB20')dataPage.prepend(cbArchiveSecondary(cb20HistoricalPanel()));
+ if(activeSeason==='CB22')dataPage.prepend(cbArchiveSecondary(cb22HistoricalPanel()));
+ if(activeSeason==='CB23')dataPage.prepend(cbArchiveSecondary(cb23HistoricalPanel()));
+ if(activeSeason==='CB24')dataPage.prepend(cbArchiveSecondary(cb24HistoricalPanel()));
+ if(activeSeason==='CB25')dataPage.prepend(cbArchiveSecondary(cb25SupportPanel()));
+ if(activeSeason==='CB26')dataPage.prepend(cbArchiveSecondary(cb26ClanResultsPanel()));
  showCBAnalystSubpage(cbAnalystSubpage);
  const row=dbEl('div','row'),file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;const filter=document.createElement('select');filter.id='cbSession';filter.add(new Option('All sessions in '+activeSeason,'all'));const all=(cbRecords||[]).filter(b=>b.season===activeSeason);const dates=cbSessionTrend(all).map(p=>p.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);filter.add(new Option('Latest recorded week','latest-week'));const weekGroup=document.createElement('optgroup');weekGroup.label='Weekly analysis · Monday–Sunday';for(const w of weeks)weekGroup.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));if(weeks.length)filter.append(weekGroup);const sessionGroup=document.createElement('optgroup');sessionGroup.label='Individual ASIA sessions';for(const d of dates)sessionGroup.append(new Option(cbDateLabel(d),d));if(dates.length)filter.append(sessionGroup);filter.value=[...filter.options].some(o=>o.value===prev)?prev:'latest-week';filter.onchange=renderCB;row.classList.add('cb-compact-toolbar');const dataMenu=dbEl('details','cb-data-menu'),dataSummary=dbEl('summary','','Battle data ▾'),dataActions=dbEl('div','cb-data-actions');const exportWeek=filter.value.startsWith('week:')?filter.value.slice(5):dates.includes(filter.value)?cbWeekStart(filter.value):weeks[0];const latestButton=dbButton('Export latest session'+(dates[0]?' · '+dates[0].slice(8,10)+'/'+dates[0].slice(5,7):''),()=>cbExportScoped(all,'session',dates[0],null,weeks)),weekButton=dbButton('Export '+(exportWeek?'Week '+cbWeekNumber(exportWeek,weeks):'weekly data'),()=>cbExportScoped(all,'week',null,exportWeek,weeks)),seasonButton=dbButton('Export full season · '+activeSeason,()=>cbExportScoped(all,'season',null,null,weeks));latestButton.disabled=!dates.length;weekButton.disabled=!exportWeek||!all.some(b=>cbWeekStart(cbSessionDate(b.date))===exportWeek);seasonButton.disabled=!all.length;weekButton.title=exportWeek?cbWeekLabel(exportWeek)+' · selected week, or latest recorded week when viewing overall':'';dataActions.append(latestButton,weekButton,seasonButton,dbEl('div','cb-data-recovery-label','Recovery / transfer'),dbButton('Import battle JSON',()=>file.click()),dbButton('Download import template',()=>download(new Blob([JSON.stringify({battles:[{date:'2026-12-09T22:57',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_battle_template.json')));dataActions.append(dbButton('Detect historical opponent leagues',cbBackfillOpponentLeagues),dbButton('Recover enemy ship names from screenshots',cbBackfillEnemyShips));dataMenu.append(dataSummary,dataActions);dataActions.addEventListener('click',()=>dataMenu.open=false);const paste=cbPasteArea();row.append(analystTabs,filter,dbButton('Upload screenshots',cbImageImport,'primary'),paste,dbButton('📄 Session reports',()=>{showCBAnalystSubpage('analysis');const el=$('cbSessionReports');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},'cb-open-report'),dataMenu,file);attach.append(row);
 file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>5000000)throw Error('File too large');const p=JSON.parse(await f.text()),incoming=validateCB(p.battles||p),existing=cbRecords||[],fresh=[];for(const b of incoming){if(![...existing,...fresh].some(x=>cbDuplicate(x,b)))fresh.push(b);}if(!confirm('Import '+fresh.length+' new battles? '+(incoming.length-fresh.length)+' duplicates skipped.'))return;cbRecords=[...existing,...fresh];const saved=autosave();renderCB();alert(saved?'Battle records saved locally.':'Records in memory only — export private JSON before closing.');}catch(e){alert('Import failed: '+e.message);}};
@@ -7003,6 +7003,7 @@ const refs=dbEl('p','help','Public sources: ');for(const [i,url] of KOTS16_SOURC
 
 /* Shared profile metadata on the Season dashboard and CB Analyst: consistent
    coverage for every CB season, KotS, and seasons with replay data only. */
+function cbArchiveSecondary(panel){panel.removeAttribute('id');return panel;}
 function seasonEvidenceCard(season){
  const info=asAllRows().find(x=>x.season===season)||asUnarchivedSeason(season);
  const el=dbEl('section','cb-dashboard-card cb34-archive-summary');
@@ -7033,7 +7034,7 @@ function seasonEvidenceCard(season){
  return el;
 }
 function cb36CrossSeasonIntel(){
- const root=dbEl('section','cb-dashboard-card cb34-archive-summary');root.id='cb36CrossSeasonIntel';
+ const root=dbEl('section','cb-dashboard-card cb34-archive-summary');root.classList.add('cb36-cross-season-intel');
  root.append(dbEl('h2','','🧭 CB36 · Cross-season intelligence & evidence guardrails'));
  const historical=allSeasonsData().filter(d=>d.kind==='clan'&&d.battles!=null&&d.wins!=null&&d.losses!=null);
  const total=historical.reduce((x,d)=>x+d.battles,0),win=historical.reduce((x,d)=>x+d.wins,0);
@@ -7042,6 +7043,10 @@ function cb36CrossSeasonIntel(){
  const mapsNow=new Set((seasons.CB36?.rotation||[]).map(i=>maps[i]?.name).filter(Boolean));
  const overlap=KOTS16_MAP_ORDER.filter(m=>mapsNow.has(m));
  const matched=(players||[]).filter(p=>historicalCBPlayerRows(p).length>0).length;
+ const cohort=historic=>({battles:historic.reduce((n,d)=>n+d.battles,0),wins:historic.reduce((n,d)=>n+d.wins,0),count:historic.length});
+ const earlier=cohort(historical.filter(d=>{const n=Number((d.season.match(/^CB(\d+)/)||[])[1]);return n>=19&&n<=28;}));
+ const later=cohort(historical.filter(d=>{const n=Number((d.season.match(/^CB(\d+)/)||[])[1]);return n>=29&&n<=34;}));
+
  const metrics=dbEl('div','cb34-metrics cb34-analyst-metrics');
  for(const [value,label] of [
   [String(historical.length),'Archived CB season outcomes'],
@@ -7052,6 +7057,20 @@ function cb36CrossSeasonIntel(){
   [String(matched)+' / '+players.length,'Players with historical snapshots']
  ]){const c=dbEl('div','');c.append(dbEl('strong','',value),dbEl('small','',label));metrics.append(c);}root.append(metrics);
  root.append(dbEl('p','help','CB36 lineup selection uses current-season VCR plus verified player/ship stats already loaded. A small sample-shrunk fallback from other seasons is now available ONLY when matching saved battle replays exist. Historical screenshot totals never count as new battles and never become ship-specific VCR.'));
+ 
+ if(earlier.battles&&later.battles){
+  const oldWR=100*earlier.wins/earlier.battles,newWR=100*later.wins/later.battles,diff=newWR-oldWR;
+  const cohortPanel=dbEl('details','cb34-archive-details');cohortPanel.open=true;
+  cohortPanel.append(dbEl('summary','','📉 Historical trend · earlier vs later archived seasons'));
+  cohortPanel.append(dbEl('p','help','CB19–CB28: '+earlier.count+' archived seasons · '+earlier.wins+'/'+earlier.battles+' victories ('+oldWR.toFixed(2)+'%).'));
+  cohortPanel.append(dbEl('p','help','CB29–CB34: '+later.count+' archived seasons · '+later.wins+'/'+later.battles+' victories ('+newWR.toFixed(2)+'%). Difference: '+(diff>0?'+':'')+diff.toFixed(2)+' percentage points.'));
+  cohortPanel.append(dbEl('p','help','Observational only: missing seasons, changing restrictions, opponent strength and sample sizes prevent attributing changes to any particular strategy.'));
+  root.append(cohortPanel);
+ }
+ const templates=new Map();
+ for(const row of asoStrategyCatalog().filter(r=>/^CB\d+/.test(r.season)&&r.season!=='CB36'))for(const [composition,count] of row.lineups)templates.set(composition,(templates.get(composition)||0)+count);
+ const common=[...templates.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4);
+ if(common.length)root.append(dbEl('p','help','Most represented saved historical fleet layouts (BB/CA/DD, counted as editor deployments, NOT games): '+common.map(([k,n])=>k+' ('+n+')').join(' · ')+'.'));
  const known=records.filter(b=>Array.isArray(b.enemy)&&b.enemy.some(e=>e.cls==='CA'&&typeof e.survived==='boolean'));
  if(known.length>=5){
   const byResult=['win','loss'].map(result=>{const subset=known.filter(b=>b.result===result);let alive=0,examined=0;
