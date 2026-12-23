@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.34</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.35</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -1833,6 +1833,46 @@ html{scrollbar-gutter:stable}
 #allSeasonsOverview .aso-ship-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:20px;vertical-align:middle;margin-right:7px}
 #allSeasonsOverview .aso-ship-icon svg{width:29px;height:19px}
 #allSeasonsOverview .aso-analytics-card td:first-child{white-space:nowrap}
+
+/* v1.12.35 — Player-facing strategic doctrine and counterplay, independent of CB result statistics */
+#analystPanel .cb-analyst-mind{display:block;max-width:100%;margin-top:10px}
+#analystPanel .cb-doctrine-root{display:grid;gap:13px;padding:3px 0 16px;min-width:0}
+#analystPanel .cb-doctrine-header h2{font-size:19px;margin:0 0 5px;color:#e3f4fb;text-transform:none;letter-spacing:normal}
+#analystPanel .cb-doctrine-header p{margin:0;font-size:13px}
+#analystPanel .cb-doctrine-provenance{font-size:12px;color:#bed1db;border-left:3px solid #648aa1;padding:8px 12px;background:#122536;margin:0}
+#analystPanel .cb-doctrine-focus{padding:15px;border:1px solid #526f84;border-radius:10px;background:#172b3c;display:grid;gap:9px}
+#analystPanel .cb-doctrine-focus h3{margin:0;font-size:16px}
+#analystPanel .cb-doctrine-focus p{font-size:13px;margin:0}
+#analystPanel .cb-doctrine-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700}
+#analystPanel .cb-doctrine-toolbar select{min-width:min(100%,250px);font-size:13px}
+#analystPanel .cb-doctrine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#analystPanel .cb-doctrine-card{border:1px solid #405e70;background:#122535;border-radius:10px;min-width:0;overflow:hidden;padding:0}
+#analystPanel .cb-doctrine-card.cb-doctrine-selected{border-color:#8bcfea}
+#analystPanel .cb-doctrine-card[open]{padding-bottom:12px}
+#analystPanel .cb-doctrine-summary{cursor:pointer;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#analystPanel .cb-doctrine-summary strong{font-size:15px;color:#edf7fe}
+#analystPanel .cb-doctrine-phase{font-size:11px;color:#acc8d9}
+#analystPanel .cb-doctrine-metadata{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 12px}
+#analystPanel .cb-doctrine-metric{padding:7px 9px;display:flex;flex-direction:column;gap:3px;background:#1b3646;border:1px solid #39576a;border-radius:7px;min-width:110px}
+#analystPanel .cb-doctrine-metric small{font-size:10px;color:#a6becc}
+#analystPanel .cb-doctrine-metric strong{font-size:12px;color:#d8eaf4}
+#analystPanel .cb-doctrine-detail{padding:8px 14px;border-top:1px solid #2a4353}
+#analystPanel .cb-doctrine-detail>strong{display:block;font-size:12px;color:#b2dbed;margin-bottom:4px}
+#analystPanel .cb-doctrine-detail p{font-size:12px;line-height:1.5;margin:0}
+#analystPanel .cb-doctrine-detail ul,#analystPanel .cb-doctrine-detail ol{padding-left:19px;margin:5px 0 0;font-size:12px;line-height:1.5}
+#analystPanel .cb-doctrine-detail li+li{margin-top:5px}
+#analystPanel .cb-doctrine-avoid{font-size:12px;line-height:1.5;color:#f2c3bb;margin:6px 14px}
+#analystPanel .cb-doctrine-callout{border-left:3px solid #66cdbd;background:#153638;border-radius:4px;padding:9px 10px;font-size:12px;line-height:1.5;color:#d6f7f0;margin:6px 14px}
+#analystPanel .cb-doctrine-focus .cb-doctrine-callout{margin:0}
+#analystPanel .cb-doctrine-copy{justify-self:start;font-size:12px}
+#allSeasonsOverview .cb-doctrine-overview{margin-top:16px}
+#allSeasonsOverview .cb-doctrine-overview h3{font-size:16px;margin:0 0 6px}
+#allSeasonsOverview .cb-doctrine-overview table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+#allSeasonsOverview .cb-doctrine-overview th,#allSeasonsOverview .cb-doctrine-overview td{text-align:left;border-bottom:1px solid #365061;padding:9px 10px;vertical-align:top}
+#allSeasonsOverview .cb-doctrine-overview td:first-child{white-space:nowrap;font-weight:700}
+@media(max-width:950px){#analystPanel .cb-doctrine-grid{grid-template-columns:1fr}}
+@media(max-width:650px){#analystPanel .cb-doctrine-summary{align-items:start;flex-direction:column;gap:4px}#analystPanel .cb-doctrine-metric{min-width:0;flex:1 1 105px}#analystPanel .cb-doctrine-focus{padding:11px}}
+
 </style></head><body class="privacy-locked"><section id="privacyGate" aria-labelledby="privacyTitle"><div class="privacy-card"><div class="db-eyebrow" id="privacyBuildVersion">VIKINGS CLAN BATTLE TOOL</div><h1 id="privacyTitle">Open your private workspace</h1><p>The public application starts without clan data. Import your private project JSON, or explicitly open a project saved by this public edition on this browser.</p><div class="privacy-actions"><button id="gateImport" class="primary">Import private JSON</button><button id="gateResume">Open local project</button><button id="gateBlank">Start blank workspace</button><button id="gateRecoveryExport" type="button">Download existing local save (recovery backup)</button></div><p id="gateStatus" role="status" aria-live="polite"></p><p class="help">Older editor saves are never loaded automatically. Export them from the previous editor, then import here. Never commit private JSON to a public repository.</p></div></section><div id="assetNotice" style="background:#453620;color:#ffedc4;padding:9px 18px;font-size:13px">Map artwork not loaded. Import a full private JSON. Blank grids are placeholders, not usable tactical maps.</div><header id="appHeader"><div class="app-brand"><img class="app-brand-icon" src="data:image/webp;base64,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" alt="" width="40" height="40"><div class="app-brand-copy"><h1 title="Vikings Clan Battle Tool">VIKINGS CLAN BATTLE TOOL</h1><small id="appBuildVersion" aria-label="Running app version"></small></div></div><nav id="tacticalTabs" class="tactical-tabs" aria-label="Map editor workspace"><button id="deploymentTab" class="active" aria-current="page" aria-controls="mapPage">🗺️ Map Editor</button><div id="clanNav" class="clan-nav"><button id="lineupMode" type="button" aria-controls="clanNavMenu" aria-expanded="false">⚓ Clan Manager <span aria-hidden="true">▾</span></button><div id="clanNavMenu" class="clan-nav-menu" hidden><button type="button" data-clan-page="lineup">🚢 Lineup Builder</button><button type="button" data-clan-page="matrix">👥 Player Manager</button><button type="button" data-clan-page="analyst">📈 CB Analyst</button></div></div><button id="replayNavTab" type="button" aria-controls="replayPanel">🎥 Replay Renderer</button><button id="shipBuilderTab" type="button" aria-controls="shipBuilderPage">🛠️ Ship Builder</button><button id="libraryTab" aria-controls="libraryPage">🗂️ Map Library</button></nav><div class="tabs"><button id="seasonBack" type="button" hidden>← Return to map editor</button><button id="seasonTab">Seasons</button><select id="seasonSelect" aria-label="Active season"></select><button id="mapTab" class="active" hidden>🗺️ Map editor</button><button id="refreshApp" type="button" title="Save locally and reload the application using a fresh URL">↻ Refresh app</button><button id="headerExport" type="button" title="Download the entire private project as JSON, including all saved ship positions and loaded artwork">↓ Export JSON</button><button id="headerImport" type="button" title="Open a private project JSON from your device; no data is uploaded to a server">↑ Import JSON</button><button id="versionManagerOpen" type="button" aria-haspopup="dialog" aria-controls="saveDialog" title="Manage private data, backups and versions">Data Manager</button><span id="saveManager" title="Checking local save" data-state="saving"><span class="save-status-symbol" aria-hidden="true"></span><span id="saved" role="status" aria-live="polite">Checking local save…</span></span></div></header><div id="jsonFeedback" class="json-feedback" role="status" aria-live="polite" hidden></div><div id="upgradeNotice" class="upgrade-notice" hidden><span>Clean workspace. Import a private project JSON to restore your clan records and map artwork. Nothing in this build uploads your data.</span><button id="upgradeImport">Import existing project</button><button id="upgradeDismiss">Dismiss</button></div><section id="libraryPage" class="pairpage map-library" hidden><div class="library-heading"><div><div class="db-eyebrow">TACTICAL MAPS / LIBRARY</div><h3>Map library</h3><p class="muted">Browse all map backgrounds or filter by a season’s rotation. Open a map to edit its saved deployment.</p></div><button id="libraryManage">Manage rotations</button></div><div class="library-tools"><label for="librarySeason">Season rotation <select id="librarySeason" aria-label="Filter maps by season"></select></label><label for="librarySearch">Find a map <input id="librarySearch" class="groupname" placeholder="Search map names…"></label><span id="libraryCount" role="status"></span></div><div id="libraryGrid" class="library-grid"></div><p class="help">Previews show map backgrounds, not the current ship positions. New maps start with placeholder fleet positions; adjust them before use. Adding a map to a rotation is optional and preserves any previous deployment.</p></section><section id="shipBuilderPage" class="pairpage ship-builder-page" hidden aria-labelledby="sbTitle">
  <div class="sb-header">
    <div><div class="db-eyebrow">VIKINGS / EQUIPMENT & COMMANDER LOADOUTS</div><h2 id="sbTitle">🛠️ Ship Builder</h2>
@@ -2917,6 +2957,7 @@ function renderAllSeasonsOverview(){
  root.append(dbEl('p','aso-note','Alpha and Bravo are separate clan divisions; combined clan totals are contextual, not an Alpha-only performance trend. Each season contributes one outcome source: the historical clan result screenshot where available, otherwise its decided saved replay rows. Saved replays that overlap a season aggregate are shown separately and never double-counted. Historical player BTL totals are capture-time cumulative profiles.'));
  asoRenderWinRateLine(root,reported);
  asoRenderClanIntelligence(root,rows,reported);
+ root.append(cbStrategyCrossSeasonReference());
  const seasonSection=dbEl('section','panel');seasonSection.append(dbEl('h3','','🔎 Season-by-season evidence audit'));
  const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
  for(const col of ['Season','Division','Profile','Format','Battles','W–L','Win rate','Win streak','Season standing','Maps','Editor strategies','Profile rows','Saved replays','Evidence type','Missing evidence','Open'])head.append(dbEl('th','',col));
@@ -4844,20 +4885,168 @@ function cb34HistoricalSummaryPanel(){
  return wrap;
 }
 
+
+/* VKNGS Strategic Mind — caller-authored tactical doctrine, NOT measured win rates.
+   These five archetypes can overlap, and a fleet list alone cannot verify intent.
+   Counter moves are analytical recommendations, not observed battle outcomes. */
+const CB_STRATEGY_ARCHETYPES=[
+ {id:'hammer-anvil',emoji:'⚒️',name:'Hammer and Anvil',
+  characteristics:'Schlieffen and Napoli combine into a ground-taking Hammer Group while the Anvil Group holds its assigned ground.',
+  popularity:'Moderate',skillFloor:'Moderate to High',winRate:'Moderate to High',advantage:'Dual-axis pressure: the hammer threatens a wrap while the anvil fixes defenders in place.',
+  winCondition:'The Hammer Group successfully wraps a flank while the Anvil Group sustains its defence.',
+  disadvantage:'A committed hammer can become isolated; if the anvil loses its holding position, the pincer can collapse.',
+  phase:'Mid-game wrap; depends on anvil surviving the opening.',
+  recognition:['A Schlieffen–Napoli pair advances together on a flank.','The remaining ships anchor rather than mirror the push.','The hammer attempts to turn angles behind your defending ships.'],
+  counters:['Spot the hammer early. Kite or delay it without giving broadside to the anvil.','Preserve crossfire and a safe withdrawal path; prevent the wrap before it reaches your rear.','Punish an overextended Napoli or Schlieffen with coordinated fire, torpedoes and focus damage.'],
+  avoid:'Do not tunnel into the static anvil while the hammer is turning your flank.',
+  priority:'Isolate the Hammer Group or break the anvil’s ability to pin the defence.',
+  caller:'Hammer identified: delay the Schlieffen/Napoli wrap, keep crossfire, focus the exposed pusher.'},
+ {id:'hit-run',emoji:'🐺',name:'Hit and Run',
+  characteristics:'A wolfpack of destroyers makes rapid hit-and-run attacks while capital ships hold a defensive position.',
+  popularity:'Moderate',skillFloor:'High',winRate:'Moderate to High',
+  advantage:'High mobility and the ability to dictate the early- and mid-game tempo.',
+  winCondition:'The DD wolfpack lands repeated attacks and disengages successfully while the capital ships run defence.',
+  disadvantage:'Attack cycles depend on space, spotting and safe escape routes; committed DDs are vulnerable if trapped.',
+  phase:'Highest initiative in the early and middle game.',
+  recognition:['Multiple destroyers reposition together or attack the same flank in short bursts.','DDs disengage rather than accept prolonged gun trades.','Enemy larger ships remain defensive and support spotting/firing lanes.'],
+  counters:['Maintain overlapping spotting, radar and hydro coverage where available; guard likely DD re-entry lanes.','Do not chase the wolfpack out of position. Hold mutually supporting crossfires and deny easy escapes.','When a DD commits, concentrate damage quickly; preserve cap control and force them to spend time resetting.'],
+  avoid:'Do not split into isolated ships or pursue retreating DDs into their capital-ship crossfire.',
+  priority:'Eliminate an exposed wolfpack DD or deny its repeated attack lane.',
+  caller:'Wolfpack active: stay paired, deny escape lanes, do not chase; focus the first committed DD.'},
+ {id:'adaptable',emoji:'🧩',name:'Adaptable',
+  characteristics:'A jack-of-all-trades fleet, master of none: balanced tools and flexible tasking rather than one dominant speciality.',
+  popularity:'Moderate',skillFloor:'Moderate to High',winRate:'Moderate to High',
+  advantage:'Can alter assignments and meet varied threats without requiring a fixed push script.',
+  winCondition:'Correctly identify the enemy strong or pushing points, then eliminate them.',
+  disadvantage:'Without clean target selection it can lose specialist contests and spread its damage too thin.',
+  phase:'Assessment at the start; reallocation throughout the match.',
+  recognition:['A broadly balanced lineup with several roles covered.','Enemy ships redistribute in response to your strongest flank.','Rather than force one obvious lane, they wait for an exploitable mismatch.'],
+  counters:['Keep some intentions hidden and avoid revealing every commitment at once.','Create a local numbers or focus-fire advantage before their flexible ships can rotate.','Track enemy redeployments and immediately punish the position they vacate.'],
+  avoid:'Do not fight fragmented skirmishes that let an adaptable fleet choose every engagement.',
+  priority:'Identify and overwhelm one overstretched group before supporting ships reposition.',
+  caller:'Adaptable fleet: preserve information, force one local advantage, punish the rotation.'},
+ {id:'smoke',emoji:'🌫️',name:'Smoke Strats',
+  characteristics:'Cruisers fighting from smoke to project damage and pressure enemy assets away from capture zones.',
+  popularity:'Not specified',skillFloor:'Moderate to High',winRate:'Moderate to High',
+  advantage:'Can deny a key area and push enemy assets away to secure capture points.',
+  winCondition:'Use smoke-protected cruiser pressure to clear enemy assets from the cap approach and secure capture control.',
+  disadvantage:'Less map coverage across the width of the battlefield; smoke ships depend on spotting support.',
+  phase:'Opening and mid-game cap denial and area control.',
+  recognition:['Cruisers cluster near smoke-equipped allies or deploy in deliberate smoke firing positions.','The force appears stronger around a cap than along the rest of the map.','External spotters are needed to sustain accurate fire from inside smoke.'],
+  counters:['Find and pressure the external spotter; break the smoke group’s vision chain.','Use the weaker map-width coverage to secure the opposite lane or create crossfire.','Apply torpedo area denial and radar/hydro only when available and safely within effective range; time moves for smoke downtime.'],
+  avoid:'Do not sail blind into a smoke firing lane or give a smoke cruiser free sustained broadside damage.',
+  priority:'Remove spotters first, then squeeze the smoke position from multiple angles.',
+  caller:'Smoke group: cut its spotting, take width, avoid the firing lane; punish smoke downtime.'},
+ {id:'attrition',emoji:'🛡️',name:'Attrition Strat',
+  characteristics:'A cruiser-heavy battle line holds ground or makes a shielded advance, relying on trench-warfare-style sustained trades.',
+  popularity:'Not specified',skillFloor:'Low to High',winRate:'Moderate',
+  advantage:'Durable fire lanes and overlapping support can deny ground over time.',
+  winCondition:'Hold enemy ships or gain ground by maintaining a battle line or a protected, shielded advance.',
+  disadvantage:'Not flexible; rotations and changes of direction can be slow.',
+  phase:'Sustained mid- and late-game map control.',
+  recognition:['Most cruisers remain in one or two layered lines instead of rapidly redeploying.','The enemy holds fixed firing angles and advances incrementally with cover.','They seek long exchanges while preserving mutual protection.'],
+  counters:['Avoid symmetric long trades into prepared defensive angles. Rotate to pressure a thin flank or the end of the line.','Concentrate fire on one exposed cruiser; remove a key anchor to open the position.','Attack during a slow relocation or when cover forces the line to separate.'],
+  avoid:'Do not donate health by repeatedly peeking a fully set cruiser firing line.',
+  priority:'Break a line endpoint or defensive anchor, then exploit the gap before the formation re-forms.',
+  caller:'Attrition line: don’t trade frontally; pressure the edge, focus one cruiser, rotate.'}
+];
+function cbDoctrineParagraph(parent,heading,text){
+ const block=dbEl('div','cb-doctrine-detail');
+ block.append(dbEl('strong','',heading),dbEl('p','',text));parent.append(block);return block;
+}
+function cbStrategyMind(){
+ const root=dbEl('section','cb-doctrine-root');root.id='cbStrategyMind';
+ const heading=dbEl('div','cb-doctrine-header');
+ heading.append(dbEl('h2','','🧠 Strategic Mind · Five recurring opponent doctrines'),
+  dbEl('p','help','Identify what the enemy is trying to achieve, deny its win condition, then focus the exposed asset. These archetypes can overlap, and ship selections alone do not establish actual tactics.'));
+ root.append(heading);
+ const note=dbEl('p','cb-doctrine-provenance','Ratings for popularity, skill floor and win-rate potential are qualitative VKNGS assessments provided for this playbook — not percentages measured from replay data. Unspecified ratings remain unspecified. Seasonal ship bans and rules always take precedence.');
+ root.append(note);
+ const focus=dbEl('section','cb-doctrine-focus');
+ const toolbar=dbEl('div','cb-doctrine-toolbar'),selector=document.createElement('select'),label=dbEl('label','','Enemy strategy observed');
+ selector.id='cbDoctrineChoose';selector.setAttribute('aria-label','Choose an enemy strategic archetype');
+ for(const d of CB_STRATEGY_ARCHETYPES)selector.add(new Option(d.emoji+' '+d.name,d.id));
+ label.htmlFor=selector.id;toolbar.append(label,selector);
+ const signal=dbEl('p',''),response=dbEl('p',''),call=dbEl('p','cb-doctrine-callout');
+ focus.append(dbEl('h3','','⚡ Quick caller read'),toolbar,signal,response,call);
+ root.append(focus);
+ const grid=dbEl('div','cb-doctrine-grid'),cards=new Map();
+ for(const d of CB_STRATEGY_ARCHETYPES){
+  const card=dbEl('details','cb-doctrine-card');card.id='cbDoctrine-'+d.id;
+  const summary=dbEl('summary','cb-doctrine-summary');
+  summary.append(dbEl('strong','',d.emoji+' '+d.name),dbEl('span','cb-doctrine-phase',d.phase));card.append(summary);
+  const meta=dbEl('div','cb-doctrine-metadata');
+  for(const [label,value] of [['Popularity',d.popularity],['Skill floor',d.skillFloor],['Win-rate potential',d.winRate]]){
+   const metric=dbEl('span','cb-doctrine-metric');metric.append(dbEl('small','',label),dbEl('strong','',value));meta.append(metric);
+  }
+  card.append(meta);
+  cbDoctrineParagraph(card,'Characteristics',d.characteristics);
+  cbDoctrineParagraph(card,'Main advantage',d.advantage);
+  cbDoctrineParagraph(card,'Enemy win condition',d.winCondition);
+  cbDoctrineParagraph(card,'Vulnerability / limitation',d.disadvantage);
+  const cues=dbEl('div','cb-doctrine-detail'),cueList=dbEl('ul','');
+  cues.append(dbEl('strong','','How to recognise it'));for(const line of d.recognition)cueList.append(dbEl('li','',line));cues.append(cueList);card.append(cues);
+  const counters=dbEl('div','cb-doctrine-detail'),steps=dbEl('ol','');
+  counters.append(dbEl('strong','','Our counter-plan'));for(const line of d.counters)steps.append(dbEl('li','',line));counters.append(steps);card.append(counters);
+  cbDoctrineParagraph(card,'Target / break point',d.priority);
+  const avoid=dbEl('p','cb-doctrine-avoid','⚠️ Avoid: '+d.avoid),comm=dbEl('p','cb-doctrine-callout','📣 '+d.caller);
+  card.append(avoid,comm);grid.append(card);cards.set(d.id,card);
+ }
+ root.append(grid);
+ function chooseDoctrine(id){
+  const d=CB_STRATEGY_ARCHETYPES.find(x=>x.id===id)||CB_STRATEGY_ARCHETYPES[0];
+  selector.value=d.id;signal.textContent='Look for: '+d.recognition[0];
+  response.textContent='Counter priority: '+d.priority;
+  call.textContent='📣 Call: '+d.caller;
+  for(const [key,card] of cards)card.classList.toggle('cb-doctrine-selected',key===d.id);
+ }
+ selector.onchange=()=>{chooseDoctrine(selector.value);cards.get(selector.value).open=true;};
+ cards.get(CB_STRATEGY_ARCHETYPES[0].id).open=true;
+ chooseDoctrine(CB_STRATEGY_ARCHETYPES[0].id);
+ const print=dbButton('Copy five-strategy briefing',async()=>{
+  const lines=['VKNGS · Enemy strategy recognition and counters','Qualitative doctrine; not measured battle WR.'];
+  for(const d of CB_STRATEGY_ARCHETYPES){
+   lines.push('',d.name+' | Popularity: '+d.popularity+' | Skill floor: '+d.skillFloor+' | WR potential: '+d.winRate,
+   'Characteristics: '+d.characteristics,'Win condition: '+d.winCondition,
+   'Recognise: '+d.recognition.join(' '),'Counter: '+d.counters.join(' '),'Avoid: '+d.avoid,'Caller: '+d.caller);
+  }
+  const raw=lines.join('\n');
+  try{await navigator.clipboard.writeText(raw);print.textContent='Copied briefing ✓';}
+  catch(_){const field=dbEl('textarea','');field.value=raw;field.rows=12;field.readOnly=true;root.append(field);field.select();print.textContent='Select and copy briefing below';}
+ },'cb-doctrine-copy');
+ print.type='button';root.append(print);
+ return root;
+}
+function cbStrategyCrossSeasonReference(){
+ const root=dbEl('section','panel cb-doctrine-overview'),title=dbEl('h3','','🧠 Strategic Mind · Five opponent archetypes');
+ root.append(title,dbEl('p','aso-note','Cross-season recognition and counter-principles for callers. Ratings are qualitative coaching judgments, not calculated from saved battles; several archetypes may coexist in one fleet.'));
+ const wrap=dbEl('div','aso-table-wrap'),table=dbEl('table',''),head=table.createTHead().insertRow();
+ for(const label of ['Enemy strategy','Typical signal','Our counter priority','Win-rate potential'])head.append(dbEl('th','',label));
+ const body=table.createTBody();
+ for(const d of CB_STRATEGY_ARCHETYPES){
+  const tr=body.insertRow();
+  for(const value of [d.emoji+' '+d.name,d.recognition[0],d.priority,d.winRate+' (qualitative)'])tr.append(dbEl('td','',value));
+ }
+ wrap.append(table);root.append(wrap);
+ root.append(dbEl('p','aso-note','Do not auto-label archived strategies from ship composition. Confirm the enemy’s actual movement, smoke use and battle intent before assigning a doctrine.'));
+ return root;
+}
+
 let cbAnalystSubpage='analysis';
-function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.value||'latest-week',reportWasOpen=$('cbSessionReports')?.open===true;root.replaceChildren();const top=dbEl('div','cb-top-grid'),attach=dbEl('section','cb-dashboard-card cb-attach-card');attach.append(dbEl('h2','cb-compact-title','⚓ VKNGS · Vikings Naval Alliance — CB Analyst'));top.append(attach);root.append(top);const basicReference=document.createElement('div');basicReference.innerHTML="<details class=\"cb-dashboard-card\" style=\"margin:8px 0\"><summary>ℹ️ Fleet types, strategies &amp; deployments</summary><table><thead><tr><th>Fleet type</th><th>Example</th><th>Difficulty</th></tr></thead><tbody><tr><td>Basic</td><td>BB, 2 radar CA (one each flank), 2 flank CA, 2 DD (from diagrams)</td><td>Medium</td></tr><tr><td>Smoke Strat</td><td>Radar CL in smoke</td><td>Medium</td></tr><tr><td>DD Wolfpack</td><td>Min 2 gunboat DD</td><td>High</td></tr><tr><td>Iron Wall</td><td>Russian CA or multiple C… (source clipped)</td><td>High</td></tr><tr><td>Smoked BB</td><td>Secondary BB in smoke</td><td>Sub-strat</td></tr><tr><td>Fire Squad</td><td>2 DPM CA (HIV/Napoli)</td><td>Sub-strat</td></tr></tbody></table><table><thead><tr><th>Strategy</th><th>Usual fleets</th><th>Difficulty</th></tr></thead><tbody><tr><td>Reactive</td><td>Any</td><td>Medium</td></tr><tr><td>Contested Cap</td><td>Any</td><td>Medium</td></tr><tr><td>Hit &amp; Run</td><td>DD Wolfpack</td><td>High</td></tr><tr><td>All or Nothing</td><td>Iron Wall</td><td>High</td></tr><tr><td>Area Hold (1–7 L…)</td><td>Any</td><td>Medium</td></tr></tbody></table><p>Deployment types describe geographical ship splits, not ship classes: 3-1-3 = 3 left / 1 centre / 3 right; 4-3 = 4 ships on one flank and 3 on the other; 5-2 = 5 on one flank and 2 on the other; 6-1 = 6 on one flank and 1 on the other. Source: supplied VKNGS reference screenshot; clipped text retained as incomplete.</p></details>";root.append(basicReference);
- // Analyst has two independent views; the shared toolbar and KPI summary remain
+function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.value||'latest-week',reportWasOpen=$('cbSessionReports')?.open===true;root.replaceChildren();const top=dbEl('div','cb-top-grid'),attach=dbEl('section','cb-dashboard-card cb-attach-card');attach.append(dbEl('h2','cb-compact-title','⚓ VKNGS · Vikings Naval Alliance — CB Analyst'));top.append(attach);root.append(top);const basicReference=document.createElement('div');basicReference.innerHTML="<details class=\"cb-dashboard-card\" style=\"margin:8px 0\"><summary>📚 Earlier fleet terminology &amp; deployment splits (legacy reference)</summary><table><thead><tr><th>Fleet type</th><th>Example</th><th>Difficulty</th></tr></thead><tbody><tr><td>Basic</td><td>BB, 2 radar CA (one each flank), 2 flank CA, 2 DD (from diagrams)</td><td>Medium</td></tr><tr><td>Smoke Strat</td><td>Radar CL in smoke</td><td>Medium</td></tr><tr><td>DD Wolfpack</td><td>Min 2 gunboat DD</td><td>High</td></tr><tr><td>Iron Wall</td><td>Russian CA or multiple C… (source clipped)</td><td>High</td></tr><tr><td>Smoked BB</td><td>Secondary BB in smoke</td><td>Sub-strat</td></tr><tr><td>Fire Squad</td><td>2 DPM CA (HIV/Napoli)</td><td>Sub-strat</td></tr></tbody></table><table><thead><tr><th>Strategy</th><th>Usual fleets</th><th>Difficulty</th></tr></thead><tbody><tr><td>Reactive</td><td>Any</td><td>Medium</td></tr><tr><td>Contested Cap</td><td>Any</td><td>Medium</td></tr><tr><td>Hit &amp; Run</td><td>DD Wolfpack</td><td>High</td></tr><tr><td>All or Nothing</td><td>Iron Wall</td><td>High</td></tr><tr><td>Area Hold (1–7 L…)</td><td>Any</td><td>Medium</td></tr></tbody></table><p>Deployment types describe geographical ship splits, not ship classes: 3-1-3 = 3 left / 1 centre / 3 right; 4-3 = 4 ships on one flank and 3 on the other; 5-2 = 5 on one flank and 2 on the other; 6-1 = 6 on one flank and 1 on the other. Source: supplied VKNGS reference screenshot; clipped text retained as incomplete.</p></details>";// Retain the earlier fleet/deployment legend only within Strategic Mind.
+ // Analyst now has three independent views; the shared toolbar and KPI summary remain
  // visible, and the selected session / history tab survives normal rerenders.
  const analystTabs=dbEl('nav','cb-analyst-view-tabs'),
   analysisPage=dbEl('div','cb-analyst-page cb-analyst-analysis'),
-  dataPage=dbEl('div','cb-analyst-page cb-analyst-data');
+  dataPage=dbEl('div','cb-analyst-page cb-analyst-data'),
+  mindPage=dbEl('div','cb-analyst-page cb-analyst-mind');
  analystTabs.setAttribute('role','tablist');analystTabs.setAttribute('aria-label','CB Analyst pages');
- analysisPage.id='cbAnalystAnalysisPage';dataPage.id='cbAnalystDataPage';
- analysisPage.setAttribute('role','tabpanel');dataPage.setAttribute('role','tabpanel');
+ analysisPage.id='cbAnalystAnalysisPage';dataPage.id='cbAnalystDataPage';mindPage.id='cbAnalystMindPage';
+ analysisPage.setAttribute('role','tabpanel');dataPage.setAttribute('role','tabpanel');mindPage.setAttribute('role','tabpanel');
  const analystButtons={};
  function showCBAnalystSubpage(next){
-  cbAnalystSubpage=next==='data'?'data':'analysis';
-  for(const [key,page] of [['analysis',analysisPage],['data',dataPage]]){
+  cbAnalystSubpage=['analysis','data','mind'].includes(next)?next:'analysis';
+  for(const [key,page] of [['analysis',analysisPage],['data',dataPage],['mind',mindPage]]){
    const selected=key===cbAnalystSubpage,button=analystButtons[key];
    page.hidden=!selected;button.classList.toggle('active',selected);
    button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;
@@ -4865,23 +5054,27 @@ function renderCB(){const root=$('analystPanel');const prev=$('cbSession')?.valu
  }
  for(const [key,label,desc] of [
   ['analysis','📋 Analysis','Session review, battle history and enemy head-to-head'],
-  ['data','📊 Data','Performance tables, survivorship and win-rate tracker']
+  ['data','📊 Data','Performance tables, survivorship and win-rate tracker'],
+  ['mind','🧠 Strategic Mind','Five recurring enemy doctrines: recognition and counterplay']
  ]){
   const button=dbButton(label,()=>showCBAnalystSubpage(key),'cb-analyst-view-tab');
-  button.id=key==='analysis'?'cbAnalystAnalysisTab':'cbAnalystDataTab';
-  button.setAttribute('role','tab');button.setAttribute('aria-controls',key==='analysis'?analysisPage.id:dataPage.id);
+  button.id=key==='analysis'?'cbAnalystAnalysisTab':key==='data'?'cbAnalystDataTab':'cbAnalystMindTab';
+  button.setAttribute('role','tab');button.setAttribute('aria-controls',key==='analysis'?analysisPage.id:key==='data'?dataPage.id:mindPage.id);
   button.title=desc;analystButtons[key]=button;analystTabs.append(button);
  }
  analysisPage.setAttribute('aria-labelledby',analystButtons.analysis.id);
  dataPage.setAttribute('aria-labelledby',analystButtons.data.id);
+ mindPage.setAttribute('aria-labelledby',analystButtons.mind.id);
  analystTabs.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   if(!Object.values(analystButtons).includes(e.target))return;
   e.preventDefault();
-  const next=cbAnalystSubpage==='analysis'?'data':'analysis';
+  const keys=['analysis','data','mind'],direction=e.key==='ArrowRight'?1:-1;
+  const next=keys[(keys.indexOf(cbAnalystSubpage)+direction+keys.length)%keys.length];
   showCBAnalystSubpage(next);analystButtons[next].focus({preventScroll:true});
  });
- root.append(analysisPage,dataPage);
+ root.append(analysisPage,dataPage,mindPage);
+ mindPage.append(cbStrategyMind(),basicReference);
  analysisPage.prepend(seasonEvidenceCard(activeSeason));dataPage.prepend(seasonEvidenceCard(activeSeason));
  if(activeSeason==='CB36')analysisPage.append(cb36CrossSeasonIntel());
  if(activeSeason==='CB34')analysisPage.append(cb34HistoricalSummaryPanel());
