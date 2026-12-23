@@ -32,9 +32,20 @@ function cbHistoricalCap(x,y,r,color){
  return {kind:'pen',style:'dashed',width:3,color,
  x1:pts[0].x,y1:pts[0].y,x2:pts[48].x,y2:pts[48].y,points:pts.slice(1,-1)};
 }
-function cbHistoricalArrows(season,mapName){
+const CB_HISTORICAL_ROUTES={"CB24|Smoke V2":{"Sleeping Giant":["w:5.8,3.4>6.7,2.0","w:5.8,7.5>6.7,8.7","w:8.0,7.5>8.3,7.9"],"Riposte":["w:3.9,6.0>4.4,5.6","w:6.0,5.0>6.5,4.6"]},"CB25|Udon":{"Land of Fire":["w:1.6,4.5>1.6,5.2","w:1.6,6.5>1.6,5.8","w:3.7,4.7>3.7,5.4","w:3.7,6.3>3.7,5.7","w:5.8,4.6>5.2,5.2","w:6.2,4.6>6.7,5.2","w:5.8,6.8>5.2,6.1","w:6.2,6.8>6.7,6.1"],"Shards":["w:2.4,5.5>2.4,4.4","w:4.3,5.2>4.8,5.6","w:7.6,3.2>8.1,3.7","w:8.9,4.7>8.9,5.7","w:4.1,7.9>3.6,7.0","w:6.9,6.0>6.5,5.3"],"Crash Zone Alpha":["w:6.9,2.9>5.6,2.7","w:7.2,3.3>7.7,3.8","w:4.2,5.0>4.9,5.6","w:4.1,5.4>4.2,6.1","w:6.6,7.5>6.0,7.3","w:8.9,4.9>8.3,4.2"],"North":["w:2.0,5.0>2.0,5.8","w:4.4,5.1>4.4,5.8","w:6.2,5.1>6.2,5.7","w:2.0,6.4>2.0,5.8","w:4.4,6.6>4.4,6.0","w:6.2,6.7>6.2,6.1"],"The Faroe Islands":["w:4.4,3.7>4.9,4.1","w:3.8,4.1>3.4,4.5","w:7.0,6.7>6.7,7.6","w:5.3,7.8>6.3,7.2"]},"CB25|Ducky":{"Crash Zone Alpha":["w:4.2,5.2>4.9,5.6","w:4.4,5.4>4.5,6.2","w:7.1,2.9>6.0,2.7","w:7.4,3.1>7.7,3.9","w:6.6,7.1>5.6,7.3","w:8.7,5.2>8.9,6.0"],"The Faroe Islands":["w:4.8,3.2>4.2,3.7","w:6.6,5.4>6.1,5.9","w:4.3,6.1>4.9,5.5","w:7.1,8.7>7.7,8.3","w:6.8,8.8>7.1,8.0"],"Haven":["w:2.5,6.0>3.0,5.1","w:2.5,6.2>3.0,7.0","w:6.1,5.0>6.6,5.8","w:7.1,6.1>7.5,5.4","w:3.1,8.4>3.1,7.2","w:3.3,8.5>4.0,8.6","w:3.1,8.5>2.3,8.0","w:8.5,3.8>8.1,4.4"],"Shatter":["w:6.0,4.4>6.0,5.5","w:7.2,4.3>7.2,5.6","w:8.1,4.2>8.1,5.5","w:6.0,6.7>6.0,5.8","w:7.2,6.8>7.2,5.9","w:8.1,6.7>8.1,5.9","w:2.7,4.1>3.3,3.2"],"Shards":["w:2.6,5.5>3.0,4.8","w:3.1,6.3>3.7,7.0","w:8.8,5.6>8.4,4.7","w:9.0,6.3>8.1,6.5","w:4.4,8.1>3.7,8.0","w:4.3,8.1>5.8,7.5"],"Land of Fire":["w:6.1,4.5>5.5,5.0","w:6.2,4.5>6.8,5.1","w:2.8,5.1>2.8,5.9","w:2.8,6.4>2.8,5.7","w:5.9,7.0>5.4,6.2","w:6.1,7.0>6.7,6.1","w:8.5,7.3>7.6,8.2"],"The Atlantic":["w:6.1,3.5>4.9,3.5","w:6.1,3.5>7.2,4.0","w:4.8,5.5>5.1,4.7","w:3.8,6.4>4.1,6.9","w:6.0,6.8>6.7,6.1","w:8.0,5.8>8.0,6.8"],"North":["w:2.1,5.0>2.1,5.7","w:4.3,5.0>4.3,5.7","w:6.1,5.0>6.1,5.7","w:2.1,6.2>2.1,5.8","w:4.3,6.4>4.3,5.9","w:6.1,6.6>6.1,5.9","w:8.4,6.9>7.6,7.8"]},"CB25|Crystalken":{"Crash Zone Alpha":["r:4.1,3.9>4.5,3.0","g:6.6,6.4>7.6,6.7"],"Shards":["r:8.1,1.8>9.0,2.7","g:1.7,8.7>1.4,7.2","g:2.3,8.6>2.0,7.0","g:7.0,6.3>7.9,5.7"],"Shatter":["r:3.4,4.0>2.9,4.0","r:8.6,4.8>6.5,6.4","g:3.4,6.9>2.8,6.9","g:8.6,6.1>6.7,4.2"],"North":["r:4.3,4.7>4.1,5.4","r:6.5,4.7>5.9,5.3","g:4.3,6.7>4.1,6.0","g:6.5,7.0>6.1,6.0"],"Haven":["r:3.6,3.8>4.7,4.1","g:6.3,7.1>6.3,5.4"],"Land of Fire":["r:6.1,4.3>7.1,4.0","r:7.8,4.0>8.9,4.2","g:6.1,7.2>7.1,7.5","g:8.6,7.1>9.2,6.7"]}};
+function cbHistoricalRoute(descriptor){
+ const [tag,path]=descriptor.split(':');
+ const [a,b]=path.split('>'),p=cbHistoricalXY(a),q=cbHistoricalXY(b);
+ const colors={r:'#f36b73',g:'#56e89f',w:'#f3f5f5'};
+ return {x1:p.x,y1:p.y,x2:q.x,y2:q.y,color:colors[tag]||colors.w,width:3,style:'solid'};
+}
+function cbHistoricalCapsOnly(season,mapName){
  const caps=CB_HISTORICAL_CAPS[season]?.[mapName];
  return caps?caps.flatMap((cap,i)=>cap?[cbHistoricalCap(...cap,i===0?'#f04b55':'#42e667')]:[]):[];
+}
+function cbHistoricalArrows(season,mapName,name){
+ return [...cbHistoricalCapsOnly(season,mapName),
+ ...(CB_HISTORICAL_ROUTES[season+'|'+name]?.[mapName]||[]).map(cbHistoricalRoute)];
 }
 function cbHistoricalShips(variant,mapName){
  const pair=variant.maps[mapName];
@@ -68,12 +79,22 @@ function ensureCB23to25StrategyArchive(){
    if(!Array.isArray(z.arrows[i]))z.arrows[i]=[];
    if(!z.strategySets[i])z.strategySets[i]={active:'main',items:[{id:'main',name:'Main strategy',ships:clone(z.maps[i]),arrows:clone(z.arrows[i])}]};
    const set=z.strategySets[i];
-   if(set.items.some(item=>strategyKey(item.name)===strategyKey(name)))continue;
+   const existing=set.items.find(item=>strategyKey(item.name)===strategyKey(name));
+   if(existing){
+    // Upgrade only untouched auto-imported overlays; never overwrite custom drawings.
+    if(existing.historicalArchive?.source==='User-uploaded historical tactical screenshots'
+       &&!existing.historicalArchive.routeImportVersion
+       &&JSON.stringify(existing.arrows||[])===JSON.stringify(cbHistoricalCapsOnly(variant.season,mapName))){
+       existing.arrows=cbHistoricalArrows(variant.season,mapName,name);
+       existing.historicalArchive.routeImportVersion=2;added++;
+    }
+    continue;
+   }
    if(set.items.length>=40)throw Error('Strategy cap reached on '+mapName+' in '+variant.season);
    set.items.push({id,name,ships:cbHistoricalShips(variant,mapName),
-    arrows:cbHistoricalArrows(variant.season,mapName),
+    arrows:cbHistoricalArrows(variant.season,mapName,name),
     sharedOrigin:{sourceSeason:variant.season,authoredMap:true},
-    historicalArchive:{author:name,source:'User-uploaded historical tactical screenshots',positionPrecision:'approximate grid transcription'}});
+    historicalArchive:{author:name,source:'User-uploaded historical tactical screenshots',positionPrecision:'approximate grid transcription',routeImportVersion:2}});
    added++;
   }
   if(!z.strategyFleetData.some(x=>strategyKey(x.name)===strategyKey(name))){
