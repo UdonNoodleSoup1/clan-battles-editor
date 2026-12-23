@@ -47,6 +47,24 @@ function cbHistoricalArrows(season,mapName,name){
  return [...cbHistoricalCapsOnly(season,mapName),
  ...(CB_HISTORICAL_ROUTES[season+'|'+name]?.[mapName]||[]).map(cbHistoricalRoute)];
 }
+/* Historical routes exist only where the user supplied an annotated map.
+   Never invent a screenshot deployment for another map in the season. */
+function cbHistoricalVariant(season,name){
+ const key=String(name||'').trim().toLowerCase();
+ return CB_HISTORICAL_VARIANTS.find(v=>v.season===season&&v.name.toLowerCase()===key)||null;
+}
+function cbHistoricalMapIndices(season,name,maps){
+ const v=cbHistoricalVariant(season,name);
+ if(!v)return null; // regular hand-created strategies still cover the season rotation
+ return Object.keys(v.maps).map(m=>maps.findIndex(x=>x.name===m)).filter(i=>i>=0);
+}
+function cbHistoricalFlattened(f){
+ if(!Array.isArray(f)||f.length<14)return false;
+ const red=f.filter(x=>x.team==='red'),green=f.filter(x=>x.team==='green');
+ if(red.length!==green.length||red.length<7)return false;
+ const spread=arr=>Math.max(...arr.map(s=>s.y))-Math.min(...arr.map(s=>s.y));
+ return spread(red)<65&&spread(green)<65;
+}
 function cbHistoricalShips(variant,mapName){
  const pair=variant.maps[mapName];
  return ['red','green'].flatMap((team,t)=>{
@@ -81,12 +99,21 @@ function ensureCB23to25StrategyArchive(seasons,maps,clone,fresh,strategyKey){
    const set=z.strategySets[i];
    const existing=set.items.find(item=>strategyKey(item.name)===strategyKey(name));
    if(existing){
-    // Upgrade only untouched auto-imported overlays; never overwrite custom drawings.
-    if(existing.historicalArchive?.source==='User-uploaded historical tactical screenshots'
-       &&!existing.historicalArchive.routeImportVersion
+    const archived=existing.historicalArchive?.source==='User-uploaded historical tactical screenshots';
+    const autoPlaceholder=!archived&&/^strategy-\\d+-\\d+-/.test(existing.id)&&cbHistoricalFlattened(existing.ships);
+    // Earlier releases inadvertently copied generic, horizontal spawn rows over
+    // screenshot placements. Repair only these unmistakably flat auto-layouts.
+    if((archived||autoPlaceholder)&&cbHistoricalFlattened(existing.ships)){
+      existing.ships=cbHistoricalShips(variant,mapName);
+      existing.sharedOrigin={sourceSeason:variant.season,authoredMap:true};
+      existing.historicalArchive={author:name,source:'User-uploaded historical tactical screenshots',
+        positionPrecision:'approximate grid transcription',positionImportVersion:3,routeImportVersion:2};
+      existing.arrows=cbHistoricalArrows(variant.season,mapName,name);
+      added++;
+    }else if(archived&&!existing.historicalArchive.routeImportVersion
        &&JSON.stringify(existing.arrows||[])===JSON.stringify(cbHistoricalCapsOnly(variant.season,mapName))){
-       existing.arrows=cbHistoricalArrows(variant.season,mapName,name);
-       existing.historicalArchive.routeImportVersion=2;added++;
+      existing.arrows=cbHistoricalArrows(variant.season,mapName,name);
+      existing.historicalArchive.routeImportVersion=2;added++;
     }
     continue;
    }
@@ -94,7 +121,7 @@ function ensureCB23to25StrategyArchive(seasons,maps,clone,fresh,strategyKey){
    set.items.push({id,name,ships:cbHistoricalShips(variant,mapName),
     arrows:cbHistoricalArrows(variant.season,mapName,name),
     sharedOrigin:{sourceSeason:variant.season,authoredMap:true},
-    historicalArchive:{author:name,source:'User-uploaded historical tactical screenshots',positionPrecision:'approximate grid transcription',routeImportVersion:2}});
+    historicalArchive:{author:name,source:'User-uploaded historical tactical screenshots',positionPrecision:'approximate grid transcription',positionImportVersion:3,routeImportVersion:2}});
    added++;
   }
   if(!z.strategyFleetData.some(x=>strategyKey(x.name)===strategyKey(name))){
