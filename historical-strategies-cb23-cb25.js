@@ -59,7 +59,7 @@ function cbHistoricalShips(variant,mapName){
   });
  });
 }
-function ensureCB23to25StrategyArchive(){
+function ensureCB23to25StrategyArchive(seasons,maps,clone,fresh,strategyKey){
  let added=0;
  for(const variant of CB_HISTORICAL_VARIANTS){
   const z=seasons[variant.season];if(!z)continue;
