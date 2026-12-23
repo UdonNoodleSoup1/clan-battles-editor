@@ -1,0 +1,85 @@
+/* Vikings historical strategy archive, user-supplied diagrams. Approximate 10x10
+map grid positions, not replay evidence. Version: CB23-CB25-2026-12-24. */
+const CB_HISTORICAL_VARIANTS=[{"season":"CB23","name":"1 DD Strat","fleet":[["Kremlin / St. Vincent","BB"],["Napoli","CA"],["Marseille","CA"],["Petropavlovsk","CA"],["Stalingrad / Moskva","CA"],["Alexander Nevsky","CA"],["Småland / Yueyang","DD"]],"maps":{"Crash Zone Alpha":["3.8,4.8 1.2,8.0 1.2,7.1 3.1,6.3 5.0,3.0 6.3,2.0 6.4,3.1","5.5,7.0 2.2,9.0 1.5,8.8 4.2,7.6 7.5,5.3 9.2,4.3 7.7,4.1"],"Estuary":["5.4,4.9 1.3,4.7 9.8,4.9 7.0,4.8 3.7,4.1 9.1,4.8 2.5,4.9","5.4,6.1 9.4,6.6 1.4,7.0 7.2,6.0 3.6,6.6 8.5,6.6 2.5,6.0"],"Loop":["4.5,4.3 1.3,4.9 1.5,4.5 3.1,4.4 6.9,3.5 8.6,4.3 2.2,5.0","4.5,6.6 1.3,6.1 1.7,6.5 3.2,6.5 6.8,7.0 8.7,6.5 2.3,5.7"],"North":["6.5,4.7 8.1,4.6 2.2,4.4 4.4,4.5 4.3,3.9 2.4,4.0 2.5,5.3","6.6,6.7 8.3,6.7 2.3,6.5 4.3,6.5 4.4,6.7 2.4,6.4 2.6,5.9"],"Northern Waters":["5.2,4.1 1.2,4.2 9.8,4.0 3.2,4.2 6.1,3.8 8.1,3.6 2.6,4.6","5.2,6.6 1.2,6.6 9.8,6.6 3.2,6.6 6.2,6.7 8.1,7.0 2.6,6.1"],"The Atlantic":["3.9,5.2 1.3,8.4 2.5,7.2 3.5,6.8 6.4,2.2 7.6,1.9 6.7,3.3","5.5,7.1 2.4,9.0 3.4,8.2 4.1,7.0 6.6,5.7 8.5,4.8 7.3,4.2"],"Trap":["3.3,4.5 1.4,6.5 8.0,1.9 5.8,3.8 4.1,4.6 6.7,2.3 6.8,3.9","5.7,7.5 3.2,8.7 9.3,4.5 6.3,5.0 6.2,6.6 8.2,5.0 7.5,4.9"]}},{"season":"CB23","name":"Smoke","fleet":[["St. Vincent / Kremlin","BB"],["Marseille","CA"],["Marseille","CA"],["Napoli","CA"],["Alexander Nevsky","CA"],["Gearing","DD"],["Ragnar / Småland","DD"]],"maps":{"Northern Waters":["6.9,4.2 8.7,3.8 9.7,4.0 7.8,4.4 2.6,3.4 2.2,3.7 8.4,5.1","6.9,6.6 8.6,7.1 9.7,6.4 7.8,7.4 2.5,8.2 2.1,8.0 8.2,6.3"],"The Atlantic":["7.2,2.0 7.8,1.0 8.9,1.0 6.0,3.5 2.4,6.3 1.8,6.8 6.7,3.4","8.2,5.3 8.2,5.8 9.3,6.1 7.2,5.8 3.6,9.9 3.1,9.7 7.1,4.2"],"Crash Zone Alpha":["3.8,4.6 1.1,6.4 1.4,7.3 3.0,6.2 6.2,2.5 6.7,2.8 3.0,7.0","4.2,7.7 2.4,8.9 3.0,8.6 8.4,4.8 4.0,8.7 3.7,8.4 7.4,4.2"],"Loop":["7.5,4.0 8.7,3.9 9.5,4.3 2.0,3.2 6.5,4.4 6.9,4.8 3.0,4.6","7.2,6.7 8.3,6.2 9.6,6.1 2.3,8.0 6.6,6.9 7.9,6.4 3.2,6.7"],"Trap":["5.8,3.2 7.5,1.8 8.7,2.2 8.2,2.4 2.5,6.5 2.2,7.1 6.7,3.7","7.4,5.7 8.1,4.3 9.2,4.5 8.5,4.1 2.6,9.0 2.2,9.4 7.5,4.7"],"North":["7.0,4.5 9.0,4.2 8.3,4.1 8.6,4.6 2.7,4.3 2.2,5.4 7.2,5.3","7.0,6.3 8.7,6.4 8.4,6.7 8.5,6.1 2.6,6.4 2.4,6.0 7.3,6.0"],"Estuary":["5.2,4.9 1.4,2.1 2.0,1.9 9.4,4.8 7.2,3.8 7.6,4.5 3.2,4.9","5.2,6.1 1.4,8.3 2.2,8.7 9.4,6.4 7.4,7.2 8.4,6.5 3.2,6.3"]}},{"season":"CB23","name":"Smoke Strat 2","fleet":[["Ohio / Montana / Conqueror","BB"],["Brisbane / Des Moines","CA"],["Stalingrad","CA"],["Kiting cruiser","CA"],["Harugumo","DD"],["Yueyang / Shimakaze","DD"],["Småland / Ragnar","DD"]],"maps":{"Northern Waters":["4.8,4.0 2.8,3.2 3.0,4.1 7.9,3.2 2.3,3.6 2.4,4.5 8.1,4.4","4.8,7.1 2.8,8.1 3.0,6.9 8.2,6.9 2.3,7.8 2.4,6.2 8.1,6.1"],"Crash Zone Alpha":["4.0,3.9 7.1,2.3 5.1,3.1 2.7,5.9 7.6,2.8 6.5,3.3 2.6,6.6","6.6,6.9 8.2,4.3 7.6,5.3 5.0,8.4 8.7,4.0 7.6,4.6 4.2,8.8"],"The Atlantic":["4.0,3.8 7.3,1.5 5.3,4.0 3.2,5.3 8.0,2.1 6.6,3.8 4.0,5.8","6.3,6.2 9.3,4.1 7.0,5.4 5.1,8.0 9.4,3.8 7.0,4.4 5.6,7.0"],"Trap":["3.9,5.3 6.6,2.4 6.0,3.8 3.1,5.8 7.2,3.0 8.2,3.0 3.6,6.1","5.9,7.9 7.6,5.6 7.3,5.6 4.6,8.8 8.0,5.1 8.4,4.1 5.0,8.0"],"Loop":["5.1,4.2 1.4,4.1 3.4,4.5 7.0,4.1 1.3,4.6 2.9,5.2 7.1,4.8","5.1,6.7 1.8,7.0 3.5,6.9 7.0,7.4 1.4,6.5 2.9,5.9 7.0,6.6"],"Estuary":["4.1,3.1 1.4,4.0 4.1,4.0 8.0,3.7 1.3,4.4 2.7,4.9 7.8,4.8","4.1,7.6 1.6,7.0 4.2,7.0 8.1,7.1 1.4,6.7 2.8,6.2 8.2,6.5"],"North":["6.0,3.7 7.7,4.0 7.3,4.2 4.0,4.0 8.0,4.3 7.8,5.0 3.1,4.2","6.0,7.4 7.8,6.9 7.3,6.6 4.0,7.0 8.0,6.5 7.8,6.0 3.1,7.0"]}},{"season":"CB24","name":"Smoke","fleet":[["St. Vincent","BB"],["Napoli","CA"],["Salem","CA"],["Petropavlovsk","CA"],["Annapolis","CA"],["Gearing","DD"],["Småland","DD"]],"maps":{"Sleeping Giant":["2.7,3.9 1.3,4.5 2.7,4.8 4.1,4.4 2.5,3.7 8.9,4.3 4.6,4.8","2.8,6.6 1.3,6.2 2.8,5.9 4.0,6.6 8.1,7.4 8.5,7.0 4.6,6.0"],"Warrior’s Path":["5.4,3.6 8.0,4.0 6.0,4.0 4.0,3.8 1.5,4.0 1.1,4.5 2.9,4.6","5.2,7.0 8.0,6.9 6.1,6.8 4.0,6.8 1.7,7.2 1.2,6.6 2.9,6.6"],"Islands of Ice":["6.2,4.2 8.0,4.0 4.4,5.0 2.0,4.2 1.2,4.0 1.1,4.7 3.7,4.6","6.2,6.8 8.1,7.2 4.4,6.3 2.0,6.6 1.3,7.4 1.1,7.0 3.7,6.4"],"Riposte":["6.0,4.2 10.0,5.1 6.3,5.2 4.2,3.6 2.8,3.1 2.4,3.7 5.0,4.0","4.6,7.2 1.5,5.5 3.8,5.7 6.5,7.7 8.1,7.9 8.4,7.5 6.5,6.4"],"Hotspot":["6.2,4.0 3.2,4.0 7.9,3.7 10.0,3.7 4.7,4.0 4.4,4.4 7.2,5.1","6.2,6.6 3.2,7.0 7.9,6.8 10.0,6.7 4.7,7.1 4.4,6.5 7.1,6.2"],"Tears of the Desert":["3.6,2.2 3.2,1.2 7.0,6.3 4.7,3.3 8.6,6.8 8.0,7.3 3.8,3.1","1.9,4.6 1.1,3.1 5.9,7.5 3.7,4.7 6.4,8.0 7.2,8.0 3.1,4.0"],"Shatter":["3.9,4.1 5.8,4.3 4.8,4.8 1.8,4.6 2.5,4.2 2.4,4.7 4.0,5.2","3.8,7.0 5.9,7.0 4.9,6.2 1.6,6.3 2.5,6.7 2.1,6.3 4.0,6.0"]}},{"season":"CB24","name":"Smoke V2","fleet":[["St. Vincent","BB"],["Napoli","CA"],["Salem","CA"],["Petropavlovsk","CA"],["Annapolis","CA"],["Gearing","DD"],["Småland","DD"]],"maps":{"Sleeping Giant":["6.0,3.7 1.3,4.6 2.7,4.7 8.0,3.8 6.1,4.1 6.2,4.5 4.7,4.6","6.0,7.4 1.3,6.4 2.8,6.4 7.8,7.3 6.2,7.0 6.2,6.6 4.7,6.4"],"Warrior’s Path":["5.4,3.5 8.5,4.1 6.5,4.0 3.7,4.0 1.6,4.0 1.0,4.5 2.8,4.7","5.4,7.0 8.6,6.8 6.4,6.6 3.7,6.8 1.7,6.8 1.1,6.1 2.8,6.3"],"Islands of Ice":["6.5,4.4 8.1,4.1 4.6,5.0 2.0,4.2 1.1,4.0 1.0,4.7 3.6,4.7","6.4,6.7 8.1,6.9 4.7,6.4 2.0,6.6 1.3,7.0 1.1,6.8 3.6,6.6"],"Riposte":["6.1,4.3 10.0,5.1 6.1,5.1 4.4,3.6 2.8,3.2 2.3,3.7 5.0,4.0","4.4,6.9 1.5,5.6 3.7,5.8 6.5,7.7 8.2,8.0 8.5,7.6 6.3,6.4"],"Hotspot":["6.0,4.0 3.1,4.0 8.4,3.9 9.9,3.9 4.4,4.2 4.1,4.6 6.9,5.1","6.0,6.6 3.1,7.0 8.3,6.6 9.9,6.8 4.5,6.9 4.1,6.5 6.9,6.2"],"Tears of the Desert":["3.8,2.1 2.8,1.2 7.3,6.5 4.8,3.3 8.7,6.9 8.1,7.3 3.9,3.2","1.8,4.7 1.1,3.0 6.0,7.6 3.7,4.8 6.5,8.1 7.2,8.0 3.2,4.0"],"Shatter":["3.9,4.1 5.9,4.3 4.8,4.8 1.3,4.6 2.4,4.1 2.2,4.7 4.0,5.3","3.8,7.0 5.9,7.0 4.9,6.2 1.3,6.4 2.4,6.8 2.0,6.4 4.0,6.0"]}},{"season":"CB25","name":"Udon","fleet":[["Kremlin","BB"],["Schlieffen","BB"],["Petropavlovsk / Puerto Rico","CA"],["Napoli / Marseille","CA"],["Napoli / Marseille","CA"],["Napoli / San Martín","CA"],["Yueyang / Gearing / Shimakaze","DD"]],"maps":{"Land of Fire":["6.0,4.9 3.4,4.3 3.3,3.9 1.8,3.5 2.0,4.0 8.6,3.6 3.5,4.7","6.0,6.6 3.4,6.7 3.3,7.1 1.6,6.2 2.0,6.9 8.6,7.2 3.5,6.1"],"Shards":["4.1,5.0 7.0,3.2 6.4,2.6 8.2,2.8 7.2,2.8 2.6,5.6 5.8,4.7","7.0,6.4 3.9,8.4 4.4,7.9 1.4,8.0 4.6,8.7 8.9,4.6 5.9,6.0"],"The Atlantic":["5.0,4.4 4.0,6.2 4.9,5.5 2.1,7.1 2.6,8.1 6.5,3.1 4.2,6.7","7.2,6.3 5.0,7.6 6.0,6.8 3.4,8.2 3.8,8.8 8.6,5.5 4.8,7.1"],"Crash Zone Alpha":["4.1,5.0 3.4,6.8 3.1,6.4 1.2,7.5 1.2,8.4 6.7,2.9 3.5,7.0","6.6,7.5 4.5,8.4 5.5,8.2 2.4,9.6 3.5,9.4 8.8,4.8 4.1,8.2"],"North":["6.3,4.9 4.3,5.0 4.3,4.4 2.4,4.2 2.4,4.7 8.4,4.4 2.7,5.4","6.3,6.8 4.4,6.3 4.4,6.8 2.4,6.5 2.4,7.0 8.4,6.8 2.7,6.1"],"Haven":["6.5,4.0 7.5,2.9 7.3,3.6 9.1,1.8 8.8,2.4 2.4,5.8 8.0,3.8","7.2,4.9 8.7,4.3 7.8,4.3 9.8,3.5 9.6,4.2 3.1,8.6 9.0,4.0"],"Shatter":["6.0,5.0 7.0,5.4 5.0,5.0 8.6,4.7 9.1,5.4 2.7,4.2 8.2,5.5","6.0,6.2 7.0,6.2 5.0,6.2 8.7,6.8 9.1,7.3 2.6,6.7 8.2,6.1"],"The Faroe Islands":["7.1,6.0 5.1,4.6 4.6,3.2 5.0,2.2 6.0,1.9 8.6,7.4 4.0,3.1","5.2,7.8 4.6,5.2 3.2,5.5 2.7,4.0 2.7,4.5 8.1,9.1 3.2,3.8"]}},{"season":"CB25","name":"Ducky","fleet":[["Ohio / Montana / Conqueror","BB"],["Schlieffen","BB"],["Napoli / Marseille","CA"],["Napoli / Marseille","CA"],["Napoli / San Martín","CA"],["Alexander Nevsky","CA"],["Vampire II","DD"]],"maps":{"Crash Zone Alpha":["4.2,4.9 3.5,6.7 2.5,6.2 2.8,7.0 6.9,2.6 3.3,5.8 3.6,7.3","6.6,7.5 4.4,8.4 3.4,8.8 4.3,8.5 8.8,4.9 5.5,8.8 4.2,8.2"],"The Faroe Islands":["6.7,5.0 5.5,2.5 6.0,2.1 6.4,2.9 9.2,7.0 9.1,6.2 4.7,2.8","4.7,6.1 3.7,4.1 2.8,4.6 3.2,4.7 7.2,9.0 6.7,8.8 4.1,3.8"],"Haven":["5.4,4.9 7.3,3.0 8.9,1.8 8.5,2.4 2.5,5.8 6.1,2.8 8.3,3.1","7.1,6.2 8.8,4.1 8.5,4.3 9.8,4.1 3.2,8.5 8.7,5.0 8.7,3.9"],"Shatter":["8.2,4.1 7.0,3.5 6.0,4.2 2.7,4.0 2.6,4.1 8.0,3.5 7.5,4.0","8.1,6.9 7.0,7.2 6.0,6.8 3.2,6.7 2.5,6.8 8.1,7.1 7.5,6.6"],"Shards":["4.1,4.7 3.0,5.4 2.0,5.2 2.6,5.9 6.7,2.6 1.5,5.3 3.2,6.2","7.2,6.0 9.0,5.8 9.1,5.0 9.0,5.5 4.3,8.1 9.2,6.2 9.0,4.9"],"Land of Fire":["6.0,4.2 2.6,4.2 2.7,3.4 2.5,3.9 8.6,3.8 2.0,5.0 2.6,5.4","6.0,7.1 2.8,7.0 2.9,7.7 3.3,7.2 8.6,7.6 2.0,7.0 2.7,6.5"],"The Atlantic":["4.7,5.5 3.5,6.0 1.5,6.0 1.7,6.7 6.0,3.4 1.3,5.8 3.6,6.4","6.0,6.8 5.3,8.0 4.5,8.6 5.0,8.9 8.0,5.8 5.2,9.8 5.8,8.2"],"North":["5.8,4.2 3.4,4.7 2.4,4.2 3.1,4.1 8.3,4.2 1.6,4.7 3.5,5.3","5.8,6.8 3.4,6.7 2.5,6.5 3.2,6.8 8.4,6.9 1.6,6.3 3.5,6.0"]}},{"season":"CB25","name":"Crystalken","fleet":[["Ohio / Montana / Conqueror","BB"],["St. Vincent","BB"],["Marseille","CA"],["Marseille","CA"],["Minotaur","CA"],["Napoli","CA"],["Ragnar","DD"]],"maps":{"The Atlantic":["4.0,3.7 3.8,6.5 1.5,6.3 1.5,6.9 2.1,7.4 7.5,2.5 2.0,7.9","7.4,6.9 3.9,7.1 3.0,9.3 3.8,9.5 2.4,8.9 9.0,5.5 2.2,8.0"],"Crash Zone Alpha":["4.0,3.7 4.1,5.8 1.7,5.8 1.8,6.4 2.0,7.0 6.2,2.3 2.2,7.4","6.6,6.2 4.4,6.5 3.6,8.5 4.4,8.5 3.0,8.3 9.0,4.9 2.5,8.2"],"The Faroe Islands":["7.0,5.3 5.0,4.5 4.3,1.8 4.0,2.3 3.8,2.7 8.7,7.0 3.7,3.2","5.2,7.3 4.7,4.9 2.3,4.5 2.6,4.0 2.7,3.6 7.1,9.0 3.0,3.4"],"Shards":["3.4,4.7 6.6,2.8 8.0,1.5 8.0,1.9 8.2,2.2 1.8,5.7 8.3,2.6","7.0,6.2 4.1,7.3 2.8,8.5 3.3,9.0 3.2,8.0 8.8,5.3 2.0,7.9"],"Shatter":["3.6,4.0 5.9,4.7 8.2,4.0 8.6,4.4 8.8,4.9 1.8,4.7 8.8,5.5","3.7,6.9 5.9,6.0 8.4,6.6 8.8,7.1 8.8,6.1 1.9,6.9 8.8,5.8"],"North":["6.4,4.1 4.4,4.6 2.4,4.5 2.6,4.1 2.2,5.0 9.0,4.1 2.3,5.5","6.4,7.2 4.4,6.6 2.6,7.7 2.4,7.1 2.3,6.9 9.1,7.1 2.4,6.1"],"Haven":["3.4,4.0 6.8,3.7 7.9,2.0 8.1,2.2 8.3,2.8 2.1,5.8 8.6,3.3","6.3,7.4 7.0,4.0 9.1,3.7 9.7,4.5 9.1,4.0 2.7,9.0 9.1,3.5"],"Land of Fire":["6.2,4.1 4.0,5.1 2.5,4.0 2.6,4.7 2.5,5.2 7.8,4.1 2.7,5.7","6.2,7.1 4.1,6.1 2.7,7.6 3.0,8.1 2.8,6.8 8.6,7.2 2.7,6.5"]}}];
+const CB_HISTORICAL_CAPS={
+"CB24":{
+"Sleeping Giant":[[7.5,2,0.8],[7.5,8.5,0.8]],
+"Warrior’s Path":[[4.8,2.3,0.9],[4.8,8.2,0.9]],
+"Islands of Ice":[[4.5,2.3,0.8],[4.5,8.7,0.8]],
+"Riposte":[[8,3.6,0.8],[2.7,7.0,0.8]],
+"Hotspot":[[7.7,3.0,0.9],[7.7,8.0,0.9]],
+"Tears of the Desert":[[7.0,2.4,0.8],[2,7.1,0.8]],
+"Shatter":[[4.5,2.7,0.9],[4.5,8.2,0.9]]
+},
+"CB25":{
+"Land of Fire":[[6.0,3.1,1.0],[5.8,8.2,1.0]],
+"Shards":[null,[7.7,7.8,0.8]],
+"North":[[7.1,3.5,1.0],[7.3,8.0,1.0]],
+"Haven":[[3.5,3.3,0.9],[8.1,8.0,0.9]],
+"Shatter":[[4.5,2.7,0.9],[4.5,8.2,0.9]],
+"The Faroe Islands":[[7.9,4.2,0.9],[3.7,7.6,0.9]]
+}};
+function cbHistoricalXY(p){
+ const q=typeof p==='string'?p.split(',').map(Number):p;
+ return {x:Math.round(Math.max(13,Math.min(960,13+(q[0]-.5)*94.7))),
+         y:Math.round(Math.max(82,Math.min(1030,82+(q[1]-.5)*94.7)))};
+}
+function cbHistoricalCap(x,y,r,color){
+ const pts=Array.from({length:49},(_,j)=>{
+  const theta=2*Math.PI*j/48,point=cbHistoricalXY([x+r*Math.cos(theta),y+r*Math.sin(theta)]);
+  return {x:point.x,y:point.y};
+ });
+ return {kind:'pen',style:'dashed',width:3,color,
+ x1:pts[0].x,y1:pts[0].y,x2:pts[48].x,y2:pts[48].y,points:pts.slice(1,-1)};
+}
+function cbHistoricalArrows(season,mapName){
+ const caps=CB_HISTORICAL_CAPS[season]?.[mapName];
+ return caps?caps.flatMap((cap,i)=>cap?[cbHistoricalCap(...cap,i===0?'#f04b55':'#42e667')]:[]):[];
+}
+function cbHistoricalShips(variant,mapName){
+ const pair=variant.maps[mapName];
+ return ['red','green'].flatMap((team,t)=>{
+  const coords=pair[t].split(/\s+/);
+  return variant.fleet.map(([name,cls],j)=>{
+   const p=cbHistoricalXY(coords[j]);
+   const role=(variant.season==='CB23'&&variant.name==='Smoke Strat 2'&&j===3&&mapName==='Crash Zone Alpha')
+    ?'Alternatives: San Martín / Venezia / Goliath / Castilla':'Historical screenshot planned position; slash names are alternatives';
+   return {id:team+j,team,name,cls,role,x:p.x,y:p.y,angle:180};
+  });
+ });
+}
+function ensureCB23to25StrategyArchive(){
+ let added=0;
+ for(const variant of CB_HISTORICAL_VARIANTS){
+  const z=seasons[variant.season];if(!z)continue;
+  if(!Array.isArray(z.rotation))z.rotation=[];
+  if(!Array.isArray(z.strategySets))z.strategySets=[];
+  if(!Array.isArray(z.strategyFleetData))z.strategyFleetData=[];
+  if(!Array.isArray(z.maps))z.maps=[];
+  if(!Array.isArray(z.arrows))z.arrows=[];
+  const name=variant.name;
+  const slugs={CB23:'cb23',CB24:'cb24',CB25:'cb25'};
+  const id=slugs[variant.season]+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  for(const mapName of Object.keys(variant.maps)){
+   const i=maps.findIndex(m=>m.name===mapName);
+   if(i<0)throw Error('Historical map missing: '+mapName);
+   if(!z.rotation.includes(i)){z.rotation.push(i);added++;}
+   if(!Array.isArray(z.maps[i]))z.maps[i]=fresh(i,z.roster);
+   if(!Array.isArray(z.arrows[i]))z.arrows[i]=[];
+   if(!z.strategySets[i])z.strategySets[i]={active:'main',items:[{id:'main',name:'Main strategy',ships:clone(z.maps[i]),arrows:clone(z.arrows[i])}]};
+   const set=z.strategySets[i];
+   if(set.items.some(item=>strategyKey(item.name)===strategyKey(name)))continue;
+   if(set.items.length>=40)throw Error('Strategy cap reached on '+mapName+' in '+variant.season);
+   set.items.push({id,name,ships:cbHistoricalShips(variant,mapName),
+    arrows:cbHistoricalArrows(variant.season,mapName),
+    sharedOrigin:{sourceSeason:variant.season,authoredMap:true},
+    historicalArchive:{author:name,source:'User-uploaded historical tactical screenshots',positionPrecision:'approximate grid transcription'}});
+   added++;
+  }
+  if(!z.strategyFleetData.some(x=>strategyKey(x.name)===strategyKey(name))){
+   z.strategyFleetData.push({name,lineup:Array(7).fill(null),groups:[]});added++;
+  }
+  z.rotation.sort((a,b)=>a-b);
+ }
+ return added;
+}
