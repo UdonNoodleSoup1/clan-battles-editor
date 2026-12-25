@@ -88,7 +88,7 @@ function ensureCB23to25StrategyArchive(seasons,maps,clone,fresh,strategyKey){
   if(!Array.isArray(z.maps))z.maps=[];
   if(!Array.isArray(z.arrows))z.arrows=[];
   const name=variant.name;
-  const slugs={CB20:'cb20',CB22:'cb22',CB23:'cb23',CB24:'cb24',CB25:'cb25'};
+  const slugs={CB19:'cb19',CB20:'cb20',CB22:'cb22',CB23:'cb23',CB24:'cb24',CB25:'cb25'};
   const id=slugs[variant.season]+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
   for(const mapName of Object.keys(variant.maps)){
    const i=maps.findIndex(m=>m.name===mapName);
