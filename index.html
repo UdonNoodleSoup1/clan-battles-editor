@@ -10028,5 +10028,52 @@ window.__editorReady=true;try{if(autoResumeEnabled()&&readLocal(SAVE_KEY)!==null
  btn.addEventListener('click',()=>checkUpdate(true));checkUpdate(false);setInterval(()=>{if(!document.hidden)checkUpdate(false);},120000);window.addEventListener('focus',()=>checkUpdate(false));
 }
 
+
+/* CB17 historical archive: opt-in additive import. Never publishes or overwrites private clan data. */
+(function cb17HistoricalAttritionImport(){
+ const importButton=document.getElementById('strategyImportMap');
+ if(!importButton||document.getElementById('cb17AttritionImport'))return;
+ const button=document.createElement('button');
+ button.id='cb17AttritionImport';button.type='button';button.textContent='↑ CB17 Attrition';
+ button.title='Add the five historical CB17 Attrition map strategies without replacing existing maps, battles or player data';
+ importButton.insertAdjacentElement('afterend',button);
+ button.addEventListener('click',async()=>{
+  if(!storageReady||saveBlocked){alert('Local saves are blocked. Resolve the warning and export a recovery backup before importing.');return;}
+  const z=seasons.CB17;
+  if(!z||!Array.isArray(z.strategySets)){alert('CB17 is not present in this workspace. Import the CB17 combined backup first.');return;}
+  button.disabled=true;button.textContent='Importing…';
+  try{
+   const response=await fetch('./historical/cb17-attrition.json',{cache:'no-cache'});
+   if(!response.ok)throw Error('Archive download failed (HTTP '+response.status+')');
+   const archive=await response.json();
+   if(archive.schema!=='vkngs-cb17-archive'||archive.season!=='CB17'||archive.strategy!=='Attrition'||!Array.isArray(archive.maps)||archive.maps.length!==5)throw Error('Unrecognised CB17 Attrition archive');
+   const pending=[];
+   for(const m of archive.maps){
+    const i=m.nativeMapIndex,slot=z.strategySets[i];
+    if(!Number.isInteger(i)||!slot||!Array.isArray(slot.items))throw Error('CB17 map '+m.map+' is missing. Import the combined backup first.');
+    if(slot.items.some(v=>v.name==='Attrition'))continue;
+    if(slot.items.length>=40)throw Error('Strategy limit reached on '+m.map);
+    if(!Array.isArray(m.ships)||m.ships.length!==14)throw Error('Incomplete fleet on '+m.map);
+    pending.push({slot,i,item:{id:'cb17-attrition-'+i+'-main',name:'Attrition',ships:clone(m.ships),arrows:clone(m.arrows||[])}});
+   }
+   if(!pending.length){alert('CB17 Attrition is already imported. Nothing was overwritten.');return;}
+   if(!checkpointImport())throw Error('Recovery checkpoint failed; no changes made');
+   storeSeason();
+   const prior=clone(seasons.CB17);
+   try{
+    for(const p of pending)p.slot.items.push(p.item);
+    if(activeSeason==='CB17')loadSeason('CB17');
+    if(!autosave())throw Error('Local save could not be verified');
+    refresh();
+    alert('Imported '+pending.length+' CB17 Attrition strategies. Historical positions are approximate. Resolve BB and Ven/Conde placeholders before lineup optimisation.');
+   }catch(error){
+    seasons.CB17=prior;
+    if(activeSeason==='CB17')loadSeason('CB17');
+    throw error;
+   }
+  }catch(e){alert('CB17 Attrition import not completed: '+e.message);}
+  finally{button.disabled=false;button.textContent='↑ CB17 Attrition';}
+ });
+})();
 })().catch(e=>{console.error(e);const message="Startup failed — "+(e?.message||String(e));const saved=document.getElementById("saved"),gate=document.getElementById("gateStatus");if(saved)saved.textContent=message;if(gate)gate.textContent=message+". Your existing local project has not been overwritten. Use recovery export or import a private JSON.";});
 </script><script>document.addEventListener('click',function(e){const menu=document.getElementById('dbMoreMenu');if(menu&&menu.open&&!menu.contains(e.target))menu.open=false;});document.addEventListener('keydown',function(e){const menu=document.getElementById('dbMoreMenu');if(e.key==='Escape'&&menu&&menu.open){menu.open=false;menu.querySelector('summary').focus();}});</script></body></html>
