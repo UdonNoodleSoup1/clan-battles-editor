@@ -1,0 +1,751 @@
+{
+  "schema": "vkngs-cb17-archive",
+  "version": 1,
+  "season": "CB17",
+  "strategy": "Attrition",
+  "coordinateAccuracy": "approximate",
+  "notes": [
+    "CONSERVE HP. Outlast enemy rather than trading health unnecessarily.",
+    "Annapolis runs range mod, focuses spotted enemy BB if in range, otherwise island-camping cruiser such as Moskva/Stalingrad.",
+    "Annapolis angles away and dodges as required.",
+    "Keep the enemy battleship spotted.",
+    "BB and Ven/Conde are unresolved placeholders in original tactical drawings; verify before lineup optimisation."
+  ],
+  "maps": [
+    {
+      "map": "Loop",
+      "nativeMapIndex": 0,
+      "ships": [
+        {
+          "id": "red0",
+          "team": "red",
+          "name": "Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 50,
+          "y": 600,
+          "angle": 180
+        },
+        {
+          "id": "red1",
+          "team": "red",
+          "name": "Venezia",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 390,
+          "y": 620,
+          "angle": 180
+        },
+        {
+          "id": "red2",
+          "team": "red",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 520,
+          "y": 640,
+          "angle": 180
+        },
+        {
+          "id": "red3",
+          "team": "red",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 475,
+          "y": 700,
+          "angle": 180
+        },
+        {
+          "id": "red4",
+          "team": "red",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 660,
+          "y": 565,
+          "angle": 180
+        },
+        {
+          "id": "red5",
+          "team": "red",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 245,
+          "y": 595,
+          "angle": 180
+        },
+        {
+          "id": "red6",
+          "team": "red",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 770,
+          "y": 710,
+          "angle": 180
+        },
+        {
+          "id": "green0",
+          "team": "green",
+          "name": "Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 65,
+          "y": 355,
+          "angle": 180
+        },
+        {
+          "id": "green1",
+          "team": "green",
+          "name": "Venezia",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 230,
+          "y": 320,
+          "angle": 180
+        },
+        {
+          "id": "green2",
+          "team": "green",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 450,
+          "y": 375,
+          "angle": 180
+        },
+        {
+          "id": "green3",
+          "team": "green",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 680,
+          "y": 355,
+          "angle": 180
+        },
+        {
+          "id": "green4",
+          "team": "green",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 675,
+          "y": 440,
+          "angle": 180
+        },
+        {
+          "id": "green5",
+          "team": "green",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 280,
+          "y": 425,
+          "angle": 180
+        },
+        {
+          "id": "green6",
+          "team": "green",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 805,
+          "y": 410,
+          "angle": 180
+        }
+      ],
+      "arrows": []
+    },
+    {
+      "map": "Mountain Range",
+      "nativeMapIndex": 20,
+      "ships": [
+        {
+          "id": "red0",
+          "team": "red",
+          "name": "Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 210,
+          "y": 690,
+          "angle": 180
+        },
+        {
+          "id": "red1",
+          "team": "red",
+          "name": "Venezia",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 315,
+          "y": 705,
+          "angle": 180
+        },
+        {
+          "id": "red2",
+          "team": "red",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 340,
+          "y": 625,
+          "angle": 180
+        },
+        {
+          "id": "red3",
+          "team": "red",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 480,
+          "y": 625,
+          "angle": 180
+        },
+        {
+          "id": "red4",
+          "team": "red",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 745,
+          "y": 650,
+          "angle": 180
+        },
+        {
+          "id": "red5",
+          "team": "red",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 760,
+          "y": 590,
+          "angle": 180
+        },
+        {
+          "id": "red6",
+          "team": "red",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 880,
+          "y": 670,
+          "angle": 180
+        },
+        {
+          "id": "green0",
+          "team": "green",
+          "name": "Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 270,
+          "y": 405,
+          "angle": 180
+        },
+        {
+          "id": "green1",
+          "team": "green",
+          "name": "Venezia",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 360,
+          "y": 390,
+          "angle": 180
+        },
+        {
+          "id": "green2",
+          "team": "green",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 360,
+          "y": 460,
+          "angle": 180
+        },
+        {
+          "id": "green3",
+          "team": "green",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 480,
+          "y": 410,
+          "angle": 180
+        },
+        {
+          "id": "green4",
+          "team": "green",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 735,
+          "y": 410,
+          "angle": 180
+        },
+        {
+          "id": "green5",
+          "team": "green",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 780,
+          "y": 490,
+          "angle": 180
+        },
+        {
+          "id": "green6",
+          "team": "green",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 930,
+          "y": 440,
+          "angle": 180
+        }
+      ],
+      "arrows": []
+    },
+    {
+      "map": "Neighbours",
+      "nativeMapIndex": 4,
+      "ships": [
+        {
+          "id": "red0",
+          "team": "red",
+          "name": "Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 335,
+          "y": 850,
+          "angle": 180
+        },
+        {
+          "id": "red1",
+          "team": "red",
+          "name": "Venezia",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 455,
+          "y": 725,
+          "angle": 180
+        },
+        {
+          "id": "red2",
+          "team": "red",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 530,
+          "y": 505,
+          "angle": 180
+        },
+        {
+          "id": "red3",
+          "team": "red",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 520,
+          "y": 615,
+          "angle": 180
+        },
+        {
+          "id": "red4",
+          "team": "red",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 720,
+          "y": 485,
+          "angle": 180
+        },
+        {
+          "id": "red5",
+          "team": "red",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 380,
+          "y": 700,
+          "angle": 180
+        },
+        {
+          "id": "red6",
+          "team": "red",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 860,
+          "y": 370,
+          "angle": 180
+        },
+        {
+          "id": "green0",
+          "team": "green",
+          "name": "Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 65,
+          "y": 545,
+          "angle": 180
+        },
+        {
+          "id": "green1",
+          "team": "green",
+          "name": "Venezia",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 240,
+          "y": 515,
+          "angle": 180
+        },
+        {
+          "id": "green2",
+          "team": "green",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 515,
+          "y": 440,
+          "angle": 180
+        },
+        {
+          "id": "green3",
+          "team": "green",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 345,
+          "y": 445,
+          "angle": 180
+        },
+        {
+          "id": "green4",
+          "team": "green",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 495,
+          "y": 260,
+          "angle": 180
+        },
+        {
+          "id": "green5",
+          "team": "green",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 320,
+          "y": 570,
+          "angle": 180
+        },
+        {
+          "id": "green6",
+          "team": "green",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 650,
+          "y": 170,
+          "angle": 180
+        }
+      ],
+      "arrows": []
+    },
+    {
+      "map": "Sea of Desert",
+      "nativeMapIndex": 21,
+      "ships": [
+        {
+          "id": "red0",
+          "team": "red",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 295,
+          "y": 110,
+          "angle": 180
+        },
+        {
+          "id": "red1",
+          "team": "red",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 365,
+          "y": 125,
+          "angle": 180
+        },
+        {
+          "id": "red2",
+          "team": "red",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 390,
+          "y": 290,
+          "angle": 180
+        },
+        {
+          "id": "red3",
+          "team": "red",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 450,
+          "y": 250,
+          "angle": 180
+        },
+        {
+          "id": "red4",
+          "team": "red",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 780,
+          "y": 525,
+          "angle": 180
+        },
+        {
+          "id": "red5",
+          "team": "red",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 805,
+          "y": 605,
+          "angle": 180
+        },
+        {
+          "id": "red6",
+          "team": "red",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 900,
+          "y": 590,
+          "angle": 180
+        },
+        {
+          "id": "green0",
+          "team": "green",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 85,
+          "y": 350,
+          "angle": 180
+        },
+        {
+          "id": "green1",
+          "team": "green",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 135,
+          "y": 400,
+          "angle": 180
+        },
+        {
+          "id": "green2",
+          "team": "green",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 205,
+          "y": 400,
+          "angle": 180
+        },
+        {
+          "id": "green3",
+          "team": "green",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 290,
+          "y": 465,
+          "angle": 180
+        },
+        {
+          "id": "green4",
+          "team": "green",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 460,
+          "y": 785,
+          "angle": 180
+        },
+        {
+          "id": "green5",
+          "team": "green",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 540,
+          "y": 755,
+          "angle": 180
+        },
+        {
+          "id": "green6",
+          "team": "green",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 550,
+          "y": 790,
+          "angle": 180
+        }
+      ],
+      "arrows": []
+    },
+    {
+      "map": "Sea of Fortune",
+      "nativeMapIndex": 10,
+      "ships": [
+        {
+          "id": "red0",
+          "team": "red",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 315,
+          "y": 335,
+          "angle": 180
+        },
+        {
+          "id": "red1",
+          "team": "red",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 350,
+          "y": 425,
+          "angle": 180
+        },
+        {
+          "id": "red2",
+          "team": "red",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 505,
+          "y": 405,
+          "angle": 180
+        },
+        {
+          "id": "red3",
+          "team": "red",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 460,
+          "y": 285,
+          "angle": 180
+        },
+        {
+          "id": "red4",
+          "team": "red",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 760,
+          "y": 355,
+          "angle": 180
+        },
+        {
+          "id": "red5",
+          "team": "red",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 805,
+          "y": 355,
+          "angle": 180
+        },
+        {
+          "id": "red6",
+          "team": "red",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 740,
+          "y": 455,
+          "angle": 180
+        },
+        {
+          "id": "green0",
+          "team": "green",
+          "name": "Napoli",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 315,
+          "y": 690,
+          "angle": 180
+        },
+        {
+          "id": "green1",
+          "team": "green",
+          "name": "Marceau",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 360,
+          "y": 580,
+          "angle": 180
+        },
+        {
+          "id": "green2",
+          "team": "green",
+          "name": "BB",
+          "cls": "BB",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 510,
+          "y": 595,
+          "angle": 180
+        },
+        {
+          "id": "green3",
+          "team": "green",
+          "name": "Annapolis",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 460,
+          "y": 675,
+          "angle": 180
+        },
+        {
+          "id": "green4",
+          "team": "green",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 760,
+          "y": 610,
+          "angle": 180
+        },
+        {
+          "id": "green5",
+          "team": "green",
+          "name": "Ven/Conde",
+          "cls": "CA",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 825,
+          "y": 595,
+          "angle": 180
+        },
+        {
+          "id": "green6",
+          "team": "green",
+          "name": "Smaland",
+          "cls": "DD",
+          "role": "CB17 Attrition · historical diagram",
+          "x": 655,
+          "y": 580,
+          "angle": 180
+        }
+      ],
+      "arrows": []
+    }
+  ]
+}
