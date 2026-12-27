@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.56</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vikings Clan Battle Tool v1.12.57</title><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1420;--panel:#121f2d;--border:#304253;--muted:#9cb0c2;--accent:#80cbef}body{margin:0;background:var(--bg);color:#f4f7fa;font:14px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:20px;letter-spacing:.035em;margin:0}header small,.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;max-width:1500px;margin:auto;gap:18px;padding:18px}.main{min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--border);background:#1b2b3a;padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button.active{background:#23455a;border-color:#83c7e9}button:disabled{opacity:.35;cursor:default}button.primary{background:#a5dff5;color:#0b1e2a;border-color:#a5dff5;font-weight:700}button.danger{color:#ffc1c1}select{max-width:100%}canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 157px);margin:auto;touch-action:none;cursor:grab;outline:none;border-radius:4px;box-shadow:0 3px 18px #0008}canvas:active{cursor:grabbing}.stage{background:#07111c;padding:8px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:250px}.side{display:flex;flex-direction:column;gap:12px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#a7c6d9;margin:0 0 10px}p{margin:6px 0;line-height:1.5}.fleet{display:flex;flex-direction:column;gap:5px}.fleet button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;width:100%;gap:6px;padding:8px}.fleet button.active{border-color:#e8f5ff}.coord{font-size:11px;color:#afc3d0;font-variant-numeric:tabular-nums}.role{font-size:10px;color:var(--muted);display:block;margin-top:1px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row>*{flex:1}.range{width:100%;accent-color:#8ecce9}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;gap:6px;align-items:center}.check{display:flex;align-items:center;gap:8px;margin:7px 0}.check input{accent-color:#92d5ed}.status{font-size:12px;color:#9db0bf;min-height:20px;margin:8px 0}.help{font-size:12px;color:#aabccc}.spacer{flex:1}#rename{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#0c1823;margin:8px 0}#rotationValue{font-variant-numeric:tabular-nums}#file{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr;padding:10px;gap:12px}canvas{max-height:none;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.panel:first-child{grid-column:1/-1}header{padding:12px}.bar{gap:5px}button,select{padding:7px 9px}}@media(max-width:480px){.side{grid-template-columns:1fr}.panel:first-child{grid-column:auto}}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:7px;align-items:center}.pairpage{max-width:1100px;margin:0 auto;padding:20px}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pairpage h2{font-size:14px}.pairpage h3{margin:0 0 8px;font-size:17px}.assignrow{display:grid;grid-template-columns:30px minmax(100px,1fr) minmax(110px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.assignrow select{width:100%}.groupname{width:100%;background:#0c1823;padding:8px;border:1px solid var(--border);border-radius:6px}.pairpreview{width:100%;max-width:500px;max-height:none;background:#0b1825;box-shadow:none;border:1px solid var(--border)}.pairpage .help{margin:12px 0}.pairsummary{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pairsummary div{padding:8px;background:#0c1823;border-radius:5px}.groupbadge{color:#9ad9ec;font-size:10px}.paircontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.paircontrols .check{margin:0}.paircontrols select{max-width:220px}#pairPlace.active{background:#315a48;border-color:#75d59f} @media(max-width:760px){.pairgrid{grid-template-columns:1fr}.pairpage{padding:10px}}
@@ -1969,7 +1969,7 @@ html{scrollbar-gutter:stable}
      </div>
      <section id="sbScreenshotPanel" class="sb-screenshot-panel" aria-label="Saved ship build reference image">
        <div class="sb-screenshot-head"><div><strong>🖼️ Build screenshot</strong><p id="sbScreenshotLabel" class="muted"></p></div>
-         <div class="sb-screenshot-actions"><button id="sbScreenshotUpload" type="button">↑ Import screenshot</button><button id="sbScreenshotDelete" type="button" class="danger">Remove</button></div>
+         <div class="sb-screenshot-actions"><button id="sbScreenshotUpload" type="button">↑ Import screenshot</button><button id="sbScreenshotRecovery" type="button" hidden>↓ Backup JSON now</button><button id="sbScreenshotDelete" type="button" class="danger">Remove</button></div>
        </div>
        <input type="file" id="sbScreenshotFile" accept="image/png,image/jpeg,image/webp" hidden>
        <div id="sbScreenshotViewport" class="sb-screenshot-viewport" tabindex="0" role="region" aria-label="Paste a build screenshot here using Control V or Command V"><p id="sbScreenshotEmpty" class="help">No screenshot saved. Click here and paste an image (Ctrl+V / ⌘V), or use Import screenshot.</p><img id="sbScreenshotImage" alt="Saved WoWs ShipBuilder loadout screenshot" hidden></div>
@@ -6591,7 +6591,7 @@ async function sbEncodeScreenshot(file){
   let data='';
   for(const quality of [.88,.79,.68,.55,.42]){
    data=canvas.toDataURL('image/webp',quality);
-   if(data.length<=500000)break;
+   if(data.length<=180000)break;
   }
   if(data.length>500000)throw Error('Screenshot is too large even after compression. Crop and retry.');
   if(!/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(data))throw Error('Image format could not be validated.');
@@ -6601,12 +6601,18 @@ async function sbEncodeScreenshot(file){
 async function sbStoreScreenshot(file,ship,season){
  if(!storageReady||saveBlocked)throw Error('Private project saving is blocked. Export a backup and resolve the storage warning first.');
  if(!ship||!season)throw Error('Select a catalogued strategy ship and season first.');
- const record=await sbEncodeScreenshot(file),key=sbKey(ship),oldBucket=shipBuilds[key]?clone(shipBuilds[key]):null;
+ const record=await sbEncodeScreenshot(file),key=sbKey(ship);
  const bucket=sbEnsureScreenshotBucket(ship);
  bucket.screenshots[season]=record;
  if(!autosave()){
-  if(oldBucket)shipBuilds[key]=oldBucket;else delete shipBuilds[key];
-  throw Error('Screenshot could not be stored safely. Your previous build image was preserved.');
+  // Preserve the pasted image in memory so a complete private JSON can still be exported.
+  // Never overwrite a different-tab save or claim the browser stored the change.
+  sbRenderScreenshotPanel();
+  if(!$('shipBuilderPage').hidden)sbRenderStrategyFleet();
+  const status=$('sbScreenshotStatus');
+  status.textContent='⚠ Screenshot is in memory ONLY — browser autosave failed. '+(saveMessage||'Check the save manager.')+' Download Backup JSON now before leaving or refreshing this page.';
+  $('sbScreenshotRecovery').hidden=false;
+  return { ...record, pendingBackup:true };
  }
  sbRenderScreenshotPanel();
  if($('shipBuildsTab')?.classList.contains('active'))renderMapBuilds();
@@ -6638,6 +6644,7 @@ function sbRenderScreenshotPanel(){
  wrap.hidden=!ship;if(!ship)return;
  $('sbScreenshotLabel').textContent=ship.name+' · '+activeSeason+' · screenshot only';
  const img=$('sbScreenshotImage');
+ if(!shot)$('sbScreenshotRecovery').hidden=true;
  img.hidden=!shot;if(shot){img.src=shot.data;img.alt=ship.name+' '+activeSeason+' equipment, commander and signal build';}else img.removeAttribute('src');
  $('sbScreenshotEmpty').hidden=!!shot;
  $('sbScreenshotDelete').disabled=!shot;
@@ -7226,7 +7233,7 @@ async function sbPasteScreenshot(file){
  if(!sbSelectedShip||$('shipBuilderPage').hidden)return;
  const ship=sbSelectedShip,season=activeSeason,status=$('sbScreenshotStatus');
  status.textContent='Pasting screenshot for '+ship.name+' · '+season+'…';
- try{await sbStoreScreenshot(file,ship,season);status.textContent='✓ Pasted and saved for '+ship.name+' · '+season+'. Included in private JSON backups.';}
+ try{const result=await sbStoreScreenshot(file,ship,season);if(!result.pendingBackup)status.textContent='✓ Pasted and saved for '+ship.name+' · '+season+'. Included in private JSON backups.';}
  catch(error){status.textContent='⚠ Screenshot paste failed: '+error.message;}
 }
 $('sbScreenshotViewport').addEventListener('click',e=>{if(e.target.closest('img')&&!$('sbScreenshotImage').hidden)return;$('sbScreenshotViewport').focus();});
@@ -7243,8 +7250,14 @@ document.addEventListener('paste',e=>{
 $('sbScreenshotFile').onchange=async e=>{
  const file=e.target.files?.[0],target=sbBuilderPendingTarget;e.target.value='';if(!file||!target)return;
  $('sbScreenshotStatus').textContent='Reading screenshot…';
- try{await sbStoreScreenshot(file,target.ship,target.season);}
+ try{const result=await sbStoreScreenshot(file,target.ship,target.season);if(result.pendingBackup)$('sbScreenshotStatus').textContent='⚠ Image kept in memory but autosave failed: '+saveMessage+' Download Backup JSON now before refreshing.';}
  catch(error){$('sbScreenshotStatus').textContent='⚠ '+error.message;}
+};
+$('sbScreenshotRecovery').onclick=()=>{try{
+ const p=portablePack();
+ download(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),'VKNGS_build_screenshot_recovery_'+activeSeason+'_'+new Date().toISOString().slice(0,10)+'.json');
+ $('sbScreenshotStatus').textContent='Recovery JSON download requested. Verify the file exists before refreshing. Browser autosave is still not confirmed.';
+ }catch(err){$('sbScreenshotStatus').textContent='⚠ Recovery export failed: '+err.message;}
 };
 $('sbScreenshotDelete').onclick=()=>{if(sbSelectedShip)sbRemoveScreenshot(sbSelectedShip,activeSeason);};
 $('mapBuildsUpload').onclick=()=>{
