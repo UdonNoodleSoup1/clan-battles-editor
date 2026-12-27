@@ -2280,7 +2280,7 @@ function autosave(force=false){
    const oldRaw=nowLocal&&!nowLocal.includes('"format":"wows-idb-ref"')?nowLocal:null;
    const row=await VKNGSStore.commit(serial,projectRevision,{force,legacy:oldRaw,previous:readLocal(PREVIOUS_KEY),beforeImport:readLocal(IMPORT_KEY)});
    // Read-back verified by VKNGSStore before touching the legacy save.
-   projectRevision=row.revision;savedPayload=serial;lastSaved=row.savedAt;
+   projectRevision=row.revision;savedPayload=serial;lastSaved=row.savedAt;saveBlocked=false;
    let markerWarning='';
    try{
     const marker=JSON.stringify({format:'wows-idb-ref',revision:row.revision,savedAt:row.savedAt,season:JSON.parse(serial).activeSeason});
