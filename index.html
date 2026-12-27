@@ -10061,7 +10061,8 @@ window.__editorReady=true;try{if(autoResumeEnabled()&&readLocal(SAVE_KEY)!==null
    storeSeason();
    const prior=clone(seasons.CB17);
    try{
-    for(const p of pending)p.slot.items.push(p.item);
+    // storeSeason() may replace the active season object; resolve slots again.
+    for(const p of pending)seasons.CB17.strategySets[p.i].items.push(p.item);
     if(activeSeason==='CB17')loadSeason('CB17');
     if(!autosave())throw Error('Local save could not be verified');
     refresh();
