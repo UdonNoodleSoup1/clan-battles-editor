@@ -4250,7 +4250,7 @@ async function cbOCRScan(file,progress){
  const addVote=async(image,psm)=>{const detected=await read(image,psm);votes.push(cbOCRRatingNumber(detected.text));confidences.push(Number(detected.confidence)||0);};
  progress('Reading rating number and red/green outcome…');
  await addVote(cbOCRRatingContrast(tight,colour,.35),'7');
- if(votes[0]===null||confidences[0]<85||(headerGuess!==null&&Math.abs(headerGuess)!==votes[0])){
+ if(votes[0]===null||confidences[0]<90||(headerGuess!==null&&Math.abs(headerGuess)!==votes[0])){
   progress('Rechecking isolated rating digits…');
   await addVote(cbOCRRatingContrast(tight,colour,1),'13');
   await addVote(tight,'7');
