@@ -3883,9 +3883,9 @@ function cbDetectOpponentLeague(ctx,data,tag,offsetX=0,offsetY=0){const b=cbLeag
 async function cbReadLeagueOnly(file,tag,sharedWorker=null){let worker=sharedWorker,bitmap;try{bitmap=await createImageBitmap(file);const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);if(!worker){const ocr=await loadDiscordOCR();worker=await ocr.createWorker('eng',1);await worker.setParameters({tessedit_pageseg_mode:'11'});}const d=(await worker.recognize(c,{}, {text:true,blocks:true})).data;return cbDetectOpponentLeague(ctx,d,tag);}finally{if(bitmap)bitmap.close();if(worker&&!sharedWorker)await worker.terminate();}}
 
 function cbBackfillClanTag(value){const raw=String(value||'').trim();const bracket=raw.match(/\[([A-Z0-9_-]{2,12})\]/i);return bracket?bracket[1]:/^[A-Z0-9_-]{2,12}$/i.test(raw)&&raw.toLowerCase()!=='unknown'?raw:'';}
-async function cbBackfillOpponentLeagues(){
+async function cbBackfillOpponentLeagues(){const ratingTrack=cbAnalystRatingMode;
  if(!storageReady||saveBlocked){alert('Resolve the local save warning before scanning historical battles.');return;}
- const all=[...(cbRecords||[])],unknown=all.filter(b=>!Object.hasOwn(cbLeagueColors,b.opponentLeague)),eligible=unknown.filter(b=>cbBackfillClanTag(b.opponent)&&(b.evidenceKey||b.imageHash));
+ const all=[...cbRatingList(ratingTrack)],unknown=all.filter(b=>!Object.hasOwn(cbLeagueColors,b.opponentLeague)),eligible=unknown.filter(b=>cbBackfillClanTag(b.opponent)&&(b.evidenceKey||b.imageHash));
  const dlg=dbEl('dialog','player-dialog');dlg.style.width='min(780px,94vw)';dlg.style.maxWidth='780px';
  const status=dbEl('p','help','Ready to scan '+eligible.length+' historical battles across all seasons. '+(all.length-unknown.length)+' recorded leagues will be left untouched. '+(unknown.length-eligible.length)+' unknown records lack a usable screenshot reference or clan tag.');
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -3895,16 +3895,16 @@ async function cbBackfillOpponentLeagues(){
  const apply=dbButton('Save selected leagues',async()=>{
   if(running)return;const selected=proposals.filter(p=>p.check.checked);if(!selected.length)return;
   if(!storageReady||saveBlocked){status.textContent='Local saving unavailable. No league changes made.';return;}
-  const before=cbRecords;
+  const before=cbRatingList(ratingTrack);
   const applicable=selected.filter(p=>before.includes(p.b)&&!Object.hasOwn(cbLeagueColors,p.b.opponentLeague));
   if(!applicable.length){status.textContent='No unchanged, missing league records remain to update.';return;}
   running=true;apply.disabled=true;close.disabled=true;
   try{
    await versionHistoryAdd(pack(),'Before historical opponent league backfill');
-   if(cbRecords!==before||applicable.some(p=>!before.includes(p.b)||Object.hasOwn(cbLeagueColors,p.b.opponentLeague)))throw Error('Battle records changed; close and rescan.');
+   if(cbRatingList(ratingTrack)!==before||applicable.some(p=>!before.includes(p.b)||Object.hasOwn(cbLeagueColors,p.b.opponentLeague)))throw Error('Battle records changed; close and rescan.');
    const byBattle=new Map(applicable.map(p=>[p.b,p.league]));
-   cbRecords=before.map(b=>byBattle.has(b)?{...b,opponentLeague:byBattle.get(b)}:b);
-   if(!autosave()){cbRecords=before;throw Error('Local save failed; changes rolled back.');}
+   cbSetRatingList(ratingTrack,before.map(b=>byBattle.has(b)?{...b,opponentLeague:byBattle.get(b)}:b));
+   if(!autosave()){cbSetRatingList(ratingTrack,before);throw Error('Local save failed; changes rolled back.');}
    dlg.close();renderCB();alert('Saved '+applicable.length+' historical opponent leagues. '+(unknown.length-applicable.length)+' previously unknown records were not changed. Existing battle statistics and recorded leagues were preserved.');
   }catch(e){status.textContent='Backfill not saved: '+e.message;apply.disabled=false;}finally{running=false;close.disabled=false;}
  },'primary');apply.hidden=true;apply.disabled=true;
@@ -4009,9 +4009,9 @@ async function cbOCRSavedEnemyShips(blob,worker,existingEnemy){
   return {rows,verifiedRows:positions.length,method:'tier-row OCR'};
  }finally{if(bitmap)bitmap.close();}
 }
-async function cbBackfillEnemyShips(){
+async function cbBackfillEnemyShips(){const ratingTrack=cbAnalystRatingMode;
  if(!storageReady||saveBlocked){alert('Resolve local saving warnings before recovering historical enemy ship names.');return;}
- const all=[...(cbRecords||[])];
+ const all=[...cbRatingList(ratingTrack)];
  const needing=all.filter(b=>Array.isArray(b.enemy)&&b.enemy.length>=5&&b.enemy.length<=12&&b.enemy.some(p=>!p.ship));
  const eligible=needing.filter(b=>b.evidenceKey||b.imageHash);
  const dlg=dbEl('dialog','player-dialog cb-enemy-backfill-dialog');
@@ -4030,14 +4030,14 @@ async function cbBackfillEnemyShips(){
   if(running||!storageReady||saveBlocked)return;
   const chosen=proposals.filter(p=>p.checkbox.checked);
   if(!chosen.length)return;
-  const before=cbRecords;
+  const before=cbRatingList(ratingTrack);
   if(!before||chosen.some(p=>!before.includes(p.b))){
    status.textContent='Battle records changed during review. Close the dialog and rescan.';return;
   }
   running=true;apply.disabled=true;close.disabled=true;
   try{
    await versionHistoryAdd(pack(),'Before historical enemy ship OCR backfill');
-   if(cbRecords!==before)throw Error('Battle records changed while preparing the rollback checkpoint.');
+   if(cbRatingList(ratingTrack)!==before)throw Error('Battle records changed while preparing the rollback checkpoint.');
    const updates=new Map(chosen.map(p=>[p.b,p.rows]));
    let battles=0,names=0;
    const updated=before.map(b=>{
@@ -4053,8 +4053,8 @@ async function cbBackfillEnemyShips(){
     return b;
    });
    if(!names)throw Error('Nothing remains to update; existing names were preserved.');
-   cbRecords=updated;
-   if(!autosave()){cbRecords=before;throw Error('Local save failed. All changes were rolled back.');}
+   cbSetRatingList(ratingTrack,updated);
+   if(!autosave()){cbSetRatingList(ratingTrack,before);throw Error('Local save failed. All changes were rolled back.');}
    dlg.close();renderCB();
    alert('Recovered '+names+' enemy ship names in '+battles+' battles. Existing results, classes, survival outcomes and screenshots remain unchanged.');
   }catch(e){status.textContent='No changes saved: '+e.message;apply.disabled=false;}finally{running=false;close.disabled=false;}
@@ -5486,7 +5486,7 @@ const incomplete=records.filter(b=>incompleteIssues(b).length);
 if(unresolved||incomplete.length){const warning=dbEl('div','cb-review-warning');if(unresolved)warning.append(dbEl('p','help',unresolved+' unmatched player entries.'));if(incomplete.length){const openReview=b=>cbReviewImage(null,null,b,null,incompleteIssues(b));const reviewButton=dbButton('Review '+incomplete.length+' incomplete record'+(incomplete.length===1?'':'s'),()=>{if(incomplete.length===1){openReview(incomplete[0]);return;}const dialog=dbEl('dialog','player-dialog');dialog.style.maxWidth='650px';dialog.append(dbEl('h3','','Incomplete battle records'),dbEl('p','help','Select a battle to review its missing information.'));for(const battle of [...incomplete].sort((a,b)=>b.date.localeCompare(a.date))){const item=dbEl('div','cb-incomplete-item');item.append(dbEl('strong','',battle.date.replace('T',' ')+' · '+battle.map+' · '+battle.opponent),dbEl('p','help',incompleteIssues(battle).join(' · ')),dbButton('Review battle',()=>{dialog.close();openReview(battle);},'primary'));dialog.append(item);}dialog.append(dbButton('Close',()=>dialog.close()));document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();},'cb-review-incomplete');warning.append(reviewButton);}warning.append(dbEl('p','help','Original records preserved until you save corrections.'));metrics.append(warning);}
 
 analysis.append(cbSessionReportCard(records,[...coverage.keys()],coverage.size===1&&dates.includes(filter.value)?filter.value:'period',reportWasOpen,period,activeRating));
-const dashboard=dbEl('div','cb-dashboard-grid'),playerCard=dbEl('section','cb-dashboard-card'),enemyCard=dbEl('section','cb-dashboard-card'),historyCard=dbEl('section','cb-dashboard-card cb-history-card');dataPage.append(dashboard);dashboard.append(playerCard,enemyCard,dataVisuals);if(isBravo){const maps=new Map();for(const battle of records){const key=cbOCRKey(battle.map),m=maps.get(key)||{name:battle.map,n:0,w:0,l:0,net:0};m.n++;if(battle.result==='win')m.w++;if(battle.result==='loss')m.l++;if(Number.isFinite(battle.rating))m.net+=battle.rating;maps.set(key,m);}const card=dbEl('section','cb-dashboard-card'),table=dbEl('table','cb-analysis-table'),head=table.createTHead().insertRow();card.append(dbEl('h3','','🗺 Bravo map performance · selected period'));for(const label of ['Map','Battles','W / L','Decided WR','Net practice rating'])head.append(dbEl('th','',label));for(const m of [...maps.values()].sort((a,b)=>b.n-a.n)){const row=table.createTBody().insertRow();for(const v of [m.name,m.n,m.w+' / '+m.l,m.w+m.l?(100*m.w/(m.w+m.l)).toFixed(1)+'%':'—',(m.net>0?'+':'')+m.net])row.append(dbEl('td','',String(v)));}if(maps.size)card.append(table);else card.append(dbEl('p','help','No Bravo map results for this period.'));dataPage.append(card);}analysisPage.append(historyCard);const currentRatingContext=cbCurrentVcr(),ratingCache=new Map(players.map(p=>[p.name.toLowerCase(),{flex:playerFlexibility(p,currentRatingContext)}]));if(!isBravo)cbPfrSnapshots(activeSeason,ratingCache,all.length);const previousVcr=cbVcrScores(priorRecords),vcr=cbVcrScores(records),shipVcr=cbVcrScores(records,true),shipsByPlayer=new Map(),expandedPlayers=new Set();for(const x of cbStats(records,true)){const key=x.name.toLowerCase();if(!shipsByPlayer.has(key))shipsByPlayer.set(key,[]);shipsByPlayer.get(key).push(x);}for(const rows of shipsByPlayer.values())rows.sort((a,b)=>b.n-a.n||a.ship.localeCompare(b.ship));const tbl=dbEl('table','cb-analysis-table cb-result-colours cb-player-performance-table'),head=tbl.createTHead().insertRow(),sortHeaders={};for(const h of ['Player','Battles','VCR','PFR','CB WR','Survived','Eliminated','Survival','In wins','In losses','Best ship']){const th=dbEl('th','',h);head.append(th);if(h==='PFR'){th.title='Overall flexibility, independent of period filter';th.append(cbPfrInfo());}if(h==='Best ship')th.title='Highest ship-specific VCR in the selected period; ties favour more decisive battles. * provisional.';if(['Battles','Survival','CB WR','VCR'].includes(h)){const key=({'Battles':'battles','Survival':'survival','CB WR':'wr','VCR':'vcr'})[h];const btn=dbButton(h,()=>{if(cbPlayerSort.key===key)cbPlayerSort.dir*=-1;else cbPlayerSort={key,dir:-1};renderPlayerRows();},'cb-sort-header');th.replaceChildren(btn);if(h==='VCR')th.append(cbVcrInfo());sortHeaders[key]={th,btn,label:h};}}const body=tbl.createTBody();function renderPlayerRows(){const rate=x=>x.alive+x.dead?x.alive/(x.alive+x.dead):null;const metric=x=>cbPlayerSort.key==='battles'?x.n:cbPlayerSort.key==='wr'?(x.historicalSnapshot?x.historicalWr/100:x.wins+x.losses?x.wins/(x.wins+x.losses):null):cbPlayerSort.key==='vcr'?(vcr.players.get(x.name.toLowerCase())?.score??null):rate(x);const ordered=[...stats,...(isBravo?[]:cbHistoricalSeasonPerformanceRows(activeSeason,stats))].sort((a,b)=>{const av=metric(a),bv=metric(b);if(av===null&&bv!==null)return 1;if(bv===null&&av!==null)return -1;return ((av??0)-(bv??0))*cbPlayerSort.dir||b.n-a.n||a.name.localeCompare(b.name);});for(const [key,{th,btn,label}] of Object.entries(sortHeaders)){const active=key===cbPlayerSort.key;th.setAttribute('aria-sort',active?(cbPlayerSort.dir===1?'ascending':'descending'):'none');btn.textContent=label+' '+(active?(cbPlayerSort.dir===1?'▲':'▼'):'↕');btn.title='Sort by '+label.toLowerCase();}body.replaceChildren();
+const dashboard=dbEl('div','cb-dashboard-grid'),playerCard=dbEl('section','cb-dashboard-card'),enemyCard=dbEl('section','cb-dashboard-card'),historyCard=dbEl('section','cb-dashboard-card cb-history-card');dataPage.append(dashboard);dashboard.append(playerCard,enemyCard,dataVisuals);if(isBravo){const maps=new Map();for(const battle of records){const key=cbOCRKey(battle.map),m=maps.get(key)||{name:battle.map,n:0,w:0,l:0,net:0};m.n++;if(battle.result==='win')m.w++;if(battle.result==='loss')m.l++;if(Number.isFinite(battle.rating))m.net+=battle.rating;maps.set(key,m);}const card=dbEl('section','cb-dashboard-card'),table=dbEl('table','cb-analysis-table'),head=table.createTHead().insertRow();card.append(dbEl('h3','','🗺 Bravo map performance · selected period'));for(const label of ['Map','Battles','W / L','Decided WR','Net practice rating'])head.append(dbEl('th','',label));const body=table.createTBody();for(const m of [...maps.values()].sort((a,b)=>b.n-a.n)){const row=body.insertRow();for(const v of [m.name,m.n,m.w+' / '+m.l,m.w+m.l?(100*m.w/(m.w+m.l)).toFixed(1)+'%':'—',(m.net>0?'+':'')+m.net])row.append(dbEl('td','',String(v)));}if(maps.size)card.append(table);else card.append(dbEl('p','help','No Bravo map results for this period.'));dataPage.append(card);}analysisPage.append(historyCard);const currentRatingContext=cbCurrentVcr(),ratingCache=new Map(players.map(p=>[p.name.toLowerCase(),{flex:playerFlexibility(p,currentRatingContext)}]));if(!isBravo)cbPfrSnapshots(activeSeason,ratingCache,all.length);const previousVcr=cbVcrScores(priorRecords),vcr=cbVcrScores(records),shipVcr=cbVcrScores(records,true),shipsByPlayer=new Map(),expandedPlayers=new Set();for(const x of cbStats(records,true)){const key=x.name.toLowerCase();if(!shipsByPlayer.has(key))shipsByPlayer.set(key,[]);shipsByPlayer.get(key).push(x);}for(const rows of shipsByPlayer.values())rows.sort((a,b)=>b.n-a.n||a.ship.localeCompare(b.ship));const tbl=dbEl('table','cb-analysis-table cb-result-colours cb-player-performance-table'),head=tbl.createTHead().insertRow(),sortHeaders={};for(const h of ['Player','Battles','VCR','PFR','CB WR','Survived','Eliminated','Survival','In wins','In losses','Best ship']){const th=dbEl('th','',h);head.append(th);if(h==='PFR'){th.title='Overall flexibility, independent of period filter';th.append(cbPfrInfo());}if(h==='Best ship')th.title='Highest ship-specific VCR in the selected period; ties favour more decisive battles. * provisional.';if(['Battles','Survival','CB WR','VCR'].includes(h)){const key=({'Battles':'battles','Survival':'survival','CB WR':'wr','VCR':'vcr'})[h];const btn=dbButton(h,()=>{if(cbPlayerSort.key===key)cbPlayerSort.dir*=-1;else cbPlayerSort={key,dir:-1};renderPlayerRows();},'cb-sort-header');th.replaceChildren(btn);if(h==='VCR')th.append(cbVcrInfo());sortHeaders[key]={th,btn,label:h};}}const body=tbl.createTBody();function renderPlayerRows(){const rate=x=>x.alive+x.dead?x.alive/(x.alive+x.dead):null;const metric=x=>cbPlayerSort.key==='battles'?x.n:cbPlayerSort.key==='wr'?(x.historicalSnapshot?x.historicalWr/100:x.wins+x.losses?x.wins/(x.wins+x.losses):null):cbPlayerSort.key==='vcr'?(vcr.players.get(x.name.toLowerCase())?.score??null):rate(x);const ordered=[...stats,...(isBravo?[]:cbHistoricalSeasonPerformanceRows(activeSeason,stats))].sort((a,b)=>{const av=metric(a),bv=metric(b);if(av===null&&bv!==null)return 1;if(bv===null&&av!==null)return -1;return ((av??0)-(bv??0))*cbPlayerSort.dir||b.n-a.n||a.name.localeCompare(b.name);});for(const [key,{th,btn,label}] of Object.entries(sortHeaders)){const active=key===cbPlayerSort.key;th.setAttribute('aria-sort',active?(cbPlayerSort.dir===1?'ascending':'descending'):'none');btn.textContent=label+' '+(active?(cbPlayerSort.dir===1?'▲':'▼'):'↕');btn.title='Sort by '+label.toLowerCase();}body.replaceChildren();
  const fillStats=(tr,x,rating)=>{
   if(x.historicalSnapshot){
    for(const value of [x.n,'—',x.historicalWr.toFixed(2)+'% · archive','—','—','—','—','—'])tr.append(dbEl('td','',String(value)));
