@@ -1938,6 +1938,26 @@ html{scrollbar-gutter:stable}
 
 #shipBuilderPage .sb-strategy-fleet .sb-lineup-ship[data-team="green"]{border-left-color:#34db72}
 #shipBuilderPage .sb-strategy-fleet .sb-lineup-ship[data-team="green"].active{border-left-color:#34db72}
+
+/* Alpha/Bravo rating isolation — separate practice dashboard */
+#analystPanel .cb-rating-picker{min-width:174px;max-width:230px;background:#17394c;border:1px solid #5094b4;color:#e7f6ff;font-weight:700}
+#analystPanel .cb-bravo-header{margin-bottom:10px}
+#analystPanel .cb-bravo-title p{margin:6px 0 9px;color:#b6cddc}
+#analystPanel .cb-bravo-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#analystPanel .cb-bravo-toolbar .cb-paste-area{flex:1 1 240px}
+#analystPanel .cb-bravo-toolbar button{white-space:nowrap}
+#analystPanel .cb-bravo-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+#analystPanel .cb-bravo-kpi{display:flex;flex-direction:column;gap:3px;padding:13px 12px;border:1px solid #3b6075;border-radius:9px;background:#172e40}
+#analystPanel .cb-bravo-kpi strong{font-size:21px;line-height:1.1;color:#edfbff;font-variant-numeric:tabular-nums}
+#analystPanel .cb-bravo-kpi small{font-size:11px;color:#a9c6d6}
+#analystPanel .cb-bravo-content{display:grid;gap:10px}
+#analystPanel .cb-bravo-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px}
+#analystPanel .cb-bravo-table-wrap{overflow:auto;max-width:100%}
+#analystPanel .cb-bravo-table-wrap .cb-analysis-table{width:100%}
+#analystPanel .cb-bravo-actions{white-space:nowrap}
+#analystPanel .cb-bravo-actions button{font-size:11px;padding:4px 6px;margin:2px}
+#analystPanel .cb-bravo-history .cb-analysis-table td:nth-child(6){min-width:220px;max-width:380px;white-space:normal}
+
 </style></head><body class="privacy-locked"><section id="privacyGate" aria-labelledby="privacyTitle"><div class="privacy-card"><div class="db-eyebrow" id="privacyBuildVersion">VIKINGS CLAN BATTLE TOOL</div><h1 id="privacyTitle">Open your private workspace</h1><p>The public application starts without clan data. Import your private project JSON, or explicitly open a project saved by this public edition on this browser.</p><div class="privacy-actions"><button id="gateImport" class="primary" type="button">Import private JSON</button><input type="file" id="gateImportFile" accept=".json,application/json" aria-label="Choose private project JSON" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0"><button id="gateResume">Open local project</button><button id="gateBlank">Start blank workspace</button><button id="gateRecoveryExport" type="button">Download existing local save (recovery backup)</button></div><p id="gateStatus" role="status" aria-live="polite"></p><p class="help">Older editor saves are never loaded automatically. Export them from the previous editor, then import here. Never commit private JSON to a public repository.</p></div></section><div id="assetNotice" style="background:#453620;color:#ffedc4;padding:9px 18px;font-size:13px">Map artwork not loaded. Import a full private JSON. Blank grids are placeholders, not usable tactical maps.</div><header id="appHeader"><div class="app-brand"><img class="app-brand-icon" src="data:image/webp;base64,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" alt="" width="40" height="40"><div class="app-brand-copy"><h1 title="Vikings Clan Battle Tool">VIKINGS CLAN BATTLE TOOL</h1><small id="appBuildVersion" aria-label="Running app version"></small></div></div><nav id="tacticalTabs" class="tactical-tabs" aria-label="Map editor workspace"><button id="deploymentTab" class="active" aria-current="page" aria-controls="mapPage">🗺️ Map Editor</button><div id="clanNav" class="clan-nav"><button id="lineupMode" type="button" aria-controls="clanNavMenu" aria-expanded="false">⚓ Clan Manager <span aria-hidden="true">▾</span></button><div id="clanNavMenu" class="clan-nav-menu" hidden><button type="button" data-clan-page="lineup">🚢 Lineup Builder</button><button type="button" data-clan-page="matrix">👥 Player Manager</button><button type="button" data-clan-page="analyst">📈 CB Analyst</button></div></div><button id="replayNavTab" type="button" aria-controls="replayPanel">🎥 Replay Renderer</button><button id="shipBuilderTab" type="button" aria-controls="shipBuilderPage">🛠️ Ship Builder</button><button id="libraryTab" aria-controls="libraryPage">🗂️ Map Library</button></nav><div class="tabs"><button id="seasonBack" type="button" hidden>← Return to map editor</button><button id="seasonTab">Seasons</button><select id="seasonSelect" aria-label="Active season"></select><button id="mapTab" class="active" hidden>🗺️ Map editor</button><button id="refreshApp" type="button" title="Save locally and reload the application using a fresh URL">↻ Refresh app</button><button id="headerExport" type="button" title="Download the entire private project as JSON, including all saved ship positions and loaded artwork">↓ Export JSON</button><button id="headerImport" type="button" title="Open a private project JSON from your device; no data is uploaded to a server">↑ Import JSON</button><button id="versionManagerOpen" type="button" aria-haspopup="dialog" aria-controls="saveDialog" title="Manage private data, backups and versions">Data Manager</button><span id="saveManager" title="Checking local save" data-state="saving"><span class="save-status-symbol" aria-hidden="true"></span><span id="saved" role="status" aria-live="polite">Checking local save…</span></span></div></header><div id="jsonFeedback" class="json-feedback" role="status" aria-live="polite" hidden></div><div id="upgradeNotice" class="upgrade-notice" hidden><span>Clean workspace. Import a private project JSON to restore your clan records and map artwork. Nothing in this build uploads your data.</span><button id="upgradeImport">Import existing project</button><button id="upgradeDismiss">Dismiss</button></div><section id="libraryPage" class="pairpage map-library" hidden><div class="library-heading"><div><div class="db-eyebrow">TACTICAL MAPS / LIBRARY</div><h3>Map library</h3><p class="muted">Browse all map backgrounds or filter by a season’s rotation. Open a map to edit its saved deployment.</p></div><button id="libraryManage">Manage rotations</button></div><div class="library-tools"><label for="librarySeason">Season rotation <select id="librarySeason" aria-label="Filter maps by season"></select></label><label for="librarySearch">Find a map <input id="librarySearch" class="groupname" placeholder="Search map names…"></label><span id="libraryCount" role="status"></span></div><div id="libraryGrid" class="library-grid"></div><p class="help">Previews show map backgrounds, not the current ship positions. New maps start with placeholder fleet positions; adjust them before use. Adding a map to a rotation is optional and preserves any previous deployment.</p></section><dialog id="sbImageDialog" class="sb-image-dialog" aria-label="Build screenshot preview"><div class="sb-image-dialog-head"><strong id="sbImageDialogTitle">Build screenshot</strong><button id="sbImageDialogClose" type="button">Close ✕</button></div><img id="sbImageDialogImg" alt="Enlarged ship loadout screenshot"></dialog>
 <section id="shipBuilderPage" class="pairpage ship-builder-page" hidden aria-labelledby="sbTitle">
  <div class="sb-header">
@@ -5316,6 +5336,111 @@ function cbStrategyCrossSeasonReference(){
 
 let cbAnalystSubpage='analysis';
 let cbBravoSessionFilter='all';
+
+/* Bravo is an independent practice workspace. Do not pass Bravo records to Alpha VCR,
+   historical performance snapshots, lineup selection, or cross-season intelligence. */
+function renderCBBravo(){
+ const root=$('analystPanel'),previous=$('cbSession')?.value||cbBravoSessionFilter;
+ root.replaceChildren();
+ const all=(cbBravoRecords||[]).filter(b=>b.season===activeSeason);
+ const dates=cbSessionTrend(all).map(x=>x.date).reverse(),weeks=cbCalendarWeeks([...new Set(dates.map(cbWeekStart))]);
+ const head=dbEl('section','cb-dashboard-card cb-bravo-header');
+ const title=dbEl('div','cb-bravo-title');title.append(dbEl('h2','cb-compact-title','🛠 VKNGS · CB Analyst — Bravo practice rating'),dbEl('p','help','Practice wing · tracked separately from Alpha. Bravo battles never change Alpha win rate, player VCR, historical evidence, or lineup optimisation.'));
+ const controls=dbEl('div','cb-compact-toolbar cb-bravo-toolbar'),filter=document.createElement('select');
+ filter.id='cbSession';filter.setAttribute('aria-label','Bravo practice session');
+ filter.add(new Option('All Bravo sessions · '+activeSeason,'all'));
+ filter.add(new Option('Latest recorded week','latest-week'));
+ const wg=document.createElement('optgroup');wg.label='Bravo weeks';
+ for(const w of weeks)wg.append(new Option('Week '+cbWeekNumber(w,weeks)+' · '+cbWeekLabel(w),'week:'+w));
+ if(weeks.length)filter.append(wg);
+ const sg=document.createElement('optgroup');sg.label='Bravo sessions';
+ for(const d of dates)sg.append(new Option(cbDateLabel(d),d));
+ if(dates.length)filter.append(sg);
+ filter.value=[...filter.options].some(o=>o.value===previous)?previous:'all';
+ cbBravoSessionFilter=filter.value;
+ filter.onchange=()=>{cbBravoSessionFilter=filter.value;renderCB();};
+ const jsonFile=document.createElement('input');jsonFile.type='file';jsonFile.accept='.json,application/json';jsonFile.hidden=true;
+ jsonFile.onchange=async()=>{const file=jsonFile.files?.[0];jsonFile.value='';if(!file)return;
+  try{
+   if(file.size>5000000)throw Error('Battle JSON exceeds 5 MB');
+   const obj=JSON.parse(await file.text());
+   if(obj.ratingFleet&&obj.ratingFleet!=='bravo')throw Error('This is an ALPHA battle export. Switch to Alpha to import it.');
+   const incoming=validateCB(obj.battles||obj),existing=cbBravoRecords||[],fresh=[];
+   for(const b of incoming){
+    if([...existing,...fresh].some(x=>cbDuplicate(x,b)))continue;
+    if(b.imageHash&&(cbRecords||[]).some(x=>x.imageHash===b.imageHash))throw Error('An imported screenshot already exists in Alpha. Review before importing.');
+    fresh.push(b);
+   }
+   if(!fresh.length){alert('No new Bravo battles; all records were duplicates.');return;}
+   const note=obj.ratingFleet?'':'This file has no Alpha/Bravo metadata. Its battles will be treated as BRAVO PRACTICE. ';
+   if(!confirm(note+'Import '+fresh.length+' Bravo battles? '+(incoming.length-fresh.length)+' duplicates skipped. Alpha will not change.'))return;
+   const before=cbBravoRecords;cbBravoRecords=[...before,...fresh];
+   if(!autosave()){cbBravoRecords=before;throw Error('Local save unavailable. Import rolled back; use Export JSON/backup to recover storage first.');}
+   renderCB();alert('Saved '+fresh.length+' Bravo practice battles. Alpha remains unchanged.');
+  }catch(e){alert('Bravo import failed: '+e.message);}
+ };
+ const exportBravo=()=>cbExportScoped(all,'season',null,null,weeks,'bravo');
+ const templateBravo=()=>download(new Blob([JSON.stringify({format:'vkngs-battle-export-v1',ratingFleet:'bravo',season:activeSeason,battles:[{date:'2026-12-28T22:00',season:activeSeason,map:'North',opponent:'[CLAN]',result:'unknown',rating:null,fleet:[{name:'Player name',ship:'Ship name',survived:null}]}]},null,2)],{type:'application/json'}),'VKNGS_'+activeSeason.replace(/[^a-z0-9_-]/gi,'_')+'_BRAVO_template.json');
+ controls.append(cbRatingPicker(),filter,dbButton('Upload screenshots',cbImageImport,'primary'),cbPasteArea(),dbButton('Import Bravo JSON',()=>jsonFile.click()),dbButton('Export Bravo JSON',exportBravo),dbButton('Template',templateBravo),jsonFile);
+ head.append(title,controls);root.append(head);
+ const week=filter.value==='latest-week'?weeks[0]:filter.value.startsWith('week:')?filter.value.slice(5):null;
+ const records=all.filter(b=>filter.value==='all'||(week?cbWeekStart(cbSessionDate(b.date))===week:filter.value==='latest-week'?false:cbSessionDate(b.date)===filter.value));
+ const decided=records.filter(b=>['win','loss'].includes(b.result)),wins=decided.filter(b=>b.result==='win').length,losses=decided.length-wins;
+ const known=records.reduce((n,b)=>n+(b.fleet||[]).filter(p=>typeof p.survived==='boolean').length,0);
+ const alive=records.reduce((n,b)=>n+(b.fleet||[]).filter(p=>p.survived===true).length,0);
+ const net=records.reduce((n,b)=>n+(Number.isFinite(b.rating)?b.rating:0),0);
+ const rate=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+ const cards=dbEl('section','cb-bravo-kpis');
+ for(const [value,label] of [
+  [records.length,'Bravo battles'],[wins+' / '+losses,'Wins / losses'],
+  [rate(wins,decided.length),'Bravo win rate'],[(net>0?'+':'')+net,'Practice net rating'],
+  [rate(alive,known),'Team survival'],[new Set(records.map(b=>cbSessionDate(b.date))).size,'Practice sessions'],
+  [(cbRecords||[]).filter(b=>b.season===activeSeason).length,'Alpha battles · unchanged']
+ ]){const card=dbEl('div','cb-bravo-kpi'),number=dbEl('strong','',String(value));card.append(number,dbEl('small','',label));cards.append(card);}
+ root.append(cards);
+ const content=dbEl('div','cb-bravo-content'),intro=dbEl('section','cb-dashboard-card');
+ intro.append(dbEl('h3','','Practice performance · '+(filter.value==='all'?'Full season':filter.value==='latest-week'?'Latest week':week?cbWeekLabel(week):cbDateLabel(filter.value))));
+ intro.append(dbEl('p','help','Only Bravo data is displayed below. Practice results are descriptive and intentionally excluded from competitive Alpha scoring and VCR.'));
+ if(!records.length)intro.append(dbEl('p','help','No Bravo battles for this period. Choose Bravo in the rating selector, then paste or upload result screenshots. Existing records remain in Alpha.'));
+ else intro.append(dbEl('p','',wins+' wins and '+losses+' losses across '+records.length+' practice battles. '+(decided.length?rate(wins,decided.length)+' decided win rate. ':'')+'Net practice rating '+(net>=0?'+':'')+net+'.'));
+ content.append(intro);
+ if(all.length){const chart=cbWinRateChart(all,filter);const heading=chart.querySelector('h3');if(heading)heading.textContent='📈 Bravo practice · session win rate';content.append(chart);}
+ function makeTable(title,headers,entries,empty='No matching Bravo results.'){
+  const card=dbEl('section','cb-dashboard-card'),h=dbEl('h3','',title),wrap=dbEl('div','cb-bravo-table-wrap'),table=dbEl('table','cb-analysis-table');
+  const tr=table.createTHead().insertRow();for(const label of headers)tr.append(dbEl('th','',label));
+  const body=table.createTBody();for(const entry of entries){const row=body.insertRow();for(const value of entry)row.append(dbEl('td','',String(value)));}
+  card.append(h);if(entries.length){wrap.append(table);card.append(wrap);}else card.append(dbEl('p','help',empty));
+  return card;
+ }
+ const mapGroups=new Map();
+ for(const b of records){const key=cbOCRKey(b.map),g=mapGroups.get(key)||{name:b.map,n:0,w:0,l:0,net:0};
+  g.n++;if(b.result==='win')g.w++;if(b.result==='loss')g.l++;if(Number.isFinite(b.rating))g.net+=b.rating;mapGroups.set(key,g);
+ }
+ const mapRows=[...mapGroups.values()].sort((a,b)=>b.n-a.n).map(x=>[x.name,x.n,x.w+' / '+x.l,rate(x.w,x.w+x.l),(x.net>0?'+':'')+x.net]);
+ const playerRows=cbStats(records).sort((a,b)=>b.n-a.n).map(x=>[x.name,x.n,x.wins+' / '+x.losses,rate(x.wins,x.wins+x.losses),rate(x.alive,x.alive+x.dead),x.kKnown?x.kills:'—']);
+ const sessionRows=cbSessionTrend(records).slice().reverse().map(x=>[cbDateLabel(x.date),x.n,x.w+' / '+x.l,rate(x.w,x.w+x.l)]);
+ const detail=dbEl('div','cb-bravo-tables');
+ detail.append(makeTable('👥 Bravo player performance (not VCR)',['Player','Battles','W / L','WR','Survival','Known kills'],playerRows),
+  makeTable('🗺 Bravo map performance',['Map','Battles','W / L','WR','Net rating'],mapRows),
+  makeTable('📅 Bravo sessions',['Session','Battles','W / L','WR'],sessionRows));
+ content.append(detail);
+ const history=dbEl('section','cb-dashboard-card cb-bravo-history');
+ history.append(dbEl('h3','','🧾 Bravo battle history · '+records.length+' saved'));
+ if(records.length){
+  const wrap=dbEl('div','cb-bravo-table-wrap'),table=dbEl('table','cb-analysis-table'),headRow=table.createTHead().insertRow();
+  for(const label of ['Date / time','Map','Opponent','Result','Rating','VKNGS lineup','Actions'])headRow.append(dbEl('th','',label));
+  const body=table.createTBody();
+  for(const b of [...records].sort((a,b)=>b.date.localeCompare(a.date))){
+   const tr=body.insertRow(),result=b.result==='win'?'▲ Win':b.result==='loss'?'▼ Loss':b.result;
+   for(const value of [b.date.replace('T',' '),b.map,b.opponent,result,Number.isFinite(b.rating)?(b.rating>0?'+':'')+b.rating:'—',(b.fleet||[]).map(p=>p.name+' · '+p.ship).join(', ')])tr.append(dbEl('td','',value));
+   const actions=tr.insertCell();actions.className='cb-bravo-actions';
+   actions.append(dbButton('Review / edit',()=>cbReviewImage(null,null,b,null,[],b.season,'bravo')),dbButton('Delete',()=>cbDeleteBattle(b)));
+  }
+  wrap.append(table);history.append(wrap);
+ }else history.append(dbEl('p','help','No Bravo battle screenshots imported for this period.'));
+ content.append(history);root.append(content);
+}
+
 function renderCB(){if(cbAnalystRatingMode==='bravo'){renderCBBravo();return;}const root=$('analystPanel');const prev=$('cbSession')?.value||'latest-week',reportWasOpen=$('cbSessionReports')?.open===true;root.replaceChildren();const top=dbEl('div','cb-top-grid'),attach=dbEl('section','cb-dashboard-card cb-attach-card');attach.append(dbEl('h2','cb-compact-title','⚓ VKNGS · Vikings Naval Alliance — CB Analyst'));top.append(attach);root.append(top);const basicReference=document.createElement('div');basicReference.innerHTML="<details class=\"cb-dashboard-card\" style=\"margin:8px 0\"><summary>📚 Earlier fleet terminology &amp; deployment splits (legacy reference)</summary><table><thead><tr><th>Fleet type</th><th>Example</th><th>Difficulty</th></tr></thead><tbody><tr><td>Basic</td><td>BB, 2 radar CA (one each flank), 2 flank CA, 2 DD (from diagrams)</td><td>Medium</td></tr><tr><td>Smoke Strat</td><td>Radar CL in smoke</td><td>Medium</td></tr><tr><td>DD Wolfpack</td><td>Min 2 gunboat DD</td><td>High</td></tr><tr><td>Iron Wall</td><td>Russian CA or multiple C… (source clipped)</td><td>High</td></tr><tr><td>Smoked BB</td><td>Secondary BB in smoke</td><td>Sub-strat</td></tr><tr><td>Fire Squad</td><td>2 DPM CA (HIV/Napoli)</td><td>Sub-strat</td></tr></tbody></table><table><thead><tr><th>Strategy</th><th>Usual fleets</th><th>Difficulty</th></tr></thead><tbody><tr><td>Reactive</td><td>Any</td><td>Medium</td></tr><tr><td>Contested Cap</td><td>Any</td><td>Medium</td></tr><tr><td>Hit &amp; Run</td><td>DD Wolfpack</td><td>High</td></tr><tr><td>All or Nothing</td><td>Iron Wall</td><td>High</td></tr><tr><td>Area Hold (1–7 L…)</td><td>Any</td><td>Medium</td></tr></tbody></table><p>Deployment types describe geographical ship splits, not ship classes: 3-1-3 = 3 left / 1 centre / 3 right; 4-3 = 4 ships on one flank and 3 on the other; 5-2 = 5 on one flank and 2 on the other; 6-1 = 6 on one flank and 1 on the other. Source: supplied VKNGS reference screenshot; clipped text retained as incomplete.</p></details>";// Retain the earlier fleet/deployment legend only within Strategic Mind.
  // Analyst now has three independent views; the shared toolbar and KPI summary remain
  // visible, and the selected session / history tab survives normal rerenders.
