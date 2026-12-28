@@ -4512,16 +4512,16 @@ function cbWinRateChart(all,filter){
 /* Session reports use private local CB records; editorial notes remain browser-local. */
 const CB_SESSION_REPORT_FORMAT='VKNGS_SESSION_REVIEW_V1',CB_SESSION_REPORT_KEY='vkngs-cb-session-reviews-v1';
 let cbReportSelectedDate='';
-function cbReportPrivateGet(season,date){
- try{const root=JSON.parse(localStorage.getItem(CB_SESSION_REPORT_KEY)||'{}');return root[String(season)+'|'+date]||null;}catch{return null;}
+function cbReportPrivateGet(season,date,track='alpha'){
+ try{const root=JSON.parse(localStorage.getItem(CB_SESSION_REPORT_KEY)||'{}');return root[(track==='bravo'?'bravo|':'')+String(season)+'|'+date]||null;}catch{return null;}
 }
-function cbReportPrivateSave(season,date,narrative,author='Officer review'){
+function cbReportPrivateSave(season,date,narrative,author='Officer review',track='alpha'){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date))||typeof narrative!=='string'||!narrative.trim()||narrative.length>20000)throw Error('Enter a review of up to 20,000 characters for a valid session date.');
  const root=(()=>{try{return JSON.parse(localStorage.getItem(CB_SESSION_REPORT_KEY)||'{}')||{};}catch{return {};}})();
  const entry={narrative:narrative.trim(),author:String(author||'Officer review').slice(0,80),reviewedAt:new Date().toISOString()};
- root[String(season)+'|'+date]=entry;localStorage.setItem(CB_SESSION_REPORT_KEY,JSON.stringify(root));return entry;
+ root[(track==='bravo'?'bravo|':'')+String(season)+'|'+date]=entry;localStorage.setItem(CB_SESSION_REPORT_KEY,JSON.stringify(root));return entry;
 }
-function cbSessionReportData(all,date){
+function cbSessionReportData(all,date,track='alpha'){
  const rec=all.filter(b=>date==='period'||cbSessionDate(b.date)===date).sort((a,b)=>a.date.localeCompare(b.date));if(!rec.length)return null;
  const n=rec.length,w=rec.filter(b=>b.result==='win').length,l=rec.filter(b=>b.result==='loss').length,draws=rec.filter(b=>b.result==='draw').length,knownRating=rec.filter(b=>Number.isFinite(b.rating)).length,net=rec.reduce((a,b)=>a+(Number.isFinite(b.rating)?b.rating:0),0);
  const known=rec.reduce((a,b)=>a+b.fleet.filter(p=>typeof p.survived==='boolean').length,0),alive=rec.reduce((a,b)=>a+b.fleet.filter(p=>p.survived===true).length,0);
@@ -4546,10 +4546,10 @@ function cbSessionReportData(all,date){
  const gale=leagueRows.find(x=>x.name.toLowerCase()==='gale');if(gale&&gale.battles>=3&&gale.l>gale.w)priorities.push('Review Gale matchups ('+gale.w+'–'+gale.l+'); map and opponent strength may overlap.');
  if(!strengths.length)strengths.push('No established positive map pattern yet; more comparable battles would help.');
  if(!priorities.length)priorities.push('Review losses against their replays before changing assignments or strategy.');
- return {season:activeSeason,sessionDate:date,battles:n,wins:w,losses:l,draws,winRate:w+l?Math.round(100*w/(w+l)):null,knownRating,netRating:net,alive,knownSurvival:known,durationMinutes:duration,firstBattle:rec[0].date,lastBattle:rec[n-1].date,maps,leagues:leagueRows,players,ships,dd,strengths,priorities,caveat:'Observations use recorded match results and survival only. Team win rate is not an individual skill metric. Damage, spotting, caps, calling and the causes of deaths require replay review.'};
+ return {ratingFleet:track,season:activeSeason,sessionDate:date,battles:n,wins:w,losses:l,draws,winRate:w+l?Math.round(100*w/(w+l)):null,knownRating,netRating:net,alive,knownSurvival:known,durationMinutes:duration,firstBattle:rec[0].date,lastBattle:rec[n-1].date,maps,leagues:leagueRows,players,ships,dd,strengths,priorities,caveat:'Observations use recorded match results and survival only. Team win rate is not an individual skill metric. Damage, spotting, caps, calling and the causes of deaths require replay review.'};
 }
 function cbSessionReportText(d,narrative=''){
- const lines=['VIKINGS — CLAN BATTLE SESSION REPORT',cbDateLabel(d.sessionDate)+' · '+d.season,'',d.battles+' battles · '+d.wins+'W / '+d.losses+'L · '+(d.winRate??'—')+'% WR · '+(d.knownRating?(d.netRating>=0?'+':'')+d.netRating+' rating':'rating unavailable'),'Fleet survival: '+d.alive+'/'+d.knownSurvival+' known outcomes.'];
+ const lines=[d.ratingFleet==='bravo'?'VIKINGS — BRAVO PRACTICE SESSION REPORT':'VIKINGS — CLAN BATTLE SESSION REPORT',cbDateLabel(d.sessionDate)+' · '+d.season,'',d.battles+' battles · '+d.wins+'W / '+d.losses+'L · '+(d.winRate??'—')+'% WR · '+(d.knownRating?(d.netRating>=0?'+':'')+d.netRating+' rating':'rating unavailable'),'Fleet survival: '+d.alive+'/'+d.knownSurvival+' known outcomes.'];
  lines.push('','MAP RESULTS',...d.maps.map(x=>x.name+': '+x.w+'–'+x.l+' · '+(x.known?(x.net>=0?'+':'')+x.net+' rating':'rating unknown')));
  lines.push('','OPPONENT LEAGUES',...d.leagues.map(x=>x.name+': '+x.w+'–'+x.l));
  lines.push('','WHAT WORKED',...d.strengths.map(x=>'• '+x),'','REVIEW PRIORITIES',...d.priorities.map(x=>'• '+x));
@@ -4560,7 +4560,7 @@ function cbSessionReportText(d,narrative=''){
 }
 
 
-function cbSessionReportCard(all,dates,filterValue,wasOpen=false,periodLabel='Selected period'){
+function cbSessionReportCard(all,dates,filterValue,wasOpen=false,periodLabel='Selected period',ratingTrack='alpha'){
  const aggregate=filterValue==='period';
  const panel=dbEl('details','cb-report-panel cb-embedded-report');panel.id='cbSessionReports';panel.open=true;
  const heading=dbEl('summary','','📄 Session details · maps, priorities & saved reviews');heading.addEventListener('click',e=>e.preventDefault());panel.append(heading);
@@ -4570,15 +4570,15 @@ function cbSessionReportCard(all,dates,filterValue,wasOpen=false,periodLabel='Se
  const status=dbEl('p','help'),sessionMeta=dbEl('p','cb-report-meta'),columns=dbEl('div','cb-report-columns'),mapCard=dbEl('section','cb-report-subsection'),assessment=dbEl('section','cb-report-subsection');
  const playersPanel=dbEl('details','cb-report-players'),notes=dbEl('details','cb-report-notes'),notesHead=dbEl('summary','','📝 Officer / ChatGPT notes'),notesInfo=dbEl('p','help'),reviewedText=dbEl('div','cb-report-reviewed-text'),editDetails=dbEl('details','cb-report-edit'),editor=document.createElement('textarea');
  editor.rows=5;editor.maxLength=20000;editor.placeholder='Paste the reviewed session analysis from ChatGPT, or add officer notes…';editor.setAttribute('aria-label','Private reviewed notes for this session');
- const save=dbButton('Save review notes',()=>{try{cbReportPrivateSave(activeSeason,selector.value,editor.value);status.textContent='Review saved locally for '+cbDateLabel(selector.value)+'.';render();}catch(e){status.textContent='Save failed: '+e.message;}},'primary');
+ const save=dbButton('Save review notes',()=>{try{cbReportPrivateSave(activeSeason,selector.value,editor.value,'Officer review',ratingTrack);status.textContent='Review saved locally for '+cbDateLabel(selector.value)+'.';render();}catch(e){status.textContent='Save failed: '+e.message;}},'primary');
  editDetails.append(dbEl('summary','','✎ Edit reviewed notes'),editor,save);notes.append(notesHead,notesInfo,reviewedText,editDetails);columns.append(mapCard,assessment);
- const copy=dbButton('Copy report',async()=>{try{const r=cbSessionReportData(all,selector.value);if(!r)return;await navigator.clipboard.writeText((aggregate?cbSessionReportText(r,'').replace(cbDateLabel('period')+' · '+r.season,periodLabel+' · '+r.season):cbSessionReportText(r,cbReportPrivateGet(activeSeason,selector.value)?.narrative||'')));status.textContent='Session report copied.';}catch(e){status.textContent='Copy unavailable: '+e.message;}});
- const exportBtn=dbButton('↓ Export report JSON',()=>{const r=cbSessionReportData(all,selector.value);if(!r)return;const review=cbReportPrivateGet(activeSeason,selector.value);const data={format:CB_SESSION_REPORT_FORMAT,schemaVersion:1,season:activeSeason,sessionDate:selector.value,generatedAt:new Date().toISOString(),report:r,reviewedNarrative:review?.narrative||'',author:review?.author||'Automatic session report',reviewedAt:review?.reviewedAt||null};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'VKNGS_Session_Report_'+selector.value+'.json');status.textContent='Exported a private report JSON for '+cbDateLabel(selector.value)+'.';});
+ const copy=dbButton('Copy report',async()=>{try{const r=cbSessionReportData(all,selector.value,ratingTrack);if(!r)return;await navigator.clipboard.writeText((aggregate?cbSessionReportText(r,'').replace(cbDateLabel('period')+' · '+r.season,periodLabel+' · '+r.season):cbSessionReportText(r,cbReportPrivateGet(activeSeason,selector.value,ratingTrack)?.narrative||'')));status.textContent='Session report copied.';}catch(e){status.textContent='Copy unavailable: '+e.message;}});
+ const exportBtn=dbButton('↓ Export report JSON',()=>{const r=cbSessionReportData(all,selector.value,ratingTrack);if(!r)return;const review=cbReportPrivateGet(activeSeason,selector.value,ratingTrack);const data={format:CB_SESSION_REPORT_FORMAT,schemaVersion:1,ratingFleet:ratingTrack,season:activeSeason,sessionDate:selector.value,generatedAt:new Date().toISOString(),report:r,reviewedNarrative:review?.narrative||'',author:review?.author||'Automatic session report',reviewedAt:review?.reviewedAt||null};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'VKNGS_'+ratingTrack.toUpperCase()+'_Session_Report_'+selector.value+'.json');status.textContent='Exported a private report JSON for '+cbDateLabel(selector.value)+'.';});
  const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='.json,application/json';fileInput.hidden=true;const importBtn=dbButton('↑ Import reviewed report',()=>fileInput.click());toolbar.append(copy,exportBtn,importBtn,fileInput);if(aggregate){exportBtn.disabled=true;importBtn.disabled=true;exportBtn.title=importBtn.title='Select an individual session to exchange reviewed session JSON';}
  body.append(toolbar,sessionMeta,columns,notes,playersPanel,status);panel.append(body);
  const fillTable=(target,heads,rows)=>{const table=dbEl('table','cb-report-table'),thead=table.createTHead().insertRow();for(const h of heads)thead.append(dbEl('th','',h));const tbody=table.createTBody();for(const cells of rows){const tr=tbody.insertRow();for(const v of cells)tr.append(dbEl('td','',String(v)));}target.append(table);};
  function render(){
-  const r=cbSessionReportData(all,selector.value);mapCard.replaceChildren();assessment.replaceChildren();playersPanel.replaceChildren();
+  const r=cbSessionReportData(all,selector.value,ratingTrack);mapCard.replaceChildren();assessment.replaceChildren();playersPanel.replaceChildren();
   if(!r){sessionMeta.textContent='No recorded battles for this session.';notes.hidden=true;return;}
   if(!aggregate)cbReportSelectedDate=selector.value;notes.hidden=aggregate;
   sessionMeta.textContent=aggregate?periodLabel+' · '+r.battles+' battles across '+dates.length+' recorded sessions':r.durationMinutes===null?'Session duration unavailable':'Battle window · '+Math.floor(r.durationMinutes/60)+'h '+String(r.durationMinutes%60).padStart(2,'0')+'m from first to last battle';
@@ -4593,7 +4593,7 @@ function cbSessionReportCard(all,dates,filterValue,wasOpen=false,periodLabel='Se
   fillTable(playersPanel,['Player','Battles','Team W–L','Survival'],r.players.map(x=>[x.name,x.n,x.w+'–'+x.l,x.alive+'/'+(x.alive+x.dead)]));
   if(r.ships.length){playersPanel.append(dbEl('h5','','Ship assignments (3+ battles)'));fillTable(playersPanel,['Player','Ship','Battles','Team W–L'],r.ships.map(x=>[x.name,x.ship,x.n,x.w+'–'+x.l]));}
   if(aggregate)return;
-  const saved=cbReportPrivateGet(activeSeason,selector.value);
+  const saved=cbReportPrivateGet(activeSeason,selector.value,ratingTrack);
   notesHead.textContent=saved?'📝 Reviewed notes · Saved':'📝 Officer / ChatGPT notes · Add review';
   editor.value=saved?.narrative||'';reviewedText.textContent=saved?.narrative||'';reviewedText.hidden=!saved;editDetails.open=!saved;
   notesInfo.textContent=saved?'Reviewed '+new Date(saved.reviewedAt).toLocaleString('en-AU')+' · '+saved.author+'. Stored privately in this browser.':'Add a review from ChatGPT or your officers. It is saved only in this browser, not published on GitHub.';
@@ -4604,10 +4604,10 @@ function cbSessionReportCard(all,dates,filterValue,wasOpen=false,periodLabel='Se
    const f=fileInput.files?.[0];if(!f)return;if(f.size>100000)throw Error('File exceeds 100 KB.');
    const data=JSON.parse(await f.text());
    if(data.format!==CB_SESSION_REPORT_FORMAT||data.schemaVersion!==1||typeof data.season!=='string'||typeof data.sessionDate!=='string'||typeof data.reviewedNarrative!=='string'||!data.reviewedNarrative.trim())throw Error('Expected VKNGS_SESSION_REVIEW_V1 JSON with nonempty reviewedNarrative.');
-   if(data.season!==activeSeason)throw Error('Review is for another season; switch seasons first.');
+   if((data.ratingFleet||'alpha')!==ratingTrack)throw Error('Review belongs to '+(data.ratingFleet||'alpha').toUpperCase()+' rating, not selected '+ratingTrack.toUpperCase()+'.');if(data.season!==activeSeason)throw Error('Review is for another season; switch seasons first.');
    if(!dates.includes(data.sessionDate))throw Error('This session is not in your battle history. Import its battle records first.');
-   if(cbReportPrivateGet(data.season,data.sessionDate)&&!confirm('Replace existing saved review for '+data.sessionDate+'?'))return;
-   cbReportPrivateSave(data.season,data.sessionDate,data.reviewedNarrative,data.author||'ChatGPT review');
+   if(cbReportPrivateGet(data.season,data.sessionDate,ratingTrack)&&!confirm('Replace existing saved review for '+data.sessionDate+'?'))return;
+   cbReportPrivateSave(data.season,data.sessionDate,data.reviewedNarrative,data.author||'ChatGPT review',ratingTrack);
    selector.value=data.sessionDate;panel.open=true;render();status.textContent='Imported reviewed notes for '+cbDateLabel(data.sessionDate)+'. Battle history was not changed.';
   }catch(e){status.textContent='Import failed: '+e.message;}finally{fileInput.value='';}
  };
