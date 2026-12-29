@@ -3522,7 +3522,7 @@ function strategyLineupCapture(indices){
  return {name:'Ship lineup',filename:(activeSeason+'_'+seasonStrategyName+'_Ship_Lineup').replace(/[^a-z0-9]+/gi,'_')+'.png',canvas:c,text:txt};
 }
 function discordSafeCapture(source){
- const side=1024,margin=44,output=document.createElement('canvas');
+ const side=1152,margin=36,output=document.createElement('canvas');
  output.width=side;output.height=side;
  const brush=output.getContext('2d'),scale=Math.min((side-2*margin)/source.width,(side-2*margin)/source.height);
  const width=source.width*scale,height=source.height*scale;
