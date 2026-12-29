@@ -5918,6 +5918,9 @@ function renderManualAvailability(){const context=$('lineupActiveContext'),slots
    HE/AP = unmodified theoretical main battery DPM (not simultaneous). DD conceal = full standard stealth build.
    Radar/hydro = available consumable capability, not proof of installed loadout; YY assumes smoke, not radar. */
 const FLEET_BASELINE_SPECS={
+ // Verified 29 Dec 2026. Base gun DPM uses official Wiki reload and shell alpha; smoke is cloud lifetime, not emission time.
+ svea:{hp:33600,he:205333,ap:280000,speed:34,conceal:11.5,radar:9,hydro:0,smoke:40,heal:42,mainBatteryGuns:7,mainBatteryCaliber:152,mainBatteryReload:4.5,mainBatteryRange:15.2,heShellDamage:2200,apShellDamage:3000,heFireChance:11,hePenetration:30,radarDuration:15,radarCooldown:120,radarCharges:4,repairPartyCharges:3,repairPartyHpPerCharge:4704,repairPartyDuration:14,repairPartyCooldown:80},
+ chateaurenault:{hp:26800,he:130909,ap:250909,speed:41,conceal:7.83,radar:0,hydro:0,smoke:0,heal:0,mainBatteryGuns:6,mainBatteryCaliber:105,mainBatteryReload:3.3,mainBatteryRange:12.37,heShellDamage:1200,apShellDamage:2300,heFireChance:5,hePenetration:26},
  bungo:{hp:82800,he:146000,ap:270000,speed:30,radar:0,hydro:0,smoke:0},
  alexandernevsky:{hp:50900,he:200000,ap:356000,speed:36,radar:12,hydro:5,smoke:0},
  worcester:{hp:45400,he:344348,ap:500870,speed:33,radar:9,hydro:5,smoke:0,conceal:9.77,mainBatteryGuns:12,mainBatteryCaliber:152,mainBatteryReload:4.6,mainBatteryRange:16.71,heShellDamage:2200,apShellDamage:3200,heFireChance:12,hePenetration:30,radarDuration:40,radarCooldown:120,radarCharges:3,hydroDuration:100,hydroCooldown:120,hydroTorpedoRange:3.5,hydroCharges:3,repairPartyCharges:3,repairPartyHpPerCharge:6356,repairPartyDuration:28,repairPartyCooldown:80},
@@ -5927,6 +5930,10 @@ const FLEET_BASELINE_SPECS={
  yy:{hp:18500,he:162000,ap:189000,speed:36.5,conceal:5.83,radar:0,hydro:0,smoke:70}
 };
 const FLEET_BASELINE_SOURCES={
+ // HP/speed/concealment cross-check: https://api.battleintel.net/Ships/3550393648 and https://api.battleintel.net/Ships/3550361424
+ // Svea smoke cloud lifetime: https://wowsdb.com/en/database/ships/svea-f16b2ae82f
+ svea:'https://wiki.worldofwarships.com/Ship:Svea',
+ chateaurenault:'https://wiki.worldofwarships.com/Ship:Ch%C3%A2teaurenault',
  bungo:'https://shiptool.st/params?g=TPE&n=ABJ&p=MB&t=10&ty=B',
  alexandernevsky:'https://wows-guides.com/en/ships/alexander-nevsky/',
  worcester:'https://nils385.github.io/wows-ai-data/ships/worcester-pasc210/',
