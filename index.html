@@ -1427,7 +1427,19 @@ html{scrollbar-gutter:stable}
 #analystPanel .cb-analyst-analysis{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:start;margin-top:6px}
 #analystPanel .cb-analyst-analysis .cb-overview-grid{display:block!important;margin:0;min-width:0}
 #analystPanel .cb-analyst-analysis .cb-overview-grid>.cb-insights{width:100%;min-width:0;box-sizing:border-box}
-#analystPanel .cb-analyst-analysis.cb-bravo-analysis{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#analystPanel .cb-bravo-page-heading{grid-column:1/-1;display:block;margin:0;padding:5px 2px;border:0;background:none}#analystPanel .cb-bravo-page-heading h2{font-size:17px;margin:0;color:#c8e8f8}#analystPanel .cb-bravo-page-heading p{margin:3px 0 0}#analystPanel .cb-bravo-analysis>.cb-overview-grid{grid-column:1;grid-row:2}#analystPanel .cb-bravo-analysis>.cb-bravo-history{grid-column:2;grid-row:2;max-height:480px;overflow:auto}#analystPanel .cb-bravo-analysis>.cb-bravo-session-card{grid-column:1/-1;min-width:0;margin:0}#analystPanel .cb-bravo-session-card .cb-embedded-report{margin:0;padding:0;border:0}@media(max-width:1100px){#analystPanel .cb-analyst-analysis.cb-bravo-analysis{grid-template-columns:minmax(0,1fr)}#analystPanel .cb-bravo-analysis>.cb-overview-grid,#analystPanel .cb-bravo-analysis>.cb-bravo-history{grid-column:1;grid-row:auto}}#analystPanel .cb-analyst-analysis>.cb-history-card{margin:0;min-width:0;max-width:100%;overflow-x:auto}
+#analystPanel .cb-analyst-analysis.cb-bravo-analysis{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+#analystPanel .cb-bravo-page-heading{grid-column:1/-1;display:block;margin:0;padding:5px 2px;border:0;background:none}
+#analystPanel .cb-bravo-page-heading h2{font-size:17px;margin:0;color:#c8e8f8}
+#analystPanel .cb-bravo-page-heading p{margin:3px 0 0}
+#analystPanel .cb-bravo-analysis>.cb-overview-grid{grid-column:1;grid-row:2}
+#analystPanel .cb-bravo-analysis>.cb-bravo-history{grid-column:2;grid-row:2;max-height:480px;overflow:auto}
+#analystPanel .cb-bravo-analysis>.cb-bravo-session-card{grid-column:3;grid-row:2;min-width:0;margin:0}
+#analystPanel .cb-bravo-session-card .cb-embedded-report{margin:0;padding:0;border:0}
+#analystPanel .cb-bravo-session-card .cb-report-columns{grid-template-columns:minmax(0,1fr);gap:6px}
+#analystPanel .cb-bravo-session-card .cb-report-toolbar{flex-wrap:wrap;gap:4px}
+#analystPanel .cb-bravo-session-card .cb-report-subsection{min-width:0;overflow-x:auto}
+@media(max-width:1100px){#analystPanel .cb-analyst-analysis.cb-bravo-analysis{grid-template-columns:minmax(0,1fr)}#analystPanel .cb-bravo-analysis>.cb-overview-grid,#analystPanel .cb-bravo-analysis>.cb-bravo-history,#analystPanel .cb-bravo-analysis>.cb-bravo-session-card{grid-column:1;grid-row:auto}}
+#analystPanel .cb-analyst-analysis>.cb-history-card{margin:0;min-width:0;max-width:100%;overflow-x:auto}
 #analystPanel .cb-analyst-analysis .cb-analysis-tabs-head{flex-wrap:wrap;gap:6px}
 #analystPanel .cb-analyst-analysis .cb-week-tabs{flex-wrap:wrap;max-width:100%}
 @media(max-width:1100px){#analystPanel .cb-analyst-analysis{grid-template-columns:minmax(0,1fr)}}
