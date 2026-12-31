@@ -1263,7 +1263,7 @@ html{scrollbar-gutter:stable}
 #fleetPowerMount{margin:10px 0;min-width:0}
 .fleet-power-card{border:1px solid #375769;border-radius:9px;background:#112635;padding:10px;display:grid;gap:9px}
 .fleet-power-head{display:flex;justify-content:space-between;align-items:start;gap:9px}
-.fleet-lineup-evidence{border:1px solid #385565;border-radius:8px;background:#10212d;padding:9px;margin:0 0 8px}.fleet-lineup-evidence h3{font-size:13px;margin:0 0 7px;color:#c8e8f8}.fleet-lineup-evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fleet-lineup-track{border:1px solid #345064;border-radius:6px;background:#142734;padding:7px;min-width:0}.fleet-lineup-track small{font-size:11px;display:block}.fleet-lineup-evidence-metrics{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;margin:5px 0;font-size:12px}.fleet-lineup-evidence-metrics strong{font-size:17px}.fleet-lineup-win{color:#86d5a7!important}.fleet-lineup-loss{color:#f09a9e!important}.fleet-lineup-wr{margin-left:auto;color:#b4e3fb;white-space:nowrap}.fleet-lineup-evidence p.help{margin:7px 0 0;font-size:10px}.cb-exact-lineups{margin:8px 0}.cb-exact-lineup-scroll{overflow:auto;max-height:420px}.cb-exact-lineup-scroll table{width:100%}.cb-exact-lineup-scroll td:first-child{min-width:220px;white-space:normal}.cb-exact-lineup-scroll th:not(:first-child),.cb-exact-lineup-scroll td:not(:first-child){white-space:nowrap}.cb-exact-current{background:#1b3541}.cb-exact-current-tag{display:block;font-size:10px;color:#9fd8ec;margin-top:3px}.fleet-power-head h3{margin:0;font-size:15px;color:#c8e8f8}
+.fleet-lineup-evidence{border:1px solid #385565;border-radius:8px;background:#10212d;padding:9px;margin:0 0 8px}.fleet-lineup-evidence h3{font-size:13px;margin:0 0 7px;color:#c8e8f8}.fleet-lineup-evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fleet-lineup-track{border:1px solid #345064;border-radius:6px;background:#142734;padding:7px;min-width:0}.fleet-lineup-track small{font-size:11px;display:block}.fleet-lineup-evidence-metrics{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;margin:5px 0;font-size:12px}.fleet-lineup-evidence-metrics strong{font-size:17px}.fleet-lineup-win{color:#86d5a7!important}.fleet-lineup-loss{color:#f09a9e!important}.fleet-lineup-wr{margin-left:auto;color:#b4e3fb;white-space:nowrap}.fleet-lineup-evidence p.help{margin:7px 0 0;font-size:10px}.cb-exact-lineups{margin:8px 0}.cb-exact-lineup-scroll{overflow:auto;max-height:420px}.cb-exact-lineup-scroll table{width:100%}.cb-exact-lineup-scroll td:first-child{min-width:220px;white-space:normal}.cb-exact-lineup-scroll th:not(:first-child),.cb-exact-lineup-scroll td:not(:first-child){white-space:nowrap} .cb-exact-lineup-scroll td.cb-lineup-strategy-cell{white-space:normal;min-width:145px;max-width:260px}.cb-lineup-strategy-match strong{font-size:12px;color:#a5dff5}.cb-lineup-strategy-match small{display:block;font-size:10px;margin:2px 0}.cb-strategy-lineup-summary{margin:8px 0 12px}.cb-exact-lineups h4{margin:8px 0 5px;color:#c8e8f8}.cb-exact-current{background:#1b3541}.cb-exact-current-tag{display:block;font-size:10px;color:#9fd8ec;margin-top:3px}.fleet-power-head h3{margin:0;font-size:15px;color:#c8e8f8}
 .fleet-power-head .help{font-size:11px;margin:2px 0 0}
 .fleet-power-score{font-size:15px;color:#b4e3fb;white-space:nowrap}
 .fleet-power-axes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
@@ -6225,19 +6225,82 @@ function fleetLineupResultsCard(rows){
  card.append(grid,dbEl('p','help','Full season · Exact primary ships, including duplicates. Actual recorded results, not a prediction. Alternatives are counted only when fielded as their own composition.'));
  return card;
 }
+// Reconcile recorded compositions to saved strategy slots without modifying battle records.
+function cbLineupStrategyCatalog(season,size){
+ const ws=season===activeSeason?{strategySets,rotation}:seasons[season],out=[];
+ if(!ws)return out;
+ for(const i of new Set([...(ws.rotation||[]),...Object.keys(ws.strategySets||{}).map(Number)])){
+  const set=ws.strategySets?.[i];if(!set?.items)continue;
+  for(const item of set.items){
+   if(!item?.name)continue;
+   const markers=season===activeSeason&&set.active===item.id&&Array.isArray(state[i])?state[i]:item.ships;
+   if(!Array.isArray(markers))continue;
+   for(const side of ['red','green']){
+    const fleet=markers.filter(x=>x?.team===side);if(fleet.length!==size)continue;
+    const slots=fleet.map(ship=>[...new Set([...String(ship.name||'').split('/'),String(ship.alternative||'')].map(x=>x.trim()).filter(Boolean).map(x=>ruleKey(x)).filter(k=>ruleCatalogue(k)?.some(v=>v.cls===ship.cls)))]);
+    if(slots.some(x=>!x.length))continue;
+    const primary=cbExactLineup(fleet.map(x=>x.name),size);
+    out.push({name:item.name,key:strategyKey(item.name),map:cbOCRKey(maps[i]?.name||''),slots,primary:primary?.key});
+   }
+  }
+ }
+ return out;
+}
+function cbLineupSlotsMatch(slots,ships){
+ if(slots.length!==ships.length)return false;
+ const choices=slots.map(options=>ships.map((ship,i)=>options.includes(ship.key)?i:-1).filter(i=>i>=0)).sort((a,b)=>a.length-b.length),owners=new Array(ships.length).fill(-1);
+ function assign(slot,seen){for(const i of choices[slot]){if(seen.has(i))continue;seen.add(i);if(owners[i]===-1||assign(owners[i],seen)){owners[i]=slot;return true;}}return false;}
+ return choices.every((_,i)=>assign(i,new Set()));
+}
+function cbLineupStrategyMatch(b,lineup,catalog){
+ const tagged=String(b.strategyRef||'').trim();
+ if(tagged)return {key:strategyKey(tagged),name:tagged,kind:'manual'};
+ const compatible=catalog.filter(d=>d.primary===lineup.key||cbLineupSlotsMatch(d.slots,lineup.ships)),local=compatible.filter(d=>d.map===cbOCRKey(b.map)),candidates=local.length?local:compatible;
+ const names=new Map(candidates.map(d=>[d.key,d.name]));
+ if(names.size===1){const [key,name]=names.entries().next().value;return {key,name,kind:(local.length?'':'season-')+(candidates.some(d=>d.primary===lineup.key)?'exact':'alternative')};}
+ if(names.size>1)return {key:'__ambiguous',name:'Ambiguous',kind:'ambiguous',candidates:[...names.values()].sort()};
+ return {key:'__unmatched',name:'Unmatched',kind:'unmatched'};
+}
+function cbLineupStrategyEvidence(records,size){
+ const catalog=cbLineupStrategyCatalog(activeSeason,size),byLineup=new Map(),byStrategy=new Map();
+ for(const b of records){const lineup=cbExactLineup((b.fleet||[]).map(p=>p.ship),size);if(!lineup)continue;const m=cbLineupStrategyMatch(b,lineup,catalog);
+  const label=m.kind==='ambiguous'?'Ambiguous: '+m.candidates.join(' / '):m.name;
+  if(!byLineup.has(lineup.key))byLineup.set(lineup.key,new Map());
+  const group=byLineup.get(lineup.key),entry=group.get(label)||{n:0,kinds:new Set()};entry.n++;entry.kinds.add(m.kind);group.set(label,entry);
+  let r=byStrategy.get(m.key);if(!r){r={name:m.name,key:m.key,n:0,w:0,l:0,d:0,u:0,net:0,manual:0,inferred:0,variants:new Set()};byStrategy.set(m.key,r);}
+  r.n++;r.variants.add(lineup.key);if(m.kind==='manual')r.manual++;else if(m.kind!=='ambiguous'&&m.kind!=='unmatched')r.inferred++;
+  if(b.result==='win')r.w++;else if(b.result==='loss')r.l++;else if(b.result==='draw')r.d++;else r.u++;if(Number.isFinite(b.rating))r.net+=b.rating;
+ }
+ return {byLineup,byStrategy};
+}
+function cbLineupStrategySummary(evidence){
+ const wrap=dbEl('div','cb-strategy-lineup-summary'),table=dbEl('table','cb-analysis-table'),head=table.createTHead().insertRow();
+ wrap.append(dbEl('h4','','Performance by saved strategy'));
+ for(const h of ['Strategy','Variants','Battles','Wins','Losses','WR','Net rating','Manual / inferred'])head.append(dbEl('th','',h));
+ const body=table.createTBody();
+ for(const r of [...evidence.byStrategy.values()].sort((a,b)=>Number(a.key.startsWith('__'))-Number(b.key.startsWith('__'))||b.n-a.n||a.name.localeCompare(b.name))){
+  const tr=body.insertRow();for(const v of [r.name,r.variants.size,r.n,r.w,r.l,cbExactLineupRate(r)+(r.w+r.l>0&&r.w+r.l<5?'*':''),(r.net>0?'+':'')+r.net,r.manual+' / '+r.inferred])tr.append(dbEl('td','',String(v)));
+  tr.cells[3].classList.add('fleet-lineup-win');tr.cells[4].classList.add('fleet-lineup-loss');
+  if(r.w+r.l)tr.cells[5].style.color=r.w>r.l?'#86d5a7':r.w<r.l?'#f09a9e':'#e6c77e';
+  if(r.key.startsWith('__'))tr.cells[0].style.color='#e6c77e';
+ }
+ const scroll=dbEl('div','cb-exact-lineup-scroll');scroll.append(table);wrap.append(scroll,dbEl('p','help','Manual strategy tags take precedence. Inferred matches use complete saved ship slots (including alternatives), preferring the battle map. Season-only matches are marked in the composition table. Ambiguous and unmatched battles are not credited to a named strategy.'));
+ return wrap;
+}
 function cbExactLineupCard(records,size,period,mode){
  const card=dbEl('section','cb-dashboard-card cb-exact-lineups'),{groups,excluded}=cbExactLineupResults(records,size),current=cbExactLineup(lineupMapFleet().map(x=>x[0]),size);
  card.append(dbEl('h3','','⚓ Our lineup performance · '+(mode==='bravo'?'Bravo':'Alpha')),dbEl('p','help',period+' · '+(records.length-excluded)+'/'+records.length+' battles with complete, recognised '+size+'-ship lineups.'));
  if(!groups.size){card.append(dbEl('p','help','No matching complete lineup records in this period.'));return card;}
- const scroll=dbEl('div','cb-exact-lineup-scroll'),table=dbEl('table','cb-analysis-table'),head=table.createTHead().insertRow();
- for(const h of ['Exact ship lineup','Battles','Wins','Losses','WR','Draw / ?','Net rating'])head.append(dbEl('th','',h));
+ const evidence=cbLineupStrategyEvidence(records,size);card.append(cbLineupStrategySummary(evidence),dbEl('h4','','Exact ship compositions'));const scroll=dbEl('div','cb-exact-lineup-scroll'),table=dbEl('table','cb-analysis-table'),head=table.createTHead().insertRow();
+ for(const h of ['Exact ship lineup','Matched strategy','Battles','Wins','Losses','WR','Draw / ?','Net rating'])head.append(dbEl('th','',h));
  const body=table.createTBody();
  for(const r of [...groups.values()].sort((a,b)=>b.n-a.n||b.w-a.w||a.key.localeCompare(b.key))){
   const tr=body.insertRow(),label=tr.insertCell();label.textContent=cbExactLineupLabel(r.ships);if(current?.key===r.key){tr.classList.add('cb-exact-current');label.append(dbEl('small','cb-exact-current-tag','Current fleet'));}
+  const strategyCell=tr.insertCell();strategyCell.className='cb-lineup-strategy-cell';for(const [name,entry] of evidence.byLineup.get(r.key)||[]){const item=dbEl('div','cb-lineup-strategy-match');item.append(dbEl('strong','',name),dbEl('small','muted',entry.n+' battle'+(entry.n===1?'':'s')+' · '+[...entry.kinds].map(k=>({manual:'Manual',exact:'Exact match',alternative:'Alternative match','season-exact':'Season-only exact','season-alternative':'Season-only alternative',ambiguous:'Needs confirmation',unmatched:'No saved match'})[k]).join(' / ')));strategyCell.append(item);}
   for(const v of [r.n,r.w,r.l,cbExactLineupRate(r)+(r.w+r.l>0&&r.w+r.l<5?'*':''),r.d+' / '+r.u,(r.net>0?'+':'')+r.net])tr.append(dbEl('td','',String(v)));
-  tr.cells[2].classList.add('fleet-lineup-win');tr.cells[3].classList.add('fleet-lineup-loss');if(r.w+r.l){tr.cells[4].style.color=r.w>r.l?'#86d5a7':r.w<r.l?'#f09a9e':'#e6c77e';}
+  tr.cells[3].classList.add('fleet-lineup-win');tr.cells[4].classList.add('fleet-lineup-loss');if(r.w+r.l){tr.cells[5].style.color=r.w>r.l?'#86d5a7':r.w<r.l?'#f09a9e':'#e6c77e';}
  }
- scroll.append(table);card.append(scroll,dbEl('p','help','* Fewer than 5 decided games. WR = wins / (wins + losses). Draws and unknown outcomes excluded from WR. '+excluded+' incomplete or ambiguous battles excluded. Ship order, map, spawn, player and strategy name do not affect matching.'));
+ scroll.append(table);card.append(scroll,dbEl('p','help','* Fewer than 5 decided games. WR = wins / (wins + losses). Draws and unknown outcomes excluded from WR. '+excluded+' incomplete or ambiguous battles excluded. Exact composition totals ignore ship order, map, spawn and player. Strategy attribution is separate and inferred unless manually tagged.'));
  return card;
 }
 function renderMapFleetPower(){
